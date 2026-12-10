@@ -1,0 +1,43 @@
+name: "新题建议 / 模型闭卷复现提交 (Proposal & Replication)"
+description: "提议新的德国古典哲学原典细读题目，或提交按闭卷协议复现的大模型原答卷。"
+title: "[Proposal/Eval] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: proposal_kind
+    attributes:
+      label: "提交类型 / Submission Type"
+      options:
+        - "新题建议 (New Question Proposal)"
+        - "模型闭卷复现答卷 (Closed-Book Model Replication)"
+        - "工具脚本或 Schema 改进 (Tooling / Schema)"
+    validations:
+      required: true
+  - type: input
+    id: work_or_qid
+    attributes:
+      label: "哲学家与原典 / Philosopher & Primary Work (or Target KONST-* ID)"
+      placeholder: "例如 Kant, KrV B131–B136 / 复现 KONST-SCH-1809-001"
+    validations:
+      required: true
+  - type: input
+    id: tier_and_type
+    attributes:
+      label: "建议难度层级与题型 / Tier & Question Type (或测试模型名称)"
+      placeholder: "例如 T3 / premise_trap，或 Claude / DeepSeek 闭卷复现"
+  - type: textarea
+    id: details
+    attributes:
+      label: "内容详情 / Details"
+      description: "说明设计思路、关键暗桩、权威版本依据，或复现会话环境与观测结论。"
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: "合规确认 / Compliance Checklist"
+      options:
+        - label: "如为模型复现，确认在零记忆独立会话且关闭联网检索（closed_book）条件下完成。"
+          required: false
+        - label: "确认不包含受版权保护的手稿/印本高清扫图（仅使用 link_only 或 citation_only）及本地私有路径。"
+          required: true

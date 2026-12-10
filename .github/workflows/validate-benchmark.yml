@@ -1,0 +1,93 @@
+name: Validate Benchmark
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run compiler self-test
+        run: python3 scripts/build_dataset.py --self-test
+
+      - name: Compile dataset and verify physical isolation
+        run: python3 scripts/build_dataset.py
+
+      - name: Check compiled outputs are up-to-date
+        run: |
+          git diff --exit-code -- dataset/v0.1/questions.verified.jsonl exams/ rubrics/
+          test -z "$(git status --porcelain -- exams/ rubrics/)"
+
+      - name: Check links, legacy IDs, and private path hygiene
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          root = pathlib.Path(".").resolve()
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+
+          legacy_re = re.compile(r"GCP" + r"-Bench|" + r"GCP" + r"B")
+          private_markers = ("/" + "Users/", "Google" + "Drive", "i" + "Cloud")
+
+          errors: list[str] = []
+          for rel in tracked:
+              p = root / rel
+              if not p.is_file():
+                  continue
+              try:
+                  txt = p.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if legacy_re.search(txt):
+                  errors.append(f"Legacy ID marker found in {rel}")
+              for marker in private_markers:
+                  if marker in txt:
+                      errors.append(f"Private path marker '{marker}' found in {rel}")
+
+          docs_to_check = [
+              "README.md",
+              "README_EN.md",
+              "RUBRIC_v0.1.md",
+              "CONTRIBUTING.md",
+              "responses/EP3_KONST-SCH-1809-001/README.md",
+          ]
+          link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+          for rel in docs_to_check:
+              md = root / rel
+              if not md.is_file():
+                  errors.append(f"Missing expected doc: {rel}")
+                  continue
+              txt = md.read_text(encoding="utf-8")
+              for m in link_re.finditer(txt):
+                  href = m.group(1).strip()
+                  if href.startswith(("http://", "https://", "#", "mailto:")):
+                      continue
+                  target = (md.parent / href.split("#")[0]).resolve()
+                  if not target.exists():
+                      errors.append(f"Broken relative link in {rel}: {href}")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              raise SystemExit(1)
+
+          print(f"Hygiene and link check passed ({len(tracked)} tracked files checked).")
+          PY

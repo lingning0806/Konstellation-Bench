@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Konstellation-Bench: German Classical Philosophy Close-Reading Living Benchmark"
+message: "If you use Konstellation-Bench, its rubric, or its evaluation responses in academic work, please cite this repository."
+type: dataset
+authors:
+  - alias: "lingning0806"
+    affiliation: "Konstellation"
+version: "0.1.0"
+date-released: "2026-12-11"
+repository-code: "https://github.com/lingning0806/Konstellation-Bench"
+url: "https://xingcong-zhijian.pages.dev"
+license:
+  - MIT
+  - CC-BY-NC-SA-4.0
+keywords:
+  - llm-benchmark
+  - philosophy
+  - german-idealism
+  - close-reading
+  - kant
+  - schelling
+  - hegel
+  - paleography
+  - evaluation

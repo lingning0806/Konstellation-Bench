@@ -3,9 +3,9 @@
 This repository is licensed under a **dual license**:
 
 1. **Code & Schemas (`scripts/`, `schemas/`)**: **MIT License**
-2. **Benchmark Dataset, Prompts, Rubrics & Documentation (`RUBRIC_v0.1.md`, `questions/`, `dataset/`, `exams/`, `rubrics/`, `templates/`, `README.md`)**: **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC BY-NC-SA 4.0`)**
+2. **Benchmark Dataset, Prompts, Rubrics, Responses & Documentation (`RUBRIC_v0.1.md`, `questions/`, `dataset/`, `exams/`, `rubrics/`, `responses/`, `templates/`, `README.md`, `README_EN.md`)**: **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (`CC BY-NC-SA 4.0`)**
 
-*(Note: 18th–19th century primary philosophical texts remain in the public domain; brief modern scholarly excerpts and translations are included strictly for non-commercial academic evaluation and critique, with copyright retained by their respective authors and publishers.)*
+*(Note: 18th–19th century primary philosophical texts remain in the public domain; brief modern scholarly excerpts and translations are included strictly for non-commercial academic evaluation and critique, with copyright retained by their respective authors and publishers. Verbatim closed-book model outputs archived under `responses/` are preserved solely for transparent non-commercial academic evaluation and comparative commentary.)*
 
 For commercial evaluation integration, model-vendor leaderboard licensing, or custom benchmark collaboration, please contact the author (`lingning0806`).
 

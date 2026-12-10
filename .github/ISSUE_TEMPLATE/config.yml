@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Konstellation Homepage / 星丛主页"
+    url: "https://xingcong-zhijian.pages.dev"
+    about: "Visit the Konstellation project homepage for essays, notes, and commentary."
+  - name: "Unified Scoring Rubric (RUBRIC_v0.1.md)"
+    url: "https://github.com/lingning0806/Konstellation-Bench/blob/main/RUBRIC_v0.1.md"
+    about: "Read the 100-point rubric, Red/Yellow cards, and closed-book evaluation protocol before submitting."

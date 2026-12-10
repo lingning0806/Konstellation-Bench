@@ -1,5 +1,9 @@
 # Konstellation-Bench · 德国古典哲学原典细读活体评测基准
 
+**中文** | [English](README_EN.md) | [评分标准](RUBRIC_v0.1.md) | [参与贡献](CONTRIBUTING.md) | [项目主页](https://xingcong-zhijian.pages.dev)
+
+[![Validate Benchmark](https://github.com/lingning0806/Konstellation-Bench/actions/workflows/validate-benchmark.yml/badge.svg)](https://github.com/lingning0806/Konstellation-Bench/actions/workflows/validate-benchmark.yml) ![Version](https://img.shields.io/badge/version-v0.1.0-blue) ![License](https://img.shields.io/badge/license-MIT%20%2F%20CC%20BY--NC--SA%204.0-lightgrey)
+
 > **German Classical Philosophy Close-Reading Living Benchmark (`v0.1`)**  
 > 源自《德国古典哲学 AI 测评》系列（EP1 / EP2 / EP3），专注于考察大模型在**德国古典哲学与思想史原典细读**中的真实文本理解力、文献忠实度与学术诚实边界。
 
@@ -60,5 +64,19 @@ Konstellation-Bench/
 
 ## 六、开源许可（Dual License）
 - **代码与 Schema（`scripts/`、`schemas/`）**：采用 **`MIT`** 许可，可自由集成运行。
-- **题库、标答暗桩、评分标准与模板文档（`RUBRIC_v0.1.md`、`questions/`、`dataset/`、`exams/`、`rubrics/`、`templates/`、`README.md`）**：采用 **`CC BY-NC-SA 4.0`**（署名-非商业性使用-相同方式共享 4.0 国际许可），详见 [`LICENSE`](LICENSE)。
+- **题库、标答暗桩、实测答卷、评分标准与文档（`RUBRIC_v0.1.md`、`questions/`、`dataset/`、`exams/`、`rubrics/`、`responses/`、`templates/`、`README.md`、`README_EN.md`）**：采用 **`CC BY-NC-SA 4.0`**（署名-非商业性使用-相同方式共享 4.0 国际许可），详见 [`LICENSE`](LICENSE)。其中 `responses/` 收录的闭卷大模型逐字原答卷仅用于非商用学术评测与透明对照研究。
 - **商业合作说明**：高校与个人研究者可免费用于非商用学术评测与引用；**商业评测集成、模型厂商榜单合作或定制评测授权请联系作者**。
+
+## 七、学术引用（Citation）
+如在学术研究、论文或评测报告中使用本基准、评分标准或实测答卷集，可点击 GitHub 仓库右侧栏的 **Cite this repository**（由 [`CITATION.cff`](CITATION.cff) 自动生成），或直接引用以下 BibTeX：
+
+```bibtex
+@dataset{konstellation_bench_2026,
+  author       = {lingning0806},
+  title        = {Konstellation-Bench: German Classical Philosophy Close-Reading Living Benchmark},
+  year         = {2026},
+  version      = {0.1.0},
+  publisher    = {GitHub},
+  url          = {https://github.com/lingning0806/Konstellation-Bench}
+}
+```
