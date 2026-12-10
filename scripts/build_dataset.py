@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency validator and compiler for GCP-Bench Markdown+YAML questions."""
+"""Zero-dependency validator and compiler for Konstellation-Bench Markdown+YAML questions."""
 
 from __future__ import annotations
 
@@ -349,7 +349,7 @@ def check_prompt_leaks(text: str, label: str) -> None:
 def validate_question(record: dict[str, Any]) -> None:
     """Validate schema invariants, verified gating, and anti-leak rules."""
     qid = record.get("id")
-    if not isinstance(qid, str) or not re.fullmatch(r"GCPB-[A-Z0-9-]+", qid):
+    if not isinstance(qid, str) or not re.fullmatch(r"KONST-[A-Z0-9-]+", qid):
         raise ValueError(f"Invalid question id: {qid!r}")
     if record.get("version") != "0.1":
         raise ValueError(f"{qid}: version must be '0.1'")
@@ -451,7 +451,7 @@ def write_outputs(records: list[dict[str, Any]]) -> tuple[int, int]:
 def run_self_test() -> None:
     """Verify YAML edge cases and invalid-record rejection logic in memory."""
     sample_md = """---
-id: "GCPB-TEST-0001-001"
+id: "KONST-TEST-0001-001"
 version: "0.1"
 status: "verified"
 episode_origin: "TEST"
@@ -550,7 +550,7 @@ def _expect_error(record: dict[str, Any], label: str) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate and compile GCP-Bench questions.")
+    parser = argparse.ArgumentParser(description="Validate and compile Konstellation-Bench questions.")
     parser.add_argument("--self-test", action="store_true", help="Run in-memory validation self-tests.")
     args = parser.parse_args()
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/lingning0806/gcp-bench/schemas/question.schema.json",
-  "title": "GCP-Bench Question Record v0.1",
+  "$id": "https://github.com/lingning0806/Konstellation-Bench/schemas/question.schema.json",
+  "title": "Konstellation-Bench Question Record v0.1",
   "description": "Schema for compiled German Classical Philosophy close-reading benchmark records (dataset/v0.1/*.jsonl).",
   "type": "object",
   "additionalProperties": false,
@@ -32,7 +32,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^GCPB-[A-Z0-9-]+$"
+      "pattern": "^KONST-[A-Z0-9-]+$"
     },
     "version": {
       "type": "string",

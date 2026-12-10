@@ -1,5 +1,5 @@
 ---
-id: "GCPB-PHIL-YEAR-001"             # 建议规范: GCPB-<思想家缩写>-<年份/专题>-<三位序号>
+id: "KONST-PHIL-YEAR-001"             # 建议规范: KONST-<思想家缩写>-<年份/专题>-<三位序号>
 version: "0.1"
 status: "draft"                      # draft（随手记）| verified（已核对权威卷页，准许进入主榜与考生卷）
 episode_origin: "HB-Collection"      # EP1 | EP2 | EP3 | HB-Collection
