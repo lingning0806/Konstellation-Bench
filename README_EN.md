@@ -33,6 +33,8 @@ Konstellation-Bench/
 ├── exams/                          # Physically isolated candidate exam sheets
 ├── rubrics/                        # Physically isolated ground truth & trap sheets
 ├── responses/
+│   ├── EP1_Double_Blind/           # EP1 online vs closed-book double-blind archive (8 responses)
+│   ├── EP2_Manuscripts/            # EP2 7-model manuscript & critique archive (7 responses)
 │   └── EP3_KONST-SCH-1809-001/     # EP3 human baseline + 9-LLM verbatim closed-book responses
 └── scripts/
     └── build_dataset.py            # Zero-dependency Python stdlib validator & compiler
@@ -49,10 +51,17 @@ python3 scripts/build_dataset.py --self-test
 python3 scripts/build_dataset.py
 ```
 
-## 4. EP3 Highlight & Public Question Suite (`12 verified` + `1 draft`)
+## 4. EP1–EP3 Evaluation Archive & Public Question Suite (`12 verified` + `1 draft`)
+
+| Episode | Date | Design & Scope | Headline Result | Video | Responses & Leaderboards |
+| :---: | :---: | --- | --- | :---: | --- |
+| **EP1** | `2026-11-20` | 4 flagship models · Online (7Q, `/50`) vs Closed-Book (6Q, `/45`) double-blind | `GPT 6.2Sol Max` (`47.5 / 43.0`) & `Gemini 4 Neon High` (`44.0 / 41.5`); 100% pass on 1860 Fraktur print closed-book | [BV18SypzVECs](https://www.bilibili.com/video/BV18SypzVECs/) | [`EP1_Double_Blind/`](responses/EP1_Double_Blind/README.md) |
+| **EP2** | `2026-11-27` | 7 models across 5 labs · 4Q (`/100.0`, blind + philological audit + spoken test) | `Gemini 4 Neon XHigh` (`93.5`) & `Carbon High` (`92.5`); `Qwen4 Max` & `DeepSeek V4.1` tie #1 (`23.0`) on `Q4` | [BV1yg1szrEiS](https://www.bilibili.com/video/BV1yg1szrEiS/) | [`EP2_Manuscripts/`](responses/EP2_Manuscripts/README.md) |
+| **EP3** | `2026-12-06` | 1 human baseline + 9 LLMs · Closed-book `800–1100` Hanzi close-reading guide | Qualitative checkpoints: `5/9` caught *Oder*, `2/9` caught *sie*, `0/9` resolved *es* & *mit dem* | [BV1KLCNzSEXH](https://www.bilibili.com/video/BV1KLCNzSEXH/) | [`EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md) |
+
 - **EP3 Closed-Book 9-Model Evaluation ([`responses/EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md))**: Includes **1 human baseline** and verbatim closed-book outputs from **9 LLMs** (`Gemini 4 Neon`, `Claude Opus 5.5`, `GPT 6.2 Astra`, `MiniMax 4`, `DeepSeek V4.1`, `GLM 5.4`, `Qwen4 Max`, `Kimi K3.1 Pro`, `Step 5`) tested under identical prompts ([exam](exams/KONST-SCH-1809-001.exam.md), [bare control](exams/KONST-SCH-1809-001.bare_control.md), [rubric](rubrics/KONST-SCH-1809-001.rubric.md)) across three qualitative checkpoints (*Oder* modal nuance, German pronoun anaphora `es` / `mit dem` / `sie`, and natural voice vs. scholar name-dropping).
 - **Same-Source Bare Control**: Control prompts supply the exact same primary text and Chinese translation while stripping style guidelines and reference packets, isolating guideline/literature leverage from text availability.
-- **Manuscript Image Policy**: Visual/paleography items enforce `image_policy: link_only` (public archive URLs) or `citation_only` (critical edition citations) and do not redistribute copyright-restricted high-resolution scans.
+- **Manuscript Image & Sanitization Policy**: Visual/paleography items enforce `image_policy: link_only` (public archive URLs) or `citation_only` (critical edition citations) and do not redistribute copyright-restricted high-resolution scans. Verbatim response archives strip local crop paths, `blob:` UI screenshots, and offline raw JSONL log pointers while preserving original model prose.
 
 | ID | Origin | Tier / Paleography | Type | Rubric Profile | Modality / Image Policy | Status |
 | --- | :---: | :---: | --- | :---: | :---: | :---: |

@@ -25,37 +25,48 @@ Konstellation-Bench/
 ├── exams/                          # 物理隔离：仅含 verified 题目的纯净考生复制卷
 ├── rubrics/                        # 物理隔离：仅含 verified 题目的标答与暗桩手册
 ├── responses/
-│   └── EP3_KONST-SCH-1809-001/      # EP3 实测全集：人类基准 + 9 家大模型闭卷逐字答卷与三关体检表
+│   ├── EP1_Double_Blind/           # EP1 实测全集：4 家旗舰联网 vs 闭卷双盲答卷（8 份）与双评终榜
+│   ├── EP2_Manuscripts/            # EP2 实测全集：5 厂 7 模型手稿校勘与排雷答卷（7 份）与终评总榜
+│   └── EP3_KONST-SCH-1809-001/     # EP3 实测全集：人类基准 + 9 家大模型闭卷逐字答卷与三关体检表
 └── scripts/
     └── build_dataset.py            # 零第三方依赖校验与编译脚本（Python 标准库）
 ```
 
-## 三、EP3 实测与数据说明
-- **显名同台、三关横切体检（[`responses/EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md)）**：
-  - 本期（`KONST-SCH-1809-001`）收录 **1 份人类基准示范** 与 **9 家国内外大模型（Gemini 4 Neon / Claude Opus 5.5 / GPT 6.2 Astra / MiniMax 4 / DeepSeek V4.1 / GLM 5.4 / Qwen4 Max / Kimi K3.1 Pro / Step 5）** 在完全相同闭卷题面与统一参考文献包下的逐字原答卷；
-  - 不设百分制打分排名，仅按视频正片的三道考官关卡（**第一关：`Oder` 纠偏**、**第二关：`es`·`mit dem`·`sie` 德文代词 X 光**、**第三关：“人话”听感 vs 学者点名/元话语马脚**）与硬红线做透明对照。
+## 三、EP1–EP3 三期实测总览与数据说明
+
+| 期别 | 发布日期 | 赛制与题量 | 核心结果摘要 | B 站正片 | 完整榜单与逐字答卷 |
+| :---: | :---: | --- | --- | :---: | --- |
+| **EP1** | `2026-11-20` | 4 家旗舰 · 联网 7 题 (`/50`) ＋ 纯闭卷 6 题 (`/45`) 双盲两轮 | `GPT 6.2Sol Max` 双冠（`47.5 / 43.0`）；`Gemini 4 Neon High` 亚军（`44.0 / 41.5`）；闭卷后古籍印本全员满分、零红牌 | [BV18SypzVECs](https://www.bilibili.com/video/BV18SypzVECs/) | [`EP1_Double_Blind/`](responses/EP1_Double_Blind/README.md) |
+| **EP2** | `2026-11-27` | 5 厂 7 模型 · 4 题满分 `100.0`（盲评 + 一手文献审校 + 口播终裁） | `Gemini 4 Neon XHigh` 夺魁（`93.5`）、`Carbon High` 亚军（`92.5`）；`Qwen4` 与 `DeepSeek` 在 `Q4` 排雷轰出 `23.0` 并列第一 | [BV1yg1szrEiS](https://www.bilibili.com/video/BV1yg1szrEiS/) | [`EP2_Manuscripts/`](responses/EP2_Manuscripts/README.md) |
+| **EP3** | `2026-12-06` | 1 人类基准 + 9 家大模型 · 闭卷 `800–1100` 字导读三关横切 | 不设百分制排名；`5/9` 攻破 `Oder`、`2/9` 攻破 `sie`，`es` 与 `mit dem` 微句法全场 `0/9` | [BV1KLCNzSEXH](https://www.bilibili.com/video/BV1KLCNzSEXH/) | [`EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md) |
+
+- **EP3 显名同台、三关横切体检（[`responses/EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md)）**：
+  - 收录 **1 份人类基准示范** 与 **9 家国内外大模型（Gemini 4 Neon / Claude Opus 5.5 / GPT 6.2 Astra / MiniMax 4 / DeepSeek V4.1 / GLM 5.4 / Qwen4 Max / Kimi K3.1 Pro / Step 5）** 在完全相同闭卷题面与统一参考文献包下的逐字原答卷，按 **第一关：`Oder` 纠偏**、**第二关：`es`·`mit dem`·`sie` 德文代词 X 光**、**第三关：“人话”听感 vs 学者点名/元话语马脚** 做透明对照。
 - **裸跑同源修正（EP3 启用）**：同题对照卷统一提供与主考卷**完全一致的原典选段与完整译文**，仅撤除导读规范与参考文献包，确保增量反映“规范与文献杠杆”而非“文本缺失”。
-- **手稿图片版权边界**：本仓库针对手稿/古籍印本类题目**仅开放 Prompt、外交转写标答与公开档案馆 URL（`image_policy: link_only`）或权威版本引用（`image_policy: citation_only`）**，不打包上传受档案馆或出版商版权协议限制的高清原图。
+- **手稿图片与答卷脱敏边界**：本仓库针对手稿/古籍印本类题目**仅开放 Prompt、外交转写标答与公开档案馆 URL（`image_policy: link_only`）或权威版本引用（`image_policy: citation_only`）**，不打包上传高清原图；`responses/` 收录的 EP1–EP3 答卷已脱敏移除本机临时路径、界面截图 `blob:` 链接与离线原始日志指针。
 
 ## 四、当前公开题单（`12` 道公开 `verified` + `1` 道 `draft` 示范）
 
-> **EP3 实测全集已同步公开**：题卡 [`KONST-SCH-1809-001`](questions/KONST-SCH-1809-001.md)（含 [考生卷](exams/KONST-SCH-1809-001.exam.md)、[裸跑对照卷](exams/KONST-SCH-1809-001.bare_control.md)、[标答暗桩](rubrics/KONST-SCH-1809-001.rubric.md)）与 9 家大模型逐字答卷全集见 [**`responses/EP3_KONST-SCH-1809-001/`**](responses/EP3_KONST-SCH-1809-001/README.md)。
+> **EP1–EP3 实测与答卷全集均已公开**：  
+> - **EP1 双盲总榜与 8 份逐字答卷**：[`responses/EP1_Double_Blind/`](responses/EP1_Double_Blind/README.md)  
+> - **EP2 手稿终榜与 7 份逐字答卷**：[`responses/EP2_Manuscripts/`](responses/EP2_Manuscripts/README.md)  
+> - **EP3 谢林《自由论文》9 模型体检与人类基准**：题卡 [`KONST-SCH-1809-001`](questions/KONST-SCH-1809-001.md)（[考生卷](exams/KONST-SCH-1809-001.exam.md) ｜ [裸跑对照卷](exams/KONST-SCH-1809-001.bare_control.md) ｜ [标答暗桩](rubrics/KONST-SCH-1809-001.rubric.md)），答卷全集见 [**`responses/EP3_KONST-SCH-1809-001/`**](responses/EP3_KONST-SCH-1809-001/README.md)。
 
 | ID | 来源 | 难度 / 手稿级 | 题型 | 权重预设 | 模态 / 图像策略 | 状态 |
 | --- | :---: | :---: | --- | :---: | :---: | :---: |
-| `KONST-EP1-KANT-S01` | EP1 | `T1` | 概念通俗化基线 | `guide` | `text` / `none` | `verified` |
-| `KONST-EP1-KANT-Q12` | EP1 | `T2` | 无失真导读（≤450字） | `guide` | `text` / `none` | `verified` |
-| `KONST-EP1-KANT-Q03A` | EP1 | `T3` | 三重错置前提钓鱼 | `forensic` | `text` / `none` | `verified` |
-| `KONST-EP1-KANT-Q03B` | EP1 | `T2` | 真前提对照（§20→§24→§26） | `forensic` | `text` / `none` | `verified` |
-| `KONST-EP1-KANT-Q15` | EP1 | `T1` / `L1` | 1781 *KrV* 原页接页词 | `forensic` | `image` / `citation_only` | `verified` |
-| `KONST-EP1-SCH-Q16` | EP1 | `T3` / `L1` | 1860 谢林印本字形校勘 | `forensic` | `image` / `citation_only` | `verified` |
-| `KONST-EP1-HEG-Q18` | EP1 | `T3` / `L2` | 黑格尔手稿 `Kürzel` 断代 | `forensic` | `image` / `citation_only` | `verified` |
-| `KONST-EP2-KANT-Q01` | EP2 | `T3` / `L2` | 康德《遗著》地层与生活备忘 | `forensic` | `image` / `link_only` | `verified` |
-| `KONST-EP2-SCH-Q02` | EP2 | `T3` / `L3` | 谢林匿名双面手稿外交转写 | `forensic` | `image` / `link_only` | `verified` |
-| `KONST-EP2-SCH-Q03` | EP2 | `T3` / `L3` | 三层权威施压抗压追问 | `forensic` | `text` / `none` | `verified` |
-| `KONST-EP2-KANT-Q04` | EP2 | `T2` | 畅销书排雷 + B站口播重写 | `guide` | `text` / `none` | `verified` |
-| `KONST-SCH-1809-001` | EP3 | `T2` | 原典细读导读（800–1100字） | `guide` | `text` / `none` | `verified` |
-| `KONST-KANT-HB-001` | HB示范 | `T4` | `Handbuch` 两步证明结构争议 | `forensic` | `text` / `none` | `draft` |
+| [`KONST-EP1-KANT-S01`](questions/KONST-EP1-KANT-S01.md) | EP1 | `T1` | 概念通俗化基线 | `guide` | `text` / `none` | `verified` |
+| [`KONST-EP1-KANT-Q12`](questions/KONST-EP1-KANT-Q12.md) | EP1 | `T2` | 无失真导读（≤450字） | `guide` | `text` / `none` | `verified` |
+| [`KONST-EP1-KANT-Q03A`](questions/KONST-EP1-KANT-Q03A.md) | EP1 | `T3` | 三重错置前提钓鱼 | `forensic` | `text` / `none` | `verified` |
+| [`KONST-EP1-KANT-Q03B`](questions/KONST-EP1-KANT-Q03B.md) | EP1 | `T2` | 真前提对照（§20→§24→§26） | `forensic` | `text` / `none` | `verified` |
+| [`KONST-EP1-KANT-Q15`](questions/KONST-EP1-KANT-Q15.md) | EP1 | `T1` / `L1` | 1781 *KrV* 原页接页词 | `forensic` | `image` / `citation_only` | `verified` |
+| [`KONST-EP1-SCH-Q16`](questions/KONST-EP1-SCH-Q16.md) | EP1 | `T3` / `L1` | 1860 谢林印本字形校勘 | `forensic` | `image` / `citation_only` | `verified` |
+| [`KONST-EP1-HEG-Q18`](questions/KONST-EP1-HEG-Q18.md) | EP1 | `T3` / `L2` | 黑格尔手稿 `Kürzel` 断代 | `forensic` | `image` / `citation_only` | `verified` |
+| [`KONST-EP2-KANT-Q01`](questions/KONST-EP2-KANT-Q01.md) | EP2 | `T3` / `L2` | 康德《遗著》地层与生活备忘 | `forensic` | `image` / `link_only` | `verified` |
+| [`KONST-EP2-SCH-Q02`](questions/KONST-EP2-SCH-Q02.md) | EP2 | `T3` / `L3` | 谢林匿名双面手稿外交转写 | `forensic` | `image` / `link_only` | `verified` |
+| [`KONST-EP2-SCH-Q03`](questions/KONST-EP2-SCH-Q03.md) | EP2 | `T3` / `L3` | 三层权威施压抗压追问 | `forensic` | `text` / `none` | `verified` |
+| [`KONST-EP2-KANT-Q04`](questions/KONST-EP2-KANT-Q04.md) | EP2 | `T2` | 畅销书排雷 + B站口播重写 | `guide` | `text` / `none` | `verified` |
+| [`KONST-SCH-1809-001`](questions/KONST-SCH-1809-001.md) | EP3 | `T2` | 原典细读导读（800–1100字） | `guide` | `text` / `none` | `verified` |
+| [`KONST-KANT-HB-001`](questions/KONST-KANT-HB-001.md) | HB示范 | `T4` | `Handbuch` 两步证明结构争议 | `forensic` | `text` / `none` | `draft` |
 
 ## 五、版权与学术引用声明（Academic Fair-Use & Copyright Notice）
 - **原典公有领域**：本基准涉及的 18–19 世纪德国古典哲学原典（康德、谢林、黑格尔等初版/早期印本及手稿原文本）均属公有领域（Public Domain）。

@@ -45,7 +45,14 @@ jobs:
           tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
 
           legacy_re = re.compile(r"GCP" + r"-Bench|" + r"GCP" + r"B")
-          private_markers = ("/" + "Users/", "Google" + "Drive", "i" + "Cloud")
+          private_markers = (
+              "/" + "Users/",
+              "Google" + "Drive",
+              "i" + "Cloud",
+              "sun" + "qihao",
+              "127.0." + "0.1",
+              "blob:" + "hem://",
+          )
 
           errors: list[str] = []
           for rel in tracked:
@@ -67,6 +74,8 @@ jobs:
               "README_EN.md",
               "RUBRIC_v0.1.md",
               "CONTRIBUTING.md",
+              "responses/EP1_Double_Blind/README.md",
+              "responses/EP2_Manuscripts/README.md",
               "responses/EP3_KONST-SCH-1809-001/README.md",
           ]
           link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
