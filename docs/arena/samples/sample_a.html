@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洞穴喻 · 理想国卷七</title>
+<style>
+  :root{
+    --ink:#e8d9bb;
+    --ink-dim:#a69578;
+    --ink-faint:#786b57;
+    --gold:#e9cf9a;
+    --line:rgba(224,201,160,.15);
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#060403;color:var(--ink);overflow:hidden;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;-webkit-user-select:none;
+  }
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;background:#060403;pointer-events:none}
+  .scrim-top{
+    position:fixed;left:0;right:0;top:0;height:210px;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(3,2,1,.62),rgba(3,2,1,0));
+  }
+  .scrim-bottom{
+    position:fixed;left:0;right:0;bottom:0;height:300px;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(3,2,1,0),rgba(3,2,1,.64) 52%,rgba(3,2,1,.94));
+  }
+  .masthead{
+    position:fixed;left:48px;top:38px;z-index:3;pointer-events:none;
+  }
+  .kicker{
+    display:flex;align-items:center;gap:12px;
+    font-size:10.5px;letter-spacing:.32em;color:#8d7d66;
+  }
+  .kicker::before{
+    content:"";width:28px;height:1px;background:linear-gradient(90deg,rgba(233,207,154,.65),rgba(233,207,154,0));
+  }
+  .masthead h1{
+    margin:14px 0 7px;font-family:var(--serif);font-weight:500;
+    font-size:46px;letter-spacing:.18em;line-height:1;
+    color:#efdfc0;text-shadow:0 0 60px rgba(0,0,0,.9);
+  }
+  .masthead .sub{
+    font-size:10.5px;letter-spacing:.26em;color:#7e705b;
+  }
+  .masthead .sub .gr{
+    color:#93836a;letter-spacing:.12em;font-family:var(--serif);
+  }
+  .panel{
+    position:fixed;right:42px;top:38px;width:274px;z-index:3;
+    padding:16px 18px 14px;border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(13,10,8,.68),rgba(8,6,5,.42));
+    box-shadow:0 22px 70px rgba(0,0,0,.4);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .phead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding-bottom:10px;border-bottom:1px solid rgba(224,201,160,.1);
+    font-size:10.5px;letter-spacing:.3em;color:#9a896f;
+  }
+  .phead .tag{font-size:9.5px;letter-spacing:.16em;color:#6e6251;transition:color .4s}
+  .row{margin-top:13px}
+  .rlabel{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:7px;font-size:10.5px;letter-spacing:.22em;color:#9e8c71;
+  }
+  .rlabel .val{font-size:9.5px;color:#655a49;letter-spacing:.1em}
+  .seg{
+    display:grid;grid-template-columns:1fr 1fr;
+    border:1px solid rgba(224,201,160,.14);border-radius:2px;overflow:hidden;
+    background:rgba(0,0,0,.14);
+  }
+  .seg button{
+    padding:9px 4px;border:0;background:transparent;cursor:pointer;
+    color:#9f8f75;font-family:inherit;font-size:11px;letter-spacing:.08em;
+    transition:background .25s,color .25s;
+  }
+  .seg button + button{border-left:1px solid rgba(224,201,160,.1)}
+  .seg button:hover{color:#e2cfa8}
+  .seg button.on{background:rgba(226,197,142,.13);color:#f0ddb1}
+  input[type=range].slider{
+    -webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;
+    margin:0;padding:0;background:transparent;cursor:pointer;
+  }
+  input[type=range].slider::-webkit-slider-runnable-track{
+    height:1px;background:linear-gradient(90deg,rgba(235,210,160,.34),rgba(235,210,160,.08));
+  }
+  input[type=range].slider::-webkit-slider-thumb{
+    -webkit-appearance:none;width:9px;height:9px;margin-top:-4px;border-radius:50%;
+    background:#ecd7a6;box-shadow:0 0 0 3px rgba(236,215,166,.07),0 0 16px rgba(240,205,130,.5);
+  }
+  input[type=range].slider::-moz-range-track{
+    height:1px;background:linear-gradient(90deg,rgba(235,210,160,.34),rgba(235,210,160,.08));
+  }
+  input[type=range].slider::-moz-range-thumb{
+    width:9px;height:9px;border:0;border-radius:50%;background:#ecd7a6;
+    box-shadow:0 0 0 3px rgba(236,215,166,.07),0 0 16px rgba(240,205,130,.5);
+  }
+  .micro{
+    margin:9px 0 0;font-size:9.5px;line-height:1.8;letter-spacing:.08em;color:#6b5f4e;
+    min-height:17px;transition:color .4s;
+  }
+  .dock{
+    position:fixed;left:50%;bottom:32px;width:min(880px,74vw);z-index:4;
+    transform:translateX(-50%);
+  }
+  .caption{
+    display:flex;align-items:baseline;justify-content:center;gap:15px;
+    margin:0 0 20px;min-height:26px;text-align:center;
+    opacity:1;transition:opacity .28s ease;
+  }
+  .caption.swap{opacity:0}
+  .cname{
+    flex:none;font-family:var(--serif);font-size:12.5px;letter-spacing:.36em;
+    color:#f0dcae;
+  }
+  .cseal{
+    flex:none;align-self:center;width:4px;height:4px;transform:rotate(45deg);
+    background:rgba(233,207,154,.5);
+  }
+  .cline{
+    font-family:var(--serif);font-size:17px;letter-spacing:.05em;color:#d2c1a2;
+    text-shadow:0 2px 24px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7);
+  }
+  .timeline{
+    position:relative;height:44px;cursor:ew-resize;touch-action:none;outline:none;
+  }
+  .rail{
+    position:absolute;left:10%;right:10%;top:9px;height:1px;
+    background:rgba(228,206,168,.13);
+  }
+  .rail-fill{
+    height:1px;width:100%;transform-origin:0 50%;transform:scaleX(0);
+    background:linear-gradient(90deg,rgba(233,207,154,.18),rgba(240,208,140,.8));
+    box-shadow:0 0 12px rgba(240,200,120,.3);
+  }
+  .nodes{
+    position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);
+  }
+  .node{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;
+    padding-top:4px;pointer-events:none;
+  }
+  .node .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:#332c23;border:1px solid rgba(224,201,160,.32);
+    transition:background .35s,box-shadow .35s,border-color .35s,transform .35s;
+  }
+  .node .txt{
+    font-size:10.5px;letter-spacing:.22em;color:#756a58;
+    transition:color .35s;white-space:nowrap;
+  }
+  .node.on .dot{
+    background:#f0d8a4;border-color:#f0d8a4;transform:scale(1.25);
+    box-shadow:0 0 16px rgba(240,205,130,.85),0 0 40px rgba(240,200,120,.35);
+  }
+  .node.on .txt{color:#eedcb6}
+  .hint{
+    margin:9px 0 0;text-align:center;font-size:9.5px;letter-spacing:.3em;
+    color:rgba(168,150,122,.5);transition:opacity 1s ease;
+  }
+  .hint.gone{opacity:0}
+  #veil{
+    position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;
+    animation:veilFade 2.2s ease .15s forwards;
+  }
+  @keyframes veilFade{0%{opacity:1}100%{opacity:0}}
+  @media (max-width:1200px){
+    .masthead{left:30px;top:28px}
+    .masthead h1{font-size:36px}
+    .panel{right:28px;top:28px;width:248px}
+    .dock{width:78vw}
+    .cline{font-size:15px}
+  }
+  @media (max-height:760px){
+    .masthead{top:24px}
+    .panel{top:24px;padding-top:13px}
+    .dock{bottom:20px}
+    .caption{margin-bottom:14px}
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="洞穴喻交互场景"></canvas>
+<div class="scrim-top"></div>
+<div class="scrim-bottom"></div>
+
+<header class="masthead">
+  <div class="kicker">《理想国》卷七 · 514a–517c</div>
+  <h1>洞穴喻</h1>
+  <div class="sub"><span class="gr">Σπήλαιον</span> · 影与光的上升</div>
+</header>
+
+<aside class="panel" aria-label="场景控制">
+  <div class="phead"><span>光影之柄</span><span class="tag" id="viewTag">洞穴深处</span></div>
+  <div class="row">
+    <div class="rlabel"><span>视角</span></div>
+    <div class="seg" id="viewSeg">
+      <button type="button" id="viewPov" data-view="pov" class="on" aria-pressed="true">受缚者之眼</button>
+      <button type="button" id="viewOmni" data-view="omni" aria-pressed="false">剖面全览</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="rlabel"><span id="s1label">火光</span></div>
+    <input class="slider" id="s1" type="range" min="0" max="100" value="55" aria-label="火光">
+  </div>
+  <div class="row">
+    <div class="rlabel"><span id="s2label">火距</span></div>
+    <input class="slider" id="s2" type="range" min="0" max="100" value="42" aria-label="火距">
+  </div>
+  <p class="micro" id="micro">光近影巨，光远影微</p>
+</aside>
+
+<div class="dock">
+  <p class="caption" id="caption" aria-live="polite">
+    <span class="cname">影缚</span><i class="cseal"></i>
+    <span class="cline">他们面壁而坐，只把火光投下的影子当作全部真实。</span>
+  </p>
+  <div class="timeline" id="timeline" role="slider" tabindex="0"
+       aria-label="认知阶段" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+    <div class="rail"><div class="rail-fill" id="railFill"></div></div>
+    <div class="nodes" id="nodes"></div>
+  </div>
+  <p class="hint" id="hint">拖动时间轴 · ← → 亦可推进</p>
+</div>
+
+<div id="veil"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------------- 基础数学 ---------------- */
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const smoother = t => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+  const rgba = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------------- 画布 ---------------- */
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  const octx = off.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  let vignette = null;
+  const grainTile = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    const rnd = mulberry32(913);
+    for (let i = 0; i < 1500; i++){
+      const a = 0.03 + rnd() * 0.11;
+      x.fillStyle = 'rgba(' + (200 + rnd() * 55 | 0) + ',' + (182 + rnd() * 60 | 0) + ',' + (150 + rnd() * 70 | 0) + ',' + a + ')';
+      const s = 0.4 + rnd() * 1.1;
+      x.fillRect(rnd() * 256, rnd() * 256, s, s);
+    }
+    return c;
+  })();
+  const groundTile = (() => {
+    const c = document.createElement('canvas'); c.width = 560; c.height = 280;
+    const x = c.getContext('2d');
+    const rnd = mulberry32(1777);
+    for (let i = 0; i < 1400; i++){
+      const a = 0.025 + rnd() * 0.075;
+      x.strokeStyle = 'rgba(' + (150 + rnd() * 60 | 0) + ',' + (135 + rnd() * 50 | 0) + ',' + (105 + rnd() * 40 | 0) + ',' + a + ')';
+      x.lineWidth = 0.5 + rnd() * 0.8;
+      const px = rnd() * 560, py = rnd() * 280, ln = 1 + rnd() * 7;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + ln, py + (rnd() - 0.6) * 2); x.stroke();
+    }
+    return c;
+  })();
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+    W = Math.max(320, window.innerWidth);
+    H = Math.max(320, window.innerHeight);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    off.width = canvas.width;
+    off.height = canvas.height;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    vignette = null;
+  }
+
+  function getVignette(){
+    if (vignette) return vignette;
+    const c = document.createElement('canvas');
+    c.width = Math.max(2, Math.round(W / 2));
+    c.height = Math.max(2, Math.round(H / 2));
+    const v = c.getContext('2d');
+    const w = c.width, h = c.height;
+    const gr = v.createRadialGradient(w * 0.5, h * 0.47, h * 0.18, w * 0.5, h * 0.52, Math.hypot(w, h) * 0.58);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(0.55, 'rgba(0,0,0,0.20)');
+    gr.addColorStop(0.82, 'rgba(0,0,0,0.56)');
+    gr.addColorStop(1, 'rgba(0,0,0,0.9)');
+    v.fillStyle = gr; v.fillRect(0, 0, w, h);
+    vignette = c;
+    return c;
+  }
+
+  /* ---------------- 相机与绘制工具 ---------------- */
+  function camera(pos, target, fovDeg){
+    const fwd = norm(sub(target, pos));
+    let right = cross(fwd, [0, 1, 0]);
+    if (Math.hypot(right[0], right[1], right[2]) < 1e-4) right = [1, 0, 0];
+    else right = norm(right);
+    const up = cross(right, fwd);
+    const focal = (H / 2) / Math.tan(fovDeg * Math.PI / 360);
+    return {
+      pos, fwd, right, up, focal,
+      project(p){
+        const dx = p[0] - pos[0], dy = p[1] - pos[1], dz = p[2] - pos[2];
+        const z = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+        if (z < 0.18) return null;
+        const x = dx * right[0] + dy * right[1] + dz * right[2];
+        const y = dx * up[0] + dy * up[1] + dz * up[2];
+        return [W / 2 + focal * x / z, H / 2 - focal * y / z, z];
+      }
+    };
+  }
+
+  function projectPoly(cam, pts){
+    const out = [];
+    for (let i = 0; i < pts.length; i++){
+      const q = cam.project(pts[i]);
+      if (!q) return null;
+      out.push(q);
+    }
+    return out;
+  }
+
+  function pathFromPts(p2, g){
+    const p = new Path2D();
+    p.moveTo(p2[0][0], p2[0][1]);
+    for (let i = 1; i < p2.length; i++) p.lineTo(p2[i][0], p2[i][1]);
+    p.closePath();
+    return p;
+  }
+
+  function fillWorldPoly(g, cam, pts, style, opt){
+    opt = opt || {};
+    const p2 = projectPoly(cam, pts);
+    if (!p2) return null;
+    const p = pathFromPts(p2, g);
+    g.save();
+    if (opt.blur) g.filter = 'blur(' + opt.blur + 'px)';
+    g.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+    g.fillStyle = style;
+    g.fill(p);
+    g.restore();
+    return p;
+  }
+
+  function strokeWorldPoly(g, cam, pts, style, width, opt){
+    opt = opt || {};
+    const p2 = projectPoly(cam, pts);
+    if (!p2) return;
+    g.save();
+    if (opt.blur) g.filter = 'blur(' + opt.blur + 'px)';
+    g.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+    g.strokeStyle = style;
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(p2[0][0], p2[0][1]);
+    for (let i = 1; i < p2.length; i++) g.lineTo(p2[i][0], p2[i][1]);
+    g.stroke();
+    g.restore();
+  }
+
+  function line3(g, cam, a, b, style, width, blur){
+    const A = cam.project(a), B = cam.project(b);
+    if (!A || !B) return;
+    g.save();
+    if (blur) g.filter = 'blur(' + blur + 'px)';
+    g.strokeStyle = style;
+    g.lineWidth = width;
+    g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+    g.restore();
+  }
+
+  function ellPts(cx, cy, rx, ry, n, rot, arcStart, arcEnd){
+    n = n || 16; rot = rot || 0;
+    const a0 = arcStart == null ? 0 : arcStart;
+    const a1 = arcEnd == null ? TAU : arcEnd;
+    const pts = [];
+    for (let i = 0; i < n; i++){
+      const a = a0 + (a1 - a0) * i / n;
+      const x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+      const c = Math.cos(rot), s = Math.sin(rot);
+      pts.push([cx + x * c - y * s, cy + x * s + y * c]);
+    }
+    return pts;
+  }
+
+  function placeParts(parts, ox, oy, oz, scale, rot){
+    scale = scale == null ? 1 : scale;
+    rot = rot || 0;
+    const c = Math.cos(rot), s = Math.sin(rot);
+    return parts.map(part => part.map(pt => {
+      const x = pt[0] * scale, y = pt[1] * scale;
+      return [ox + x * c - y * s, oy + x * s + y * c, oz];
+    }));
+  }
+
+  function label(g, x, y, text, alpha){
+    g.save();
+    g.globalAlpha = alpha == null ? 0.52 : alpha;
+    g.fillStyle = '#e7d3ac';
+    g.shadowColor = 'rgba(0,0,0,.85)';
+    g.shadowBlur = 8;
+    g.font = '11px "Songti SC","STSong","Noto Serif CJK SC",serif';
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.beginPath(); g.arc(x - 9, y, 1.6, 0, TAU); g.fill();
+    g.fillText(text, x, y);
+    g.restore();
+  }
+
+  /* ---------------- 状态与阶段 ---------------- */
+  const STAGES = [
+    { name:'影缚', kind:'cave',    line:'他们面壁而坐，只把火光投下的影子当作全部真实。' },
+    { name:'转身', kind:'cave',    line:'松绑转身，忽遇火光；目眩过后，才知墙影出于偶人。' },
+    { name:'洞外', kind:'outside', line:'初到光下，先能看影与水中倒影，继而敢直视实物。' },
+    { name:'日轮', kind:'outside', line:'最后看见太阳本身——它是一切可见之物的原因。' },
+    { name:'重返', kind:'cave',    line:'回到幽暗，反不能辨影；旧伴讥笑，若强解人缚，几遭杀身。' }
+  ];
+
+  const state = {
+    time: 0,
+    stageF: 0,
+    targetStage: 0,
+    round: 0,
+    prevRound: 0,
+    dragging: false,
+    adaptT: 0,
+    adapt: 0,
+    cave: { fire: 0.55, dist: 0.42 },
+    sky: { light: 0.58, haze: 0.30 },
+    caveView: 'pov',
+    outsideView: 'pov',
+    lookUp: 0.12,
+    parX: 0, parY: 0, tParX: 0, tParY: 0,
+    capStage: -1
+  };
+
+  const ui = {};
+
+  /* ---------------- 界面 ---------------- */
+  function initUI(){
+    ui.caption = document.getElementById('caption');
+    ui.timeline = document.getElementById('timeline');
+    ui.nodesWrap = document.getElementById('nodes');
+    ui.railFill = document.getElementById('railFill');
+    ui.hint = document.getElementById('hint');
+    ui.veil = document.getElementById('veil');
+    ui.viewPov = document.getElementById('viewPov');
+    ui.viewOmni = document.getElementById('viewOmni');
+    ui.viewTag = document.getElementById('viewTag');
+    ui.s1 = document.getElementById('s1');
+    ui.s2 = document.getElementById('s2');
+    ui.s1label = document.getElementById('s1label');
+    ui.s2label = document.getElementById('s2label');
+    ui.micro = document.getElementById('micro');
+    ui.viewSeg = document.getElementById('viewSeg');
+
+    STAGES.forEach((s, i) => {
+      const n = document.createElement('div');
+      n.className = 'node';
+      n.dataset.stage = i;
+      n.innerHTML = '<span class="dot"></span><span class="txt">' + s.name + '</span>';
+      ui.nodesWrap.appendChild(n);
+    });
+    ui.nodes = Array.prototype.slice.call(ui.nodesWrap.children);
+
+    ui.viewSeg.addEventListener('click', e => {
+      const b = e.target.closest('button[data-view]');
+      if (!b) return;
+      setView(b.dataset.view);
+    });
+
+    ui.s1.addEventListener('input', () => {
+      const v = +ui.s1.value / 100;
+      if (STAGES[state.round].kind === 'outside') state.sky.light = v;
+      else state.cave.fire = v;
+      markUsed();
+    });
+    ui.s2.addEventListener('input', () => {
+      const v = +ui.s2.value / 100;
+      if (STAGES[state.round].kind === 'outside') state.sky.haze = v;
+      else state.cave.dist = v;
+      markUsed();
+    });
+
+    ui.timeline.addEventListener('pointerdown', onTrackDown);
+    ui.timeline.addEventListener('pointermove', onTrackMove);
+    ui.timeline.addEventListener('pointerup', onTrackUp);
+    ui.timeline.addEventListener('pointercancel', onTrackUp);
+    ui.timeline.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+        e.preventDefault();
+        jumpStage(clamp(Math.round(state.stageF) + (e.key === 'ArrowRight' ? 1 : -1), 0, 4));
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+        e.preventDefault();
+        jumpStage(clamp(Math.round(state.stageF) + (e.key === 'ArrowRight' ? 1 : -1), 0, 4));
+      } else if (/^[1-5]$/.test(e.key)){
+        jumpStage(+e.key - 1);
+      } else if (e.key === 'v' || e.key === 'V'){
+        toggleView();
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      state.tParX = (e.clientX / W) * 2 - 1;
+      state.tParY = (e.clientY / H) * 2 - 1;
+    }, { passive: true });
+
+    window.addEventListener('resize', resize);
+  }
+
+  function markUsed(){
+    if (!ui.hint.classList.contains('gone')) ui.hint.classList.add('gone');
+  }
+
+  function setView(v){
+    if (STAGES[state.round].kind === 'outside') state.outsideView = v;
+    else state.caveView = v;
+    markUsed();
+    syncUI();
+  }
+
+  function toggleView(){
+    if (STAGES[Math.round(state.stageF)].kind === 'outside'){
+      state.outsideView = state.outsideView === 'omni' ? 'pov' : 'omni';
+    } else {
+      state.caveView = state.caveView === 'omni' ? 'pov' : 'omni';
+    }
+    markUsed();
+    syncUI();
+  }
+
+  function onTrackDown(e){
+    e.preventDefault();
+    markUsed();
+    state.dragging = true;
+    state.stageF = trackStage(e);
+    state.targetStage = state.stageF;
+    try { ui.timeline.setPointerCapture(e.pointerId); } catch (err) {}
+    refreshRound();
+    updateRail();
+  }
+  function onTrackMove(e){
+    if (!state.dragging) return;
+    state.stageF = trackStage(e);
+    state.targetStage = state.stageF;
+    refreshRound();
+    updateRail();
+  }
+  function onTrackUp(e){
+    if (!state.dragging) return;
+    state.dragging = false;
+    try { ui.timeline.releasePointerCapture(e.pointerId); } catch (err) {}
+    const n = clamp(Math.round(state.stageF), 0, 4);
+    state.targetStage = n;
+    if (STAGES[n].kind === 'outside') state.outsideView = n === 3 ? 'omni' : 'pov';
+    syncUI();
+  }
+  function trackStage(e){
+    const r = ui.timeline.getBoundingClientRect();
+    const pad = 0.10;
+    const f = clamp((e.clientX - r.left) / Math.max(1, r.width), pad, 1 - pad);
+    return clamp((f - pad) / (1 - pad * 2) * 4, 0, 4);
+  }
+
+  function jumpStage(n){
+    n = clamp(n, 0, 4);
+    state.targetStage = n;
+    if (STAGES[n].kind === 'outside') state.outsideView = n === 3 ? 'omni' : 'pov';
+    markUsed();
+    syncUI();
+  }
+
+  function updateRail(){
+    ui.railFill.style.transform = 'scaleX(' + clamp(state.stageF / 4, 0, 1) + ')';
+  }
+
+  function setSliderValue(el, v){ el.value = String(Math.round(clamp(v, 0, 1) * 100)); }
+
+  function refreshRound(){
+    const r = Math.round(state.stageF);
+    if (r !== state.round){
+      state.prevRound = state.round;
+      state.round = r;
+      if (r === 4){ state.adaptT = 0; state.adapt = 1; }
+      syncUI();
+      updateRail();
+    }
+  }
+
+  let capToken = 0;
+  function syncUI(){
+    const r = state.round;
+    const kind = STAGES[r].kind;
+    const outside = kind === 'outside';
+
+    ui.nodes.forEach((n, i) => n.classList.toggle('on', i === r));
+    ui.timeline.setAttribute('aria-valuenow', String(r + 1));
+    ui.timeline.setAttribute('aria-valuetext', '第' + (r + 1) + '境：' + STAGES[r].name);
+
+    if (state.capStage !== r){
+      state.capStage = r;
+      const token = ++capToken;
+      ui.caption.classList.add('swap');
+      setTimeout(() => {
+        if (token !== capToken) return;
+        ui.caption.innerHTML = '<span class="cname">' + STAGES[r].name + '</span>' +
+          '<i class="cseal"></i><span class="cline">' + STAGES[r].line + '</span>';
+        ui.caption.classList.remove('swap');
+      }, 170);
+    }
+
+    if (outside){
+      ui.viewPov.textContent = '临水低望';
+      ui.viewOmni.textContent = '仰观天穹';
+      ui.viewPov.classList.toggle('on', state.outsideView === 'pov');
+      ui.viewOmni.classList.toggle('on', state.outsideView === 'omni');
+      ui.viewPov.setAttribute('aria-pressed', String(state.outsideView === 'pov'));
+      ui.viewOmni.setAttribute('aria-pressed', String(state.outsideView === 'omni'));
+      ui.viewTag.textContent = r === 3 ? '洞外天穹' : '洞口坡地';
+      ui.s1label.textContent = '天光';
+      ui.s2label.textContent = '雾霭';
+      ui.micro.textContent = r === 3 ? '日轮当空，影短而水明' : '先见倒影，再见实物';
+      setSliderValue(ui.s1, state.sky.light);
+      setSliderValue(ui.s2, state.sky.haze);
+      ui.s1.setAttribute('aria-label', '天光');
+      ui.s2.setAttribute('aria-label', '雾霭');
+    } else {
+      ui.viewPov.textContent = r === 1 ? '转身之眼' : (r === 4 ? '归者之眼' : '受缚者之眼');
+      ui.viewOmni.textContent = '剖面全览';
+      ui.viewPov.classList.toggle('on', state.caveView === 'pov');
+      ui.viewOmni.classList.toggle('on', state.caveView === 'omni');
+      ui.viewPov.setAttribute('aria-pressed', String(state.caveView === 'pov'));
+      ui.viewOmni.setAttribute('aria-pressed', String(state.caveView === 'omni'));
+      ui.viewTag.textContent = r === 1 ? '火与偶人' : (r === 4 ? '重返之暗' : '洞穴深处');
+      ui.s1label.textContent = '火光';
+      ui.s2label.textContent = '火距';
+      ui.micro.textContent = r === 4 ? '目眩渐退，旧影复现' : '光近影巨，光远影微';
+      setSliderValue(ui.s1, state.cave.fire);
+      setSliderValue(ui.s2, state.cave.dist);
+      ui.s1.setAttribute('aria-label', '火光');
+      ui.s2.setAttribute('aria-label', '火距');
+    }
+    updateRail();
+  }
+
+  /* ================= 洞穴场景 ================= */
+  const ROOM_X = 8, ROOM_Z = 15.2, ROOM_H = 9;
+
+  const SHAPES = [
+    /* 马形偶 */
+    [
+      ellPts(0, .62, .30, .16, 18),
+      [[.22, .68], [.33, .97], [.43, .95], [.38, .64]],
+      ellPts(.47, 1.00, .12, .05, 10, -.3),
+      [[-.28, .60], [-.37, .44], [-.31, .41], [-.23, .57]],
+      [[-.20, .52], [-.27, .18], [-.22, .17], [-.14, .50]],
+      [[-.07, .51], [-.10, .16], [-.05, .16], [-.01, .50]],
+      [[.10, .52], [.12, .20], [.17, .20], [.16, .54]],
+      [[.21, .52], [.28, .30], [.33, .32], [.26, .55]]
+    ],
+    /* 陶罐 */
+    [
+      ellPts(0, .34, .21, .21, 18),
+      ellPts(0, .52, .15, .14, 16),
+      [[-.08, .60], [-.08, .78], [.08, .78], [.08, .60]],
+      ellPts(0, .80, .12, .035, 12),
+      [[-.16, .52], [-.25, .68], [-.19, .70], [-.11, .55]],
+      [[.16, .52], [.25, .68], [.19, .70], [.11, .55]]
+    ],
+    /* 展翼之鸟 */
+    [
+      ellPts(.02, .52, .13, .085, 14),
+      ellPts(.17, .56, .055, .05, 10),
+      [[-.03, .54], [-.60, 1.00], [-.34, .55]],
+      [[.05, .54], [.58, 1.02], [.30, .56]],
+      [[-.08, .47], [-.32, .30], [-.17, .45]],
+      [[.10, .47], [.30, .32], [.15, .45]]
+    ],
+    /* 枝叶 */
+    [
+      [[-.035, .02], [.035, .02], [.055, .55], [-.03, .55]],
+      ellPts(0, .72, .27, .20, 16),
+      ellPts(-.17, .86, .17, .13, 12),
+      ellPts(.14, .92, .15, .12, 12),
+      ellPts(.02, 1.03, .13, .10, 10)
+    ]
+  ];
+
+  const UNITS = [
+    { shape: 0, center: -0.55, amp: 1.02, speed: 0.20, phase: 0.3, scale: 0.96, z: 7.00 },
+    { shape: 1, center: 0.95,  amp: 0.72, speed: 0.15, phase: 2.1, scale: 0.86, z: 7.06 },
+    { shape: 2, center: 0.05,  amp: 1.30, speed: 0.11, phase: 4.0, scale: 0.78, z: 6.95 },
+    { shape: 3, center: -1.45, amp: 0.52, speed: 0.10, phase: 5.3, scale: 0.88, z: 7.04 }
+  ];
+
+  const seedRnd = mulberry32(20241207);
+
+  const WALL_CRACKS = [];
+  for (let i = 0; i < 30; i++){
+    const pts = [];
+    let x = (seedRnd() * 2 - 1) * 7.2, y = 0.5 + seedRnd() * 7.8;
+    const n = 3 + Math.floor(seedRnd() * 4);
+    for (let k = 0; k < n; k++){
+      pts.push([x, y, 0]);
+      x += (seedRnd() - .5) * 0.9;
+      y += (seedRnd() - .55) * 0.8;
+    }
+    WALL_CRACKS.push(pts);
+  }
+  const FLOOR_CRACKS = [];
+  for (let i = 0; i < 64; i++){
+    const pts = [];
+    let x = (seedRnd() * 2 - 1) * 7.4, z = 0.4 + seedRnd() * 14.2;
+    const n = 2 + Math.floor(seedRnd() * 3);
+    for (let k = 0; k < n; k++){
+      pts.push([x, 0.003, z]);
+      x += (seedRnd() - .5) * 0.8;
+      z += (seedRnd() - .5) * 0.9;
+    }
+    FLOOR_CRACKS.push(pts);
+  }
+  const WALL_BLOTCHES = [];
+  for (let i = 0; i < 14; i++){
+    WALL_BLOTCHES.push({
+      u: seedRnd(), v: seedRnd(),
+      r: 0.05 + seedRnd() * 0.13,
+      a: 0.06 + seedRnd() * 0.10
+    });
+  }
+  const MOTES = [];
+  for (let i = 0; i < 60; i++){
+    MOTES.push({
+      x: (seedRnd() * 2 - 1) * 5.2,
+      y0: 0.4 + seedRnd() * 5.6,
+      z: 1.0 + seedRnd() * 8.6,
+      sp: 0.05 + seedRnd() * 0.11,
+      ph: seedRnd() * TAU,
+      amp: 0.25 + seedRnd() * 0.8,
+      size: 0.7 + seedRnd() * 1.7,
+      warm: seedRnd()
+    });
+  }
+
+  function bilinearWall(p2, u, v){
+    const bx = lerp(p2[0][0], p2[1][0], u);
+    const by = lerp(p2[0][1], p2[1][1], u);
+    const tx = lerp(p2[3][0], p2[2][0], u);
+    const ty = lerp(p2[3][1], p2[2][1], u);
+    return [lerp(bx, tx, v), lerp(by, ty, v)];
+  }
+
+  function makeCaveScene(sCave){
+    const t = state.time;
+    const isReturn = sCave >= 3.5;
+    const turn = isReturn ? 0 : smoother(clamp(sCave, 0, 1));
+    const n = Math.sin(t * 7.1) * 0.55 + Math.sin(t * 11.7 + 1.3) * 0.3 + Math.sin(t * 17.9 + 2.2) * 0.15;
+    const n2 = Math.sin(t * 5.3 + 0.7) * 0.5 + Math.sin(t * 9.7 + 2.4) * 0.5;
+    const flick = 1 + n * 0.09 + n2 * 0.035;
+    const dist = state.cave.dist;
+    const fz = 10.4 + dist * 2.4 + Math.sin(t * 0.27) * 0.04;
+    const fx = 1.35 + n2 * 0.055;
+    const power = clamp(0.33 + state.cave.fire * 1.3, 0.24, 1.75) * flick;
+    const lightY = 1.92 + state.cave.fire * 0.3 + n * 0.035;
+    const F = [fx, lightY, fz];
+    const units = [];
+    for (let i = 0; i < UNITS.length; i++){
+      const d = UNITS[i];
+      const x = d.center + Math.sin(t * d.speed + d.phase) * d.amp;
+      const bob = Math.sin(t * 1.6 + d.phase) * 0.022;
+      const rot = Math.sin(t * 1.1 + d.phase) * 0.035;
+      const y = 2.34 + bob;
+      units.push({
+        def: d, x, y, z: d.z, rot,
+        worldParts: placeParts(SHAPES[d.shape], x, y, d.z, d.scale, rot)
+      });
+    }
+    return {
+      t, isReturn, turn, flick, power, F, fz, fx, lightY,
+      shadowBlur: clamp(6.0 - state.cave.fire * 3.8, 1.3, 7),
+      units
+    };
+  }
+
+  function drawWallCracks(g, cam){
+    g.save();
+    g.strokeStyle = 'rgba(0,0,0,.35)';
+    g.lineWidth = 1;
+    for (let i = 0; i < WALL_CRACKS.length; i++){
+      const p2 = projectPoly(cam, WALL_CRACKS[i]);
+      if (!p2) continue;
+      g.beginPath();
+      g.moveTo(p2[0][0], p2[0][1]);
+      for (let k = 1; k < p2.length; k++) g.lineTo(p2[k][0], p2[k][1]);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawBackWall(g, cam, scene){
+    const F = scene.F;
+    const power = scene.power;
+    const p2 = projectPoly(cam, [
+      [-ROOM_X, 0, 0], [ROOM_X, 0, 0], [ROOM_X, ROOM_H, 0], [-ROOM_X, ROOM_H, 0]
+    ]);
+    if (!p2) return;
+    const wp = pathFromPts(p2, g);
+
+    g.save();
+    g.clip(wp);
+
+    g.fillStyle = '#0d0a08';
+    g.fillRect(0, 0, W, H);
+
+    const top = Math.min(p2[0][1], p2[2][1]);
+    const bot = Math.max(p2[1][1], p2[3][1]);
+    const vg = g.createLinearGradient(0, top, 0, bot);
+    vg.addColorStop(0, 'rgba(4,3,3,.62)');
+    vg.addColorStop(0.45, 'rgba(9,7,5,.22)');
+    vg.addColorStop(1, 'rgba(24,15,8,.05)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, W, H);
+
+    const lp = cam.project([F[0], 2.55, 0]);
+    if (lp){
+      const rg = g.createRadialGradient(lp[0], lp[1], H * 0.02, lp[0], lp[1], H * 1.02);
+      rg.addColorStop(0, 'rgba(255,156,76,' + (0.30 * power) + ')');
+      rg.addColorStop(0.34, 'rgba(198,104,48,' + (0.17 * power) + ')');
+      rg.addColorStop(0.7, 'rgba(120,58,26,' + (0.055 * power) + ')');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = rg;
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
+    }
+
+    for (let i = 0; i < WALL_BLOTCHES.length; i++){
+      const b = WALL_BLOTCHES[i];
+      const p = bilinearWall(p2, b.u, b.v);
+      const rad = H * b.r;
+      const rg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad);
+      rg.addColorStop(0, 'rgba(0,0,0,' + b.a + ')');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.fillRect(p[0] - rad, p[1] - rad, rad * 2, rad * 2);
+    }
+
+    drawWallCracks(g, cam);
+
+    const sPar = F[2] / (F[2] - 6.0);
+    const yBand = F[1] + (1.7 - F[1]) * sPar;
+    fillWorldPoly(g, cam, [
+      [-ROOM_X, 0, 0], [ROOM_X, 0, 0], [ROOM_X, yBand, 0], [-ROOM_X, yBand, 0]
+    ], 'rgba(2,2,2,.30)', { blur: 7 });
+
+    for (let i = 0; i < scene.units.length; i++){
+      const u = scene.units[i];
+      const s = F[2] / (F[2] - u.z);
+      const path = new Path2D();
+      let ok = false;
+      for (let k = 0; k < u.worldParts.length; k++){
+        const part = u.worldParts[k];
+        const tmp = [];
+        let good = true;
+        for (let v = 0; v < part.length; v++){
+          const pr = part[v];
+          const spWorld = [
+            F[0] + (pr[0] - F[0]) * s,
+            F[1] + (pr[1] - F[1]) * s,
+            0
+          ];
+          const q = cam.project(spWorld);
+          if (!q){ good = false; break; }
+          tmp.push(q);
+        }
+        if (!good || tmp.length < 3) continue;
+        ok = true;
+        path.moveTo(tmp[0][0], tmp[0][1]);
+        for (let v = 1; v < tmp.length; v++) path.lineTo(tmp[v][0], tmp[v][1]);
+        path.closePath();
+      }
+      if (!ok) continue;
+      g.save();
+      if (g.filter !== undefined) g.filter = 'blur(' + scene.shadowBlur + 'px)';
+      g.globalAlpha = 0.84;
+      g.fillStyle = 'rgba(5,3,2,1)';
+      g.fill(path);
+      g.restore();
+    }
+
+    g.restore();
+  }
+
+  function drawRearWall(g, cam, scene){
+    const p2 = projectPoly(cam, [
+      [-ROOM_X, 0, ROOM_Z], [ROOM_X, 0, ROOM_Z], [ROOM_X, ROOM_H, ROOM_Z], [-ROOM_X, ROOM_H, ROOM_Z]
+    ]);
+    if (!p2) return;
+    const wp = pathFromPts(p2, g);
+    g.save();
+    g.clip(wp);
+    g.fillStyle = '#070504';
+    g.fillRect(0, 0, W, H);
+    const F = scene.F;
+    const lp = cam.project([F[0], F[1], ROOM_Z]);
+    if (lp){
+      const rg = g.createRadialGradient(lp[0], lp[1], 8, lp[0], lp[1], H * 0.55);
+      rg.addColorStop(0, 'rgba(255,150,80,' + (0.10 * scene.power) + ')');
+      rg.addColorStop(0.5, 'rgba(150,80,40,.04)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = rg;
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
+    }
+    // 幽深裂隙，暗示向上的通路
+    fillWorldPoly(g, cam, [
+      [-4.6, 0, ROOM_Z - 0.01], [-3.2, 0, ROOM_Z - 0.01],
+      [-3.35, 6.4, ROOM_Z - 0.01], [-4.4, 7.4, ROOM_Z - 0.01]
+    ], 'rgba(1,2,3,.66)');
+    fillWorldPoly(g, cam, [
+      [-4.4, 0, ROOM_Z - 0.01], [-4.15, 0, ROOM_Z - 0.01],
+      [-4.2, 5.2, ROOM_Z - 0.01], [-4.35, 6.2, ROOM_Z - 0.01]
+    ], 'rgba(66,74,78,.10)');
+    g.restore();
+  }
+
+  function drawSideWall(g, cam, x, scene){
+    const strips = 9;
+    for (let i = 0; i < strips; i++){
+      const z0 = i / strips * ROOM_Z;
+      const z1 = (i + 1) / strips * ROOM_Z;
+      const p2 = projectPoly(cam, [
+        [x, 0, z0], [x, 0, z1], [x, ROOM_H, z1], [x, ROOM_H, z0]
+      ]);
+      if (!p2) continue;
+      const path = pathFromPts(p2, g);
+      g.fillStyle = i % 2 ? '#060504' : '#070505';
+      g.fill(path);
+      g.strokeStyle = 'rgba(0,0,0,.35)';
+      g.lineWidth = 1;
+      g.stroke(path);
+    }
+  }
+
+  function drawFloor(g, cam, scene){
+    const strips = 14;
+    for (let i = 0; i < strips; i++){
+      const z0 = i / strips * ROOM_Z;
+      const z1 = (i + 1) / strips * ROOM_Z;
+      const p2 = projectPoly(cam, [
+        [-ROOM_X, 0, z0], [ROOM_X, 0, z0], [ROOM_X, 0, z1], [-ROOM_X, 0, z1]
+      ]);
+      if (!p2) continue;
+      g.fillStyle = i % 2 ? '#0a0705' : '#0a0806';
+      g.beginPath();
+      g.moveTo(p2[0][0], p2[0][1]);
+      for (let k = 1; k < 4; k++) g.lineTo(p2[k][0], p2[k][1]);
+      g.closePath();
+      g.fill();
+    }
+
+    g.save();
+    g.strokeStyle = 'rgba(0,0,0,.4)';
+    g.lineWidth = 1;
+    for (let i = 0; i < FLOOR_CRACKS.length; i++){
+      const p2 = projectPoly(cam, FLOOR_CRACKS[i]);
+      if (!p2) continue;
+      g.beginPath();
+      g.moveTo(p2[0][0], p2[0][1]);
+      for (let k = 1; k < p2.length; k++) g.lineTo(p2[k][0], p2[k][1]);
+      g.stroke();
+    }
+    g.restore();
+
+    const F = scene.F;
+    const fp = cam.project([F[0], 0.02, F[2]]);
+    if (fp){
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      const R = H * 0.5;
+      const rg = g.createRadialGradient(fp[0], fp[1], 0, fp[0], fp[1], R);
+      rg.addColorStop(0, 'rgba(255,152,72,' + (0.20 * scene.power) + ')');
+      rg.addColorStop(0.4, 'rgba(160,80,32,.07)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+  }
+
+  const SEATED_PARTS = [
+    [[-.32, .03], [.32, .03], [.37, .30], [.28, .41], [-.28, .41], [-.37, .30]],
+    [[-.22, .30], [.22, .30], [.27, .90], [.16, 1.00], [-.16, 1.00], [-.27, .90]],
+    ellPts(0, 1.12, .155, .175, 16),
+    [[-.27, .82], [-.38, .56], [-.31, .52], [-.20, .78]],
+    [[.27, .82], [.38, .56], [.31, .52], [.20, .78]]
+  ];
+
+  function drawPrisoners(g, cam, scene){
+    const xs = [-3.45, -1.2, 1.2, 3.45];
+    for (let i = 0; i < xs.length; i++){
+      const x = xs[i];
+      const sway = Math.sin(state.time * 0.6 + i * 1.9) * 0.012;
+      const parts = placeParts(SEATED_PARTS, x, 0, 4.45, 0.95, -0.04 + sway);
+      for (let k = 0; k < parts.length; k++){
+        fillWorldPoly(g, cam, parts[k], '#0e0906', { alpha: 0.98 });
+        strokeWorldPoly(g, cam, parts[k], 'rgba(255,166,92,.09)', 1);
+      }
+      // 锁链
+      line3(g, cam, [x + 0.22, 0.98, 4.45], [x + 0.55, 0.02, 4.02], 'rgba(3,2,2,.85)', 1.4, 0.6);
+      line3(g, cam, [x + 0.22, 0.98, 4.45], [x + 0.58, 0.02, 3.86], 'rgba(3,2,2,.85)', 1.4, 0.6);
+      line3(g, cam, [x - 0.30, 0.25, 4.45], [x - 0.52, 0.02, 4.1], 'rgba(3,2,2,.7)', 1.2, 0.6);
+      if (i === 1){
+        const peg = cam.project([x + 0.56, 0.03, 3.9]);
+        if (peg){
+          g.save();
+          g.fillStyle = 'rgba(20,14,9,.9)';
+          g.beginPath(); g.ellipse(peg[0], peg[1], 4, 1.6, 0, 0, TAU); g.fill();
+          g.restore();
+        }
+      }
+    }
+  }
+
+  function standingParts(pose){
+    const parts = [];
+    parts.push([[-.20, 0], [-.07, 0], [-.05, .52], [-.18, .52]]);
+    parts.push([[.06, 0], [.20, 0], [.18, .54], [.05, .54]]);
+    parts.push([[-.17, .48], [.17, .48], [.21, 1.02], [.10, 1.10], [-.10, 1.10], [-.21, 1.02]]);
+    parts.push(ellPts(0, 1.25, .115, .135, 14));
+    if (pose === 'shield'){
+      parts.push([[-.17, 1.02], [-.30, 1.20], [-.21, 1.32], [-.05, 1.10]]);
+      parts.push([[.17, 1.02], [.30, 1.20], [.21, 1.32], [.05, 1.10]]);
+    } else {
+      parts.push([[-.18, 1.03], [-.38, 1.28], [-.29, 1.36], [-.08, 1.08]]);
+      parts.push([[.18, 1.03], [.38, 1.28], [.29, 1.36], [.08, 1.08]]);
+    }
+    return parts;
+  }
+
+  function drawHeroStanding(g, cam, scene){
+    if (scene.turn < 0.10) return;
+    const a = smooth((scene.turn - 0.08) / 0.55);
+    const parts = placeParts(standingParts('reach'), 1.55, 0.02, 4.18, 1.12, 0.03);
+    for (let k = 0; k < parts.length; k++){
+      fillWorldPoly(g, cam, parts[k], '#171008', { alpha: a });
+      strokeWorldPoly(g, cam, parts[k], 'rgba(255,168,88,.28)', 1.1, { alpha: a });
+    }
+    g.save();
+    g.globalAlpha = a * 0.55;
+    line3(g, cam, [1.25, 0.02, 4.5], [1.85, 0.02, 4.05], 'rgba(10,7,5,.9)', 1.5, 1);
+    g.restore();
+  }
+
+  function drawReturner(g, cam, scene){
+    const parts = placeParts(standingParts('shield'), -3.02, 0.02, 4.75, 1.14, -0.05);
+    for (let k = 0; k < parts.length; k++){
+      fillWorldPoly(g, cam, parts[k], '#0d0a08', { alpha: 0.98 });
+      strokeWorldPoly(g, cam, parts[k], 'rgba(206,216,214,.16)', 1);
+    }
+  }
+
+  function drawPlatform(g, cam){
+    const camZ = cam.pos[2];
+    const x0 = -4.8, x1 = 4.8, y = 0.85, zF = 6.0, zB = 7.9;
+    if (camZ > zB){
+      fillWorldPoly(g, cam, [
+        [x0, 0, zB], [x1, 0, zB], [x1, y, zB], [x0, y, zB]
+      ], '#0c0805', { alpha: 0.98 });
+    } else if (camZ < zF){
+      fillWorldPoly(g, cam, [
+        [x0, 0, zF], [x1, 0, zF], [x1, y, zF], [x0, y, zF]
+      ], '#070504', { alpha: 0.98 });
+    }
+    fillWorldPoly(g, cam, [
+      [x0, y, zF], [x1, y, zF], [x1, y, zB], [x0, y, zB]
+    ], '#120c07', { alpha: 0.95 });
+  }
+
+  function drawCarriers(g, cam, scene, dark){
+    for (let i = 0; i < scene.units.length; i++){
+      const u = scene.units[i];
+      const cx = u.x + 0.22;
+      const z = 7.42;
+      const base = 0.85;
+      const parts = [
+        [[-.13, 0], [-.03, 0], [-.04, .50], [-.13, .50]],
+        [[.03, 0], [.13, 0], [.15, .50], [.04, .50]],
+        [[-.16, .44], [.16, .44], [.21, .94], [.10, 1.02], [-.10, 1.02], [-.21, .94]],
+        ellPts(0, 1.14, .105, .115, 12),
+        [[-.18, .88], [-.33, 1.16], [-.26, 1.22], [-.09, .95]],
+        [[.18, .88], [.33, 1.16], [.26, 1.22], [.09, .95]]
+      ];
+      const world = placeParts(parts, cx, base, z, 0.92, 0.02 * Math.sin(scene.t * 2 + i));
+      for (let k = 0; k < world.length; k++){
+        fillWorldPoly(g, cam, world[k], dark ? '#090604' : '#1a110a', { alpha: 0.95 });
+        if (!dark) strokeWorldPoly(g, cam, world[k], 'rgba(255,170,95,.12)', 1);
+      }
+      line3(g, cam, [cx - 0.12, 2.06, z], [u.x - 0.04, u.y + 0.08, u.z], 'rgba(8,6,4,.9)', 1.2);
+      line3(g, cam, [cx + 0.12, 2.06, z], [u.x + 0.04, u.y + 0.04, u.z], 'rgba(8,6,4,.9)', 1.2);
+    }
+  }
+
+  function drawParapet(g, cam){
+    const camZ = cam.pos[2];
+    const x0 = -4.8, x1 = 4.8, y0 = 0.85, y1 = 1.70, zF = 6.0, zB = 6.16;
+    if (camZ > zB){
+      fillWorldPoly(g, cam, [
+        [x0, y0, zB], [x1, y0, zB], [x1, y1, zB], [x0, y1, zB]
+      ], '#181008', { alpha: 0.98 });
+      const top = projectPoly(cam, [
+        [x0, y1, zF], [x1, y1, zF], [x1, y1, zB], [x0, y1, zB]
+      ]);
+      if (top){
+        g.save();
+        const gr = g.createLinearGradient(top[0][0], top[0][1], top[2][0], top[2][1]);
+        gr.addColorStop(0, 'rgba(52,32,16,.9)');
+        gr.addColorStop(1, 'rgba(18,12,7,.9)');
+        g.fillStyle = gr;
+        g.beginPath(); g.moveTo(top[0][0], top[0][1]);
+        for (let k = 1; k < 4; k++) g.lineTo(top[k][0], top[k][1]);
+        g.closePath(); g.fill();
+        g.restore();
+      }
+      const rimA = cam.project([x0, y1, zB]);
+      const rimB = cam.project([x1, y1, zB]);
+      if (rimA && rimB){
+        g.save();
+        g.strokeStyle = 'rgba(255,182,104,.22)';
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(rimA[0], rimA[1]); g.lineTo(rimB[0], rimB[1]); g.stroke();
+        g.restore();
+      }
+    } else if (camZ < zF){
+      fillWorldPoly(g, cam, [
+        [x0, y0, zF], [x1, y0, zF], [x1, y1, zF], [x0, y1, zF]
+      ], '#070504', { alpha: 0.99 });
+      fillWorldPoly(g, cam, [
+        [x0, y1, zF], [x1, y1, zF], [x1, y1, zB], [x0, y1, zB]
+      ], '#120c07', { alpha: 0.9 });
+      const rimA = cam.project([x0, y1, zF]);
+      const rimB = cam.project([x1, y1, zF]);
+      if (rimA && rimB){
+        g.save();
+        g.strokeStyle = 'rgba(255,174,104,.16)';
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(rimA[0], rimA[1]); g.lineTo(rimB[0], rimB[1]); g.stroke();
+        g.restore();
+      }
+    }
+  }
+
+  function drawPuppets(g, cam, scene){
+    const dark = cam.pos[2] < scene.F[2];
+    for (let i = 0; i < scene.units.length; i++){
+      const u = scene.units[i];
+      for (let k = 0; k < u.worldParts.length; k++){
+        fillWorldPoly(g, cam, u.worldParts[k], dark ? '#0b0705' : '#1c1209', { alpha: 0.98 });
+        if (!dark) strokeWorldPoly(g, cam, u.worldParts[k], 'rgba(255,172,96,.16)', 1);
+      }
+    }
+  }
+
+  function drawHearth(g, cam, scene){
+    const F = scene.F;
+    const cx = F[0], z = F[2];
+    const lp = cam.project([cx, 0.9, z]);
+    const rp = cam.project([cx + 0.95, 0.9, z]);
+    if (!lp) return;
+    const rad = rp ? Math.max(18, Math.abs(rp[0] - lp[0])) : 48;
+    g.save();
+    // 三脚石座
+    line3(g, cam, [cx - 0.6, 0, z + 0.4], [cx - 0.28, 0.82, z], 'rgba(10,7,5,.95)', 4);
+    line3(g, cam, [cx + 0.6, 0, z + 0.42], [cx + 0.28, 0.82, z], 'rgba(10,7,5,.95)', 4);
+    line3(g, cam, [cx, 0, z - 0.45], [cx, 0.8, z], 'rgba(8,6,4,.95)', 3);
+    // 火盆
+    const grad = g.createLinearGradient(lp[0], lp[1] - rad * 0.45, lp[0], lp[1] + rad * 0.5);
+    grad.addColorStop(0, '#241407');
+    grad.addColorStop(1, '#0a0604');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.ellipse(lp[0], lp[1], rad, rad * 0.42, 0, 0, TAU);
+    g.fill();
+    g.strokeStyle = 'rgba(210,130,62,.22)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.ellipse(lp[0], lp[1], rad, rad * 0.42, 0, 0, TAU);
+    g.stroke();
+    g.globalCompositeOperation = 'lighter';
+    const inner = g.createRadialGradient(lp[0], lp[1], 0, lp[0], lp[1], rad);
+    inner.addColorStop(0, 'rgba(255,176,92,' + (0.34 * scene.power) + ')');
+    inner.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = inner;
+    g.fillRect(lp[0] - rad, lp[1] - rad, rad * 2, rad * 2);
+    g.restore();
+  }
+
+  function drawFlames(g, cam, scene){
+    const F = scene.F;
+    if (!F) return;
+    const base = cam.project([F[0], 0.92, F[2]]);
+    const topP = cam.project([F[0], F[1] + 0.75, F[2]]);
+    if (!base || !topP) return;
+    const uh = Math.max(34, Math.abs(base[1] - topP[1]) / 0.75);
+    const t = scene.t;
+    const power = scene.power;
+    const w = uh * 0.42;
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+
+    const cx = base[0];
+    const cy = base[1] - uh * 0.28;
+    const glowR = uh * 3.6;
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+    gr.addColorStop(0, 'rgba(255,214,158,' + (0.20 * power) + ')');
+    gr.addColorStop(0.24, 'rgba(255,150,70,' + (0.11 * power) + ')');
+    gr.addColorStop(0.6, 'rgba(150,62,20,.035)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(cx - glowR, cy - glowR, glowR * 2, glowR * 2);
+
+    for (let k = 0; k < 4; k++){
+      const wob = Math.sin(t * (2.7 + k * 0.6) + k * 2.1);
+      const hh = uh * (0.72 + 0.34 * Math.abs(Math.sin(t * 2.3 + k * 1.7)));
+      const off = (k - 1.5) * w * 0.34 + wob * w * 0.12;
+      const bx = cx + off * 0.5;
+      const tipoff = Math.sin(t * 3.1 + k) * w * 0.28;
+      const ww = w * (0.6 + 0.25 * (k % 2));
+      const lg = g.createLinearGradient(bx, base[1], bx, base[1] - hh);
+      lg.addColorStop(0, 'rgba(255,120,36,' + (0.36 * power) + ')');
+      lg.addColorStop(0.45, 'rgba(255,170,72,' + (0.26 * power) + ')');
+      lg.addColorStop(1, 'rgba(255,236,190,0)');
+      g.fillStyle = lg;
+      g.beginPath();
+      g.moveTo(bx - ww, base[1]);
+      g.bezierCurveTo(bx - ww * 0.95, base[1] - hh * 0.42, bx - ww * 0.3, base[1] - hh * 0.7, bx + tipoff, base[1] - hh);
+      g.bezierCurveTo(bx + ww * 0.75, base[1] - hh * 0.62, bx + ww * 1.05, base[1] - hh * 0.32, bx + ww, base[1]);
+      g.closePath();
+      g.fill();
+    }
+
+    const coreH = uh * 0.55;
+    const cg = g.createLinearGradient(cx, base[1], cx, base[1] - coreH);
+    cg.addColorStop(0, 'rgba(255,214,150,' + (0.5 * power) + ')');
+    cg.addColorStop(1, 'rgba(255,246,214,0)');
+    g.fillStyle = cg;
+    g.beginPath();
+    g.moveTo(cx - w * 0.5, base[1]);
+    g.bezierCurveTo(cx - w * 0.4, base[1] - coreH * 0.6, cx + Math.sin(t * 4.4) * w * 0.2, base[1] - coreH, cx + w * 0.06, base[1] - coreH);
+    g.bezierCurveTo(cx + w * 0.5, base[1] - coreH * 0.55, cx + w * 0.4, base[1] - coreH * 0.2, cx + w * 0.5, base[1]);
+    g.closePath();
+    g.fill();
+
+    for (let i = 0; i < 7; i++){
+      const a = t * (0.7 + i * 0.13) + i * 1.7;
+      const px = cx + Math.sin(a) * w * (1.2 + (i % 3) * 0.6);
+      const py = base[1] - uh * (0.9 + 0.6 * ((i * 0.37 + t * 0.2) % 1));
+      const al = 0.25 * power * (0.5 + 0.5 * Math.sin(a * 3));
+      g.fillStyle = 'rgba(255,196,120,' + al + ')';
+      g.beginPath(); g.arc(px, py, 1.2 + (i % 2), 0, TAU); g.fill();
+    }
+
+    g.restore();
+  }
+
+  function drawMotes(g, cam, scene){
+    const t = scene.t;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < MOTES.length; i++){
+      const m = MOTES[i];
+      const y = 0.6 + ((m.y0 + t * m.sp * 2.1) % 6.2);
+      const x = m.x + Math.sin(t * m.sp * 5.4 + m.ph) * m.amp * 0.5;
+      const p = cam.project([x, y, m.z]);
+      if (!p) continue;
+      const near = clamp(1 - Math.abs(m.z - scene.F[2]) / 9, 0.16, 1);
+      const a = (0.05 + 0.17 * m.warm) * near * (0.7 + 0.3 * scene.flick);
+      g.fillStyle = 'rgba(255,' + ((186 + 46 * m.warm) | 0) + ',136,' + a + ')';
+      g.beginPath();
+      g.arc(p[0], p[1], Math.max(0.6, m.size * 0.75), 0, TAU);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  function drawCaveLabels(g, cam, scene){
+    const F = scene.F;
+    const fp = cam.project([F[0], F[1] + 0.55, F[2]]);
+    if (fp) label(g, fp[0] + 20, fp[1] - 22, '火', 0.55);
+
+    const u = scene.units[1];
+    const up = cam.project([u.x, 3.38, u.z]);
+    if (up) label(g, up[0] + 16, up[1] - 16, '偶人', 0.46);
+
+    const s = F[2] / (F[2] - u.z);
+    const sh = [
+      F[0] + (u.x - F[0]) * s,
+      F[1] + (u.y + 0.86 - F[1]) * s,
+      0
+    ];
+    const shp = cam.project(sh);
+    if (shp) label(g, shp[0] + 14, shp[1] - 12, '影', 0.5);
+
+    const pris = cam.project([-1.2, 1.55, 4.45]);
+    if (pris) label(g, pris[0] + 18, pris[1] - 6, '缚者', 0.42);
+  }
+
+  function drawCave(g, sCave){
+    const scene = makeCaveScene(sCave);
+    const t = state.time;
+    const omni = state.caveView === 'omni';
+
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#040302');
+    bg.addColorStop(0.6, '#070503');
+    bg.addColorStop(1, '#0a0603');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    let cam;
+    if (omni){
+      const drift = Math.sin(t * 0.06) * 0.14;
+      cam = camera(
+        [0.9 + drift + state.parX * 0.30, 4.9 - state.parY * 0.14, 20.0],
+        [0.05 + drift * 0.5 + state.parX * 0.06, 2.7 + state.parY * 0.05, 1.6],
+        45
+      );
+    } else {
+      const turn = scene.turn;
+      const eyeY = scene.isReturn ? 1.58 : lerp(1.12, 1.64, smooth(turn));
+      const eye = [0.35 + Math.sin(t * 0.37) * 0.008, eyeY, 4.45];
+      const yaw = Math.PI * (scene.isReturn ? 0 : turn) + state.parX * 0.018;
+      const aimY = scene.isReturn ? 2.9 : lerp(3.02, 2.12, smooth(turn));
+      const pitch = Math.atan2(aimY - eye[1], 4.4) - state.parY * 0.008;
+      const cp = Math.cos(pitch);
+      cam = camera(eye, [
+        eye[0] + Math.sin(yaw) * cp * 4.4,
+        eye[1] + Math.sin(pitch) * 4.4,
+        eye[2] - Math.cos(yaw) * cp * 4.4
+      ], 62);
+      cam.eye = eye;
+    }
+    cam.omni = omni;
+
+    drawBackWall(g, cam, scene);
+    if (cam.pos[2] < 14.9) drawRearWall(g, cam, scene);
+    drawSideWall(g, cam, -ROOM_X, scene);
+    drawSideWall(g, cam, ROOM_X, scene);
+
+    drawFloor(g, cam, scene);
+
+    drawPrisoners(g, cam, scene);
+    if (scene.turn > 0.10 && !scene.isReturn) drawHeroStanding(g, cam, scene);
+    if (scene.isReturn && omni) drawReturner(g, cam, scene);
+
+    drawPlatform(g, cam);
+    drawCarriers(g, cam, scene, !omni);
+    if (!omni) drawHearth(g, cam, scene);
+    drawParapet(g, cam);
+    drawPuppets(g, cam, scene);
+    if (omni) drawHearth(g, cam, scene);
+    drawFlames(g, cam, scene);
+    drawMotes(g, cam, scene);
+
+    if (omni) drawCaveLabels(g, cam, scene);
+
+    if (!scene.isReturn && scene.turn > 0.02){
+      const fp = cam.project([scene.F[0], scene.F[1] + 0.22, scene.F[2]]);
+      if (fp){
+        drawSunBloom(g, fp[0], fp[1], H * (0.75 + 0.5 * scene.turn), 0.62 * scene.turn);
+        drawFireBloom(g, fp[0], fp[1], scene.power * 0.6, scene.turn);
+      }
+      g.save();
+      g.globalCompositeOperation = 'screen';
+      g.fillStyle = 'rgba(255,208,152,' + (0.075 * scene.turn) + ')';
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+
+    if (!omni && !scene.isReturn && scene.turn < 0.25) drawChainsPOV(g);
+
+    if (scene.isReturn){
+      const a = state.adapt;
+      g.save();
+      g.fillStyle = 'rgba(2,2,3,' + (0.72 * a) + ')';
+      g.fillRect(0, 0, W, H);
+      const gr = g.createRadialGradient(W * 0.52, H * 0.33, H * 0.08, W * 0.52, H * 0.33, H * 0.34);
+      gr.addColorStop(0, 'rgba(255,246,222,0)');
+      gr.addColorStop(0.72, 'rgba(255,240,208,' + (0.10 * a) + ')');
+      gr.addColorStop(1, 'rgba(255,240,208,0)');
+      g.globalCompositeOperation = 'screen';
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+  }
+
+  /* ================= 洞外场景 ================= */
+  const STARS = (() => {
+    const r = mulberry32(311);
+    const a = [];
+    for (let i = 0; i < 130; i++){
+      a.push({ x: r(), y: r() * 0.58, s: 0.35 + r() * 1.0, p: r() * TAU });
+    }
+    return a;
+  })();
+
+  function makeRidge(seed, roughness){
+    const r = mulberry32(seed);
+    let h = 0.42;
+    const pts = [];
+    for (let i = 0; i <= 56; i++){
+      h = clamp(h + (r() - 0.52) * roughness, 0.06, 1);
+      pts.push([i / 56, h]);
+    }
+    for (let pass = 0; pass < 2; pass++){
+      for (let i = 1; i < pts.length - 1; i++){
+        pts[i][1] = (pts[i - 1][1] + pts[i][1] * 2 + pts[i + 1][1]) / 4;
+      }
+    }
+    return pts;
+  }
+  const RIDGE_FAR = makeRidge(2011, 0.16);
+  const RIDGE_NEAR = makeRidge(5077, 0.24);
+
+  const LEFT_TREE = { x: 0.205, base: 0.752, h: 0.118, w: 0.020 };
+  const RIGHT_TREE = { x: 0.868, base: 0.806, h: 0.155, w: 0.026 };
+  const PERSON_POS = { x: 0.742, base: 0.866, h: 0.098 };
+
+  const REEDS = (() => {
+    const r = mulberry32(99);
+    const arr = [];
+    for (let i = 0; i < 46; i++){
+      const side = r() < 0.5 ? -1 : 1;
+      arr.push({
+        x: r(),
+        y: r(),
+        h: 7 + r() * 24,
+        lean: (r() - 0.5) * 12,
+        side: side
+      });
+    }
+    return arr;
+  })();
+  const SHIMMER = (() => {
+    const r = mulberry32(711);
+    const arr = [];
+    for (let i = 0; i < 34; i++){
+      arr.push({
+        x: r(),
+        y: r(),
+        len: 0.015 + r() * 0.05,
+        p: r() * TAU,
+        a: 0.05 + r() * 0.16
+      });
+    }
+    return arr;
+  })();
+
+  function ridgePath(g, pts, horizon, amp){
+    g.beginPath();
+    g.moveTo(-4, horizon + 6);
+    for (let i = 0; i < pts.length; i++){
+      g.lineTo(pts[i][0] * W, horizon - pts[i][1] * amp);
+    }
+    g.lineTo(W + 4, horizon + 6);
+    g.closePath();
+  }
+
+  function cypressPath(g, x, base, h, w){
+    g.beginPath();
+    g.moveTo(x, base + 2);
+    g.bezierCurveTo(x - w * 1.35, base - h * 0.22, x - w * 1.1, base - h * 0.58, x - w * 0.5, base - h * 0.78);
+    g.bezierCurveTo(x - w * 0.18, base - h * 0.9, x - w * 0.16, base - h * 0.98, x + w * 0.03, base - h);
+    g.bezierCurveTo(x + w * 0.42, base - h * 0.94, x + w * 0.72, base - h * 0.72, x + w * 0.86, base - h * 0.42);
+    g.bezierCurveTo(x + w * 1.25, base - h * 0.2, x + w * 0.9, base - h * 0.04, x, base + 2);
+    g.closePath();
+  }
+
+  function drawTree(g, tree, color, alpha, rim){
+    const x = tree.x * W, base = tree.base * H, h = tree.h * H, w = tree.w * W;
+    g.save();
+    g.globalAlpha = alpha;
+    cypressPath(g, x, base, h, w);
+    g.fillStyle = color;
+    g.fill();
+    if (rim){
+      g.strokeStyle = rim;
+      g.lineWidth = 1;
+      g.stroke();
+    }
+    g.globalAlpha = alpha * 0.7;
+    for (let i = 0; i < 4; i++){
+      const tx = x + (i - 1.5) * w * 0.5;
+      g.beginPath();
+      g.moveTo(tx, base);
+      g.quadraticCurveTo(tx + (i - 1.5) * 6, base - h * 0.35, tx + (i - 1.5) * 14, base - h * (0.52 + i * 0.06));
+      g.strokeStyle = color;
+      g.lineWidth = 1.4;
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function personPath(g, x, base, h, raise){
+    g.beginPath();
+    g.moveTo(x - h * 0.075, base);
+    g.lineTo(x - h * 0.018, base);
+    g.lineTo(x - h * 0.022, base - h * 0.42);
+    g.lineTo(x - h * 0.065, base - h * 0.44);
+    g.closePath();
+    g.moveTo(x + h * 0.012, base);
+    g.lineTo(x + h * 0.075, base);
+    g.lineTo(x + h * 0.062, base - h * 0.42);
+    g.lineTo(x + h * 0.02, base - h * 0.42);
+    g.closePath();
+    g.moveTo(x - h * 0.078, base - h * 0.40);
+    g.quadraticCurveTo(x - h * 0.112, base - h * 0.63, x - h * 0.068, base - h * 0.79);
+    g.quadraticCurveTo(x - h * 0.01, base - h * 0.86, x + h * 0.055, base - h * 0.78);
+    g.quadraticCurveTo(x + h * 0.092, base - h * 0.60, x + h * 0.06, base - h * 0.40);
+    g.closePath();
+    g.moveTo(x - h * 0.012, base - h * 0.84);
+    g.arc(x + h * 0.005, base - h * 0.865, h * 0.062, Math.PI * 0.92, Math.PI * 2.08);
+    g.closePath();
+    // 下垂的手
+    g.moveTo(x + h * 0.05, base - h * 0.68);
+    g.quadraticCurveTo(x + h * 0.115, base - h * 0.60, x + h * 0.085, base - h * 0.46);
+    g.lineTo(x + h * 0.055, base - h * 0.47);
+    g.quadraticCurveTo(x + h * 0.075, base - h * 0.6, x + h * 0.03, base - h * 0.67);
+    g.closePath();
+    // 抬起的手
+    g.moveTo(x - h * 0.06, base - h * 0.72);
+    g.quadraticCurveTo(x - h * 0.16, base - (0.86 + raise * 0.1) * h, x - h * (0.09 - raise * 0.03), base - (0.98 + raise * 0.12) * h);
+    g.lineTo(x - h * (0.045 - raise * 0.03), base - (0.97 + raise * 0.12) * h);
+    g.quadraticCurveTo(x - h * 0.1, base - (0.82 + raise * 0.1) * h, x - h * 0.025, base - h * 0.7);
+    g.closePath();
+  }
+
+  function drawGroundShadow(g, x, base, w, len, dir, alpha){
+    g.save();
+    g.filter = 'blur(3px)';
+    g.fillStyle = 'rgba(2,4,4,' + alpha + ')';
+    g.beginPath();
+    g.moveTo(x - w * 0.5, base);
+    g.quadraticCurveTo(x + dir * len * 0.35, base + len * 0.03, x + dir * len, base + len * 0.155);
+    g.quadraticCurveTo(x + dir * len * 0.4, base + len * 0.09, x + w * 0.5, base);
+    g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  function drawOutside(g, s){
+    const time = state.time;
+    const sunT = smoother(clamp(s - 2, 0, 1));
+    const light = state.sky.light;
+    const haze = state.sky.haze;
+    const look = smooth(state.lookUp);
+    const lum = 0.78 + 0.46 * light;
+
+    const horizon = H * lerp(0.615, 0.275, look) + Math.sin(time * 0.11) * 1.5;
+    const groundH = H - horizon;
+    const sunX = W * (0.638 - 0.018 * look);
+    const sunElev = lerp(0.11, 0.74, sunT);
+    const sunY = horizon - horizon * sunElev;
+    const sunR = H * (0.030 + 0.016 * sunT) * (0.85 + 0.3 * light);
+
+    const skyTop = mixc([7, 10, 19], [20, 36, 52], sunT);
+    const skyMid = mixc([33, 29, 38], [70, 88, 91], sunT);
+    const skyHor = mixc([121, 78, 52], [190, 158, 112], sunT);
+    const warm = [255, 214, 158];
+    const hazeCol = [198, 178, 148];
+
+    function bright(c, f){
+      return [
+        clamp(c[0] * f, 0, 255),
+        clamp(c[1] * f, 0, 255),
+        clamp(c[2] * f, 0, 255)
+      ];
+    }
+
+    const bg = g.createLinearGradient(0, 0, 0, Math.max(2, horizon));
+    bg.addColorStop(0, rgba(bright(skyTop, 0.95 + 0.1 * light), 1));
+    bg.addColorStop(0.58, rgba(bright(skyMid, lum), 1));
+    bg.addColorStop(1, rgba(bright(skyHor, lum * 1.04), 1));
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, W, horizon + 2);
+    g.clip();
+
+    for (let i = 0; i < STARS.length; i++){
+      const st = STARS[i];
+      const a = (1 - sunT) * (0.24 + 0.5 * powish(Math.sin(time * 0.6 + st.p))) * (0.35 + 0.65 * look);
+      if (a <= 0.01) continue;
+      g.fillStyle = 'rgba(228,232,238,' + a + ')';
+      g.beginPath();
+      g.arc(st.x * W, st.y * horizon * 0.9 + 6, st.s, 0, TAU);
+      g.fill();
+    }
+
+    const glowY = horizon - H * 0.015;
+    const hg = g.createRadialGradient(sunX, sunY, 0, sunX, glowY, W * 0.55);
+    hg.addColorStop(0, 'rgba(255,214,158,' + (0.34 * (0.45 + 0.4 * sunT) * (0.7 + 0.5 * light)) + ')');
+    hg.addColorStop(0.32, 'rgba(238,166,104,' + (0.14 * (0.5 + 0.5 * light)) + ')');
+    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.fillStyle = hg;
+    g.fillRect(0, 0, W, horizon + 2);
+    g.restore();
+
+    const rayA = sunT * (0.55 + 0.45 * look);
+    if (rayA > 0.06){
+      g.save();
+      g.globalCompositeOperation = 'screen';
+      g.translate(sunX, sunY);
+      g.rotate(time * 0.012);
+      const rayLen = H * 1.4;
+      for (let i = 0; i < 11; i++){
+        g.rotate(TAU / 11 + 0.18);
+        const rg = g.createLinearGradient(0, 0, rayLen, 0);
+        rg.addColorStop(0, 'rgba(255,229,180,' + (0.045 * rayA) + ')');
+        rg.addColorStop(0.4, 'rgba(255,216,160,' + (0.018 * rayA) + ')');
+        rg.addColorStop(1, 'rgba(255,216,160,0)');
+        g.fillStyle = rg;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(rayLen, -H * 0.028);
+        g.lineTo(rayLen, H * 0.028);
+        g.closePath();
+        g.fill();
+      }
+      g.restore();
+    }
+
+    drawSunBloom(g, sunX, sunY, H * (1.0 + 0.4 * sunT), (0.45 + 0.25 * sunT) * (0.7 + 0.5 * light));
+
+    g.save();
+    const disc = g.createRadialGradient(sunX - sunR * 0.2, sunY - sunR * 0.25, sunR * 0.1, sunX, sunY, sunR);
+    disc.addColorStop(0, 'rgba(255,252,238,1)');
+    disc.addColorStop(0.45, 'rgba(255,236,190,1)');
+    disc.addColorStop(0.85, 'rgba(255,206,138,.96)');
+    disc.addColorStop(1, 'rgba(255,198,124,0)');
+    g.fillStyle = disc;
+    g.beginPath();
+    g.arc(sunX, sunY, sunR * 1.04, 0, TAU);
+    g.fill();
+    g.globalCompositeOperation = 'screen';
+    g.strokeStyle = 'rgba(255,238,196,' + (0.16 * (0.4 + 0.6 * sunT)) + ')';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(sunX, sunY, sunR * (2.1 + 0.7 * Math.sin(time * 0.25)), 0, TAU);
+    g.stroke();
+    g.restore();
+
+    const farCol = mixc(mixc([17, 22, 28], [52, 60, 62], sunT * 0.5), hazeCol, haze * 0.32);
+    ridgePath(g, RIDGE_FAR, horizon, H * 0.085);
+    g.fillStyle = rgba(farCol, 0.92);
+    g.fill();
+
+    g.save();
+    g.globalAlpha = 0.35 + 0.2 * (1 - sunT);
+    g.strokeStyle = 'rgba(220,190,150,' + (0.12 + 0.1 * sunT) + ')';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, horizon - 1);
+    g.lineTo(W, horizon - 1);
+    g.stroke();
+    g.restore();
+
+    const nearCol = mixc([10, 12, 12], [22, 26, 24], sunT * 0.6);
+    ridgePath(g, RIDGE_NEAR, horizon, H * 0.052);
+    g.fillStyle = rgba(mixc(nearCol, hazeCol, haze * 0.16), 1);
+    g.fill();
+
+    g.restore();
+
+    /* 地面 */
+    const gg = g.createLinearGradient(0, horizon, 0, H);
+    gg.addColorStop(0, rgba(mixc([30, 32, 26], [46, 47, 37], sunT * 0.7), 1));
+    gg.addColorStop(0.32, '#14130e');
+    gg.addColorStop(1, '#0a0807');
+    g.fillStyle = gg;
+    g.fillRect(0, horizon, W, groundH);
+
+    g.save();
+    g.beginPath();
+    g.rect(0, horizon, W, groundH);
+    g.clip();
+    if (!g.__ground) g.__ground = g.createPattern(groundTile, 'repeat');
+    g.globalAlpha = 0.55;
+    g.translate(((time * 4) % 560) - 560, 0);
+    g.fillStyle = g.__ground;
+    g.fillRect(0, horizon, W + 560, groundH);
+    g.restore();
+
+    const fg = g.createRadialGradient(sunX, horizon, 10, sunX, horizon, W * 0.7);
+    fg.addColorStop(0, 'rgba(255,196,132,' + (0.12 + 0.08 * sunT) + ')');
+    fg.addColorStop(0.5, 'rgba(180,120,70,.04)');
+    fg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.fillStyle = fg;
+    g.fillRect(0, horizon, W, groundH);
+    g.restore();
+
+    /* 地面上的影子 */
+    const shadowLen = W * lerp(0.155, 0.022, sunT);
+    drawGroundShadow(g, LEFT_TREE.x * W, LEFT_TREE.base * H + 2, LEFT_TREE.w * W * 1.1, shadowLen, -1, 0.30);
+    drawGroundShadow(g, RIGHT_TREE.x * W, RIGHT_TREE.base * H + 2, RIGHT_TREE.w * W * 1.2, shadowLen * 0.8, 1, 0.30);
+
+    /* 水潭 */
+    const pool = {
+      cx: W * 0.475,
+      cy: H * 0.795,
+      rx: W * 0.305,
+      ry: H * 0.058
+    };
+    g.save();
+    g.beginPath();
+    g.ellipse(pool.cx, pool.cy, pool.rx, pool.ry, 0, 0, TAU);
+    g.clip();
+
+    const wg = g.createLinearGradient(0, pool.cy - pool.ry, 0, pool.cy + pool.ry);
+    wg.addColorStop(0, rgba(mixc(skyHor, [40, 44, 40], 0.35), 0.9));
+    wg.addColorStop(0.28, 'rgba(40,42,38,.92)');
+    wg.addColorStop(0.7, 'rgba(15,18,18,.97)');
+    wg.addColorStop(1, 'rgba(7,9,9,1)');
+    g.fillStyle = wg;
+    g.fillRect(pool.cx - pool.rx, pool.cy - pool.ry, pool.rx * 2, pool.ry * 2);
+
+    g.fillStyle = 'rgba(8,10,12,.42)';
+    g.beginPath();
+    g.ellipse(pool.cx, pool.cy - pool.ry * 0.66, pool.rx * 0.96, pool.ry * 0.42, 0, 0, TAU);
+    g.fill();
+
+    const colX = clamp(sunX, pool.cx - pool.rx * 0.92, pool.cx + pool.rx * 0.92);
+    const colW = W * (0.05 + 0.055 * sunT) * (0.6 + 0.4 * look);
+    const colG = g.createLinearGradient(0, pool.cy - pool.ry, 0, pool.cy + pool.ry * 0.95);
+    colG.addColorStop(0, 'rgba(255,232,178,' + (0.06 + 0.14 * sunT) + ')');
+    colG.addColorStop(0.4, 'rgba(255,216,150,' + (0.09 + 0.2 * sunT) + ')');
+    colG.addColorStop(1, 'rgba(255,198,128,0)');
+    g.fillStyle = colG;
+    g.fillRect(colX - colW * 0.5, pool.cy - pool.ry, colW, pool.ry * 2);
+
+    for (let i = 0; i < SHIMMER.length; i++){
+      const sh = SHIMMER[i];
+      const yy = pool.cy - pool.ry * 0.82 + sh.y * pool.ry * 1.7;
+      const xx = pool.cx - pool.rx * 0.92 + sh.x * pool.rx * 1.84;
+      const flick2 = 0.45 + 0.55 * Math.sin(time * (1.3 + sh.a * 4) + sh.p);
+      const nearSun = clamp(1 - Math.abs(xx - colX) / (pool.rx * 0.55), 0, 1);
+      const a = sh.a * (0.35 + 0.65 * sunT) * flick2 * (0.3 + 0.7 * nearSun);
+      g.strokeStyle = 'rgba(255,232,186,' + a + ')';
+      g.lineWidth = 1.1;
+      g.beginPath();
+      g.moveTo(xx, yy);
+      g.lineTo(xx + sh.len * W * (0.5 + nearSun), yy + Math.sin(time + sh.p) * 1.2);
+      g.stroke();
+    }
+
+    g.save();
+    const treeBase = LEFT_TREE.base * H;
+    g.translate(0, treeBase * 2 + 8);
+    g.scale(1, -1);
+    drawTree(g, LEFT_TREE, 'rgba(5,8,8,.72)', 0.34, null);
+    g.restore();
+
+    g.restore();
+
+    g.save();
+    g.strokeStyle = 'rgba(226,200,158,.18)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.ellipse(pool.cx, pool.cy, pool.rx, pool.ry, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+
+    /* 岸边的草 */
+    g.save();
+    for (let i = 0; i < REEDS.length; i++){
+      const rd = REEDS[i];
+      const edge = rd.side < 0 ? -1 : 1;
+      const x = pool.cx + edge * pool.rx * (0.62 + rd.x * 0.42);
+      const y = pool.cy + pool.ry * (0.45 + rd.y * 0.8);
+      g.strokeStyle = 'rgba(24,25,18,.8)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(x, y + 3);
+      g.quadraticCurveTo(x + rd.lean * 0.3, y - rd.h * 0.6, x + rd.lean, y - rd.h);
+      g.stroke();
+      if (rd.h > 20 && sunT > 0.3){
+        g.strokeStyle = 'rgba(228,190,130,.14)';
+        g.beginPath();
+        g.moveTo(x + rd.lean, y - rd.h);
+        g.lineTo(x + rd.lean + 2, y - rd.h + 3);
+        g.stroke();
+      }
+    }
+    g.restore();
+
+    /* 右树与山石 */
+    drawTree(g, RIGHT_TREE, '#070a09', 0.96, 'rgba(230,196,144,.12)');
+    g.save();
+    g.fillStyle = '#0a0b09';
+    g.beginPath();
+    g.moveTo(W * 0.13, H * 0.842);
+    g.quadraticCurveTo(W * 0.155, H * 0.795, W * 0.19, H * 0.83);
+    g.quadraticCurveTo(W * 0.205, H * 0.852, W * 0.16, H * 0.856);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    drawTree(g, LEFT_TREE, '#050808', 0.98, 'rgba(226,190,140,.10)');
+
+    /* 人影 */
+    const raise = smooth(clamp((sunT - 0.25) / 0.5, 0, 1));
+    const px = PERSON_POS.x * W, pBase = PERSON_POS.base * H, pH = PERSON_POS.h * H;
+    drawGroundShadow(g, px + pH * 0.15, pBase + 1, pH * 0.14, shadowLen * 0.55, 1, 0.28);
+    g.save();
+    personPath(g, px, pBase, pH, raise);
+    g.fillStyle = '#070807';
+    g.fill();
+    g.strokeStyle = 'rgba(255,214,160,' + (0.22 + 0.15 * sunT) + ')';
+    g.lineWidth = 1;
+    g.stroke();
+    g.restore();
+
+    /* 飞鸟 */
+    if (sunT > 0.32){
+      g.save();
+      g.strokeStyle = 'rgba(12,16,16,' + (0.42 * sunT) + ')';
+      g.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++){
+        const bx = W * (0.24 + i * 0.085) + Math.sin(time * 0.16 + i) * 26;
+        const by = H * (0.20 + i * 0.035) + Math.cos(time * 0.21 + i * 2) * 9;
+        const s2 = H * 0.009 * (0.7 + i * 0.2);
+        g.beginPath();
+        g.moveTo(bx - s2, by);
+        g.quadraticCurveTo(bx - s2 * 0.3, by - s2 * 0.55, bx, by);
+        g.quadraticCurveTo(bx + s2 * 0.3, by - s2 * 0.55, bx + s2, by);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    /* 雾霭 */
+    const hazy = haze;
+    if (hazy > 0.01){
+      const bandTop = horizon - H * 0.09;
+      const bandBot = horizon + H * 0.16;
+      const hb = g.createLinearGradient(0, bandTop, 0, bandBot);
+      hb.addColorStop(0, 'rgba(206,188,158,0)');
+      hb.addColorStop(0.52, 'rgba(206,188,158,' + (0.15 * hazy) + ')');
+      hb.addColorStop(1, 'rgba(206,188,158,0)');
+      g.fillStyle = hb;
+      g.fillRect(0, bandTop, W, bandBot - bandTop);
+      g.fillStyle = 'rgba(188,182,166,' + (0.045 * hazy) + ')';
+      g.fillRect(0, 0, W, H);
+    }
+
+    /* 光尘 */
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 22; i++){
+      const q = i / 22;
+      const x = W * (0.18 + 0.7 * ((q + Math.sin(time * 0.05 + i) * 0.02 + 0.3) % 0.7));
+      const y = H * (0.42 + ((i * 0.137 + time * 0.006) % 0.5));
+      const a = 0.05 + 0.09 * Math.max(0, Math.sin(time * 0.5 + i * 1.7));
+      g.fillStyle = 'rgba(255,222,170,' + a + ')';
+      g.beginPath(); g.arc(x, y, 1 + (i % 2) * 0.7, 0, TAU); g.fill();
+    }
+    g.restore();
+
+    /* 标注 */
+    if (sunX > 20 && sunY > 16){
+      label(g, sunX + sunR + 16, sunY + 6, '日轮', 0.4);
+    }
+    label(g, pool.cx - 20, pool.cy - pool.ry - 18, '倒影', 0.34);
+    label(g, W * 0.30, H * 0.742, '影', 0.34);
+  }
+
+  function powish(v){ return v * v; }
+
+  initUI();
+  resize();
+  syncUI();
+  requestAnimationFrame(function start(now){
+    lastTime = now;
+    requestAnimationFrame(loop);
+  });
+
+  let lastTime = 0;
+
+  function loop(now){
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    state.time += dt;
+
+    if (!state.dragging){
+      const d = state.targetStage - state.stageF;
+      if (Math.abs(d) > 0.0006){
+        state.stageF += d * (1 - Math.exp(-dt * 5.2));
+        refreshRound();
+        updateRail();
+      } else if (state.stageF !== state.targetStage){
+        state.stageF = state.targetStage;
+        refreshRound();
+        updateRail();
+      }
+    }
+
+    state.parX += (state.tParX - state.parX) * (1 - Math.exp(-dt * 2.4));
+    state.parY += (state.tParY - state.parY) * (1 - Math.exp(-dt * 2.4));
+
+    const lookTarget = state.outsideView === 'omni' ? 1 : 0.12;
+    state.lookUp += (lookTarget - state.lookUp) * (1 - Math.exp(-dt * 3.0));
+
+    if (state.round === 4){
+      state.adaptT += dt;
+      state.adapt = clamp(1 - Math.max(0, state.adaptT - 0.7) / 8.0, 0, 1);
+    } else {
+      state.adapt = Math.max(0, state.adapt - dt * 2.5);
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function render(){
+    const s = state.stageF;
+    const i = Math.floor(s + 1e-6);
+    const j = Math.min(4, i + 1);
+    const t = clamp(s - i, 0, 1);
+    const sameKind = i === j || STAGES[i].kind === STAGES[j].kind || t <= 0.001;
+
+    if (sameKind){
+      drawSceneAt(s, ctx);
+    } else {
+      drawSceneAt(i, ctx);
+      octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      octx.clearRect(0, 0, W, H);
+      drawSceneAt(j, octx);
+      const k = smooth(t);
+      ctx.save();
+      ctx.globalAlpha = k;
+      ctx.drawImage(off, 0, (1 - k) * H * 0.025, W, H);
+      ctx.restore();
+    }
+
+    drawOverlays();
+  }
+
+  function drawSceneAt(s, g){
+    const idx = clamp(Math.round(s), 0, 4);
+    const kind = STAGES[idx].kind;
+    if (kind === 'outside'){
+      drawOutside(g, clamp(s, 2, 3));
+    } else if (idx === 4){
+      drawCave(g, 4);
+    } else {
+      drawCave(g, clamp(s, 0, 1));
+    }
+  }
+
+  function drawOverlays(){
+    const g = ctx;
+    const vig = getVignette();
+    g.save();
+    g.drawImage(vig, 0, 0, W, H);
+    g.globalAlpha = 0.32;
+    if (!g.__grain) g.__grain = g.createPattern(grainTile, 'repeat');
+    const ox = ((state.time * 41) % 256) - 256;
+    const oy = ((state.time * 67) % 256) - 256;
+    g.translate(ox, oy);
+    g.fillStyle = g.__grain;
+    g.fillRect(0, 0, W + 512, H + 512);
+    g.restore();
+  }
+
+  function drawChainsPOV(g){
+    g.save();
+    g.globalAlpha = 0.8;
+    const sway = Math.sin(state.time * 0.7) * 3;
+    for (let k = 0; k < 2; k++){
+      const left = k === 0;
+      const x0 = left ? -30 : W + 30;
+      const x1 = left ? W * 0.30 : W * 0.72;
+      const y0 = H + 20;
+      const y1 = H * 0.86 + sway * (left ? 1 : -1);
+      const cx = left ? W * 0.06 : W * 0.96;
+      const cy = H * 0.99;
+      g.strokeStyle = 'rgba(6,4,3,.92)';
+      g.lineWidth = 7;
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke();
+      g.strokeStyle = 'rgba(206,150,86,.10)';
+      g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x0, y0 - 2); g.quadraticCurveTo(cx, cy - 2, x1, y1 - 2); g.stroke();
+      for (let n = 0; n < 9; n++){
+        const u = (n + 0.5) / 9;
+        const it = 1 - u;
+        const px = it * it * x0 + 2 * it * u * cx + u * u * x1;
+        const py = it * it * y0 + 2 * it * u * cy + u * u * y1;
+        g.save();
+        g.translate(px, py);
+        g.rotate((left ? -0.5 : 0.5) + n * 0.5);
+        g.strokeStyle = 'rgba(8,6,4,.9)';
+        g.lineWidth = 2;
+        g.beginPath(); g.ellipse(0, 0, 7.5, 4, 0, 0, TAU); g.stroke();
+        g.restore();
+      }
+    }
+    g.restore();
+  }
+
+  function drawFireBloom(g, x, y, power, tint){
+    const R = H * (0.36 + 0.1 * power);
+    let gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, 'rgba(255,232,190,' + (0.20 + 0.14 * power) + ')');
+    gr.addColorStop(0.25, 'rgba(255,178,102,' + (0.10 + 0.08 * power) + ')');
+    gr.addColorStop(0.62, 'rgba(160,74,28,.05)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
+  function drawSunBloom(g, x, y, R, alpha){
+    let gr = g.createRadialGradient(x, y, 0, x, y, R);
+    gr.addColorStop(0, 'rgba(255,246,220,' + (0.85 * alpha) + ')');
+    gr.addColorStop(0.16, 'rgba(255,222,164,' + (0.5 * alpha) + ')');
+    gr.addColorStop(0.45, 'rgba(255,182,105,' + (0.16 * alpha) + ')');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
+})();
+</script>
+</body>
+</html>

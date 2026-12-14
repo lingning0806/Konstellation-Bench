@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>柏拉图《洞穴喻》6 家 AI 交互网页盲评台</title>
+  <style>
+    :root {
+      --bg: #0b121b;
+      --panel: #101925;
+      --panel-2: #152131;
+      --line: rgba(239, 236, 228, 0.12);
+      --line-strong: rgba(239, 236, 228, 0.24);
+      --ink: #efece4;
+      --ink-dim: #9aa7b8;
+      --ink-mute: #6d7b8d;
+      --gold: #d5bc8a;
+      --pass: #5ac4a4;
+      --warn: #df9658;
+      --fail: #eb6a6e;
+      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --mono: "Menlo", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; background: var(--bg); color: var(--ink);
+      font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased;
+    }
+    #app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+    header.topbar {
+      height: 54px; flex-shrink: 0; background: rgba(16, 25, 37, 0.96);
+      border-bottom: 1px solid var(--line); display: flex; align-items: center;
+      justify-content: space-between; padding: 0 14px; gap: 10px; z-index: 20;
+    }
+    body.clean-mode header.topbar { display: none; }
+
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .brand-tag {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+      color: var(--gold); border: 1px solid rgba(213, 188, 138, 0.38);
+      padding: 2px 6px; border-radius: 2px;
+    }
+    .brand-tag.revealed {
+      color: #5ac4a4; border-color: rgba(90, 196, 164, 0.45);
+    }
+    .brand-title { font-family: var(--serif); font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+    .model-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .model-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px 0 10px;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px;
+      color: var(--ink-dim); font-size: 12.5px; cursor: pointer; white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.06); color: var(--ink);
+      border-color: var(--accent, var(--gold)); box-shadow: inset 3px 0 0 var(--accent, var(--gold));
+    }
+    .tab-btn.active-right {
+      background: rgba(255, 255, 255, 0.04); color: var(--ink);
+      border-color: var(--accent, var(--gold)); box-shadow: inset -3px 0 0 var(--accent, var(--gold));
+    }
+    .tab-idx { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); }
+    .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #8b99aa); opacity: 0.9; }
+    .tab-star { font-family: var(--mono); font-size: 11px; color: var(--gold); margin-left: 2px; }
+
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ctrl-btn {
+      height: 32px; padding: 0 10px; background: transparent; border: 1px solid var(--line);
+      border-radius: 3px; color: var(--ink-dim); font-size: 12px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .ctrl-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+    .ctrl-btn.on { background: rgba(213, 188, 138, 0.14); border-color: rgba(213, 188, 138, 0.52); color: var(--ink); }
+    .ctrl-btn.reveal-btn {
+      background: rgba(213, 188, 138, 0.14); border-color: rgba(213, 188, 138, 0.55); color: #f4e2bc; font-weight: 600;
+    }
+    .ctrl-btn.reveal-btn:hover { background: rgba(213, 188, 138, 0.24); color: #fff6e3; }
+    .ctrl-btn.reveal-btn.done {
+      background: rgba(90, 196, 164, 0.16); border-color: rgba(90, 196, 164, 0.55); color: #c7f3e6;
+    }
+    .kbd {
+      font-family: var(--mono); font-size: 10px; color: var(--ink-mute);
+      border: 1px solid var(--line); padding: 0 4px; border-radius: 2px;
+    }
+
+    main.stage-wrap {
+      position: relative; flex: 1; display: grid; grid-template-columns: 1fr;
+      min-height: 0; background: #060a0f;
+    }
+    main.stage-wrap.dual { grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line-strong); }
+    .pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #070b11; }
+    .pane.hidden { display: none; }
+
+    .pane-badge {
+      position: absolute; top: 14px; left: 16px; z-index: 10; display: flex; align-items: stretch;
+      background: rgba(11, 18, 27, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid var(--line-strong); border-radius: 2px; overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .pane-bar { width: 5px; background: var(--accent, var(--gold)); }
+    .pane-meta { padding: 6px 11px; display: flex; flex-direction: column; gap: 2px; }
+    .pane-title-row { display: flex; align-items: center; gap: 8px; }
+    .pane-name { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink); }
+    .pane-tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--accent, var(--gold));
+      border: 1px solid color-mix(in srgb, var(--accent, #d5bc8a) 45%, transparent);
+      padding: 1px 5px; border-radius: 2px;
+    }
+    .pane-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); display: flex; align-items: center; gap: 8px; }
+    .pane-mini-btn {
+      background: none; border: none; color: var(--ink-dim); font-family: var(--mono);
+      font-size: 11px; cursor: pointer; padding: 0; text-decoration: underline;
+    }
+    .pane-mini-btn:hover { color: var(--ink); }
+
+    iframe.entry-frame { width: 100%; height: 100%; border: none; background: #05080d; display: block; }
+
+    /* 右侧评判抽屉 */
+    aside.rubric-drawer {
+      position: fixed; top: 54px; right: 0; bottom: 0; width: 410px; max-width: 92vw;
+      background: rgba(16, 25, 37, 0.97); border-left: 1px solid var(--line-strong);
+      transform: translateX(100%); transition: transform 0.2s ease; z-index: 30;
+      display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+    }
+    body.clean-mode aside.rubric-drawer { top: 0; }
+    aside.rubric-drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-head h3 { font-family: var(--serif); font-size: 16px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+
+    .rubric-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 11px 12px; }
+    .rubric-card h4 { font-size: 13px; margin-bottom: 4px; color: var(--ink); }
+    .rubric-card p { font-size: 12px; line-height: 1.55; color: var(--ink-dim); margin-bottom: 9px; }
+    .status-row { display: flex; gap: 6px; }
+    .st-btn {
+      flex: 1; height: 27px; font-size: 11.5px; border-radius: 3px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+      color: var(--ink-dim); cursor: pointer;
+    }
+    .st-btn.sel-pass { background: rgba(90, 196, 164, 0.2); border-color: var(--pass); color: #bff2e2; }
+    .st-btn.sel-warn { background: rgba(223, 150, 88, 0.2); border-color: var(--warn); color: #ffd9b8; }
+    .st-btn.sel-fail { background: rgba(235, 106, 110, 0.22); border-color: var(--fail); color: #ffc5c7; }
+
+    .star-row { display: flex; gap: 6px; }
+    .star-btn {
+      flex: 1; height: 30px; font-family: var(--mono); font-size: 12px; border-radius: 3px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02);
+      color: var(--ink-dim); cursor: pointer;
+    }
+    .star-btn.on { background: rgba(213, 188, 138, 0.22); border-color: var(--gold); color: #fff2d4; }
+
+    textarea.note-box {
+      width: 100%; min-height: 76px; background: #0b121b; border: 1px solid var(--line);
+      border-radius: 3px; color: var(--ink); font-family: var(--sans); font-size: 12.5px;
+      padding: 8px; resize: vertical; line-height: 1.5;
+    }
+    .drawer-foot { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+    .drawer-foot .ctrl-btn { flex: 1; justify-content: center; }
+
+    /* 揭晓真相总览弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 60; background: rgba(5, 9, 15, 0.78);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      width: 780px; max-width: 96vw; max-height: 90vh; overflow-y: auto;
+      background: #101925; border: 1px solid rgba(213, 188, 138, 0.42); border-radius: 6px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65); padding: 22px 24px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h2 { font-family: var(--serif); font-size: 20px; color: #f6e7c8; }
+    .modal-desc { font-size: 13px; color: var(--ink-dim); line-height: 1.6; margin-bottom: 16px; }
+    .reveal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .reveal-item {
+      background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid var(--accent, var(--gold));
+      border-radius: 4px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .reveal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .reveal-slot { font-family: var(--mono); font-size: 11.5px; color: var(--gold); }
+    .reveal-name { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .reveal-vendor { font-family: var(--mono); font-size: 11px; color: var(--ink-dim); }
+    .reveal-summary { font-size: 12px; color: var(--ink-dim); line-height: 1.5; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .clean-hint {
+      position: fixed; bottom: 12px; right: 14px; font-family: var(--mono); font-size: 11px;
+      color: rgba(239, 236, 228, 0.45); background: rgba(11, 18, 27, 0.65);
+      padding: 4px 8px; border-radius: 3px; display: none; z-index: 40; cursor: pointer;
+    }
+    body.clean-mode .clean-hint { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tag" id="modeTag">BLIND · 盲评中</span>
+        <span class="brand-title">柏拉图《洞穴喻》6 家 AI 交互盲测</span>
+      </div>
+
+      <nav class="model-tabs" id="modelTabs"></nav>
+
+      <div class="actions">
+        <button class="ctrl-btn" id="btnDual" title="双屏左右对比 (D)">双屏 <span class="kbd">D</span></button>
+        <button class="ctrl-btn" id="btnReload" title="重置当前页面 (F)">重载 <span class="kbd">F</span></button>
+        <button class="ctrl-btn" id="btnRubric" title="打开打分与哲学陷阱评判表 (R)">评判表 <span class="kbd">R</span></button>
+        <button class="ctrl-btn reveal-btn" id="btnReveal" title="测完后一键翻牌揭晓真实模型 (V)">揭晓真相 <span class="kbd">V</span></button>
+        <button class="ctrl-btn" id="btnClean" title="隐藏顶栏全屏沉浸体验 (H)">全屏 <span class="kbd">H</span></button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <section class="pane" id="paneLeft">
+        <div class="pane-badge" id="badgeLeft">
+          <div class="pane-bar"></div>
+          <div class="pane-meta">
+            <div class="pane-title-row">
+              <span class="pane-name"></span>
+              <span class="pane-tag"></span>
+            </div>
+            <div class="pane-sub">
+              <span class="pane-file"></span>
+              <button class="pane-mini-btn" id="btnHideBadgeLeft" data-hide="left">收起标签</button>
+            </div>
+          </div>
+        </div>
+        <iframe class="entry-frame" id="frameLeft" sandbox="allow-scripts allow-same-origin"></iframe>
+      </section>
+
+      <section class="pane hidden" id="paneRight">
+        <div class="pane-badge" id="badgeRight">
+          <div class="pane-bar"></div>
+          <div class="pane-meta">
+            <div class="pane-title-row">
+              <span class="pane-name"></span>
+              <span class="pane-tag"></span>
+            </div>
+            <div class="pane-sub">
+              <span class="pane-file"></span>
+              <button class="pane-mini-btn" id="btnHideBadgeRight" data-hide="right">收起标签</button>
+            </div>
+          </div>
+        </div>
+        <iframe class="entry-frame" id="frameRight" sandbox="allow-scripts allow-same-origin"></iframe>
+      </section>
+    </main>
+
+    <aside class="rubric-drawer" id="rubricDrawer">
+      <div class="drawer-head">
+        <h3 id="rubricModelTitle">盲评测评表</h3>
+        <button class="ctrl-btn" id="btnCloseRubric">关闭</button>
+      </div>
+      <div class="drawer-body" id="rubricBody"></div>
+      <div class="drawer-foot">
+        <button class="ctrl-btn" id="btnCopyMd">复制 Markdown 评表</button>
+        <button class="ctrl-btn" id="btnExportJson">导出 JSON</button>
+      </div>
+    </aside>
+
+    <div class="modal-mask" id="revealModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2>盲测揭晓 · 6 位选手真实身份对照</h2>
+          <button class="ctrl-btn" id="btnCloseModal">关闭</button>
+        </div>
+        <p class="modal-desc">所有 6 份作品均由同一份无剧透 Prompt 闭卷单轮（One-shot）生成，未作任何人工修改。你可以复制下方的完整测评结果（含盲评代号与真实模型名）发给发起人。</p>
+        <div class="reveal-grid" id="revealGrid"></div>
+        <div class="modal-foot">
+          <button class="ctrl-btn" id="btnReblind">恢复盲评遮名（给下一位朋友测）</button>
+          <button class="ctrl-btn reveal-btn done" id="btnCopyRevealed">复制完整揭晓评表</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="clean-hint" id="cleanHint">按 H 恢复顶栏 · 1–6 切选手 · D 双屏 · R 评判表 · V 揭晓</div>
+  </div>
+
+  <script>
+    const ENTRIES = [{"slot": "A", "hotkey": "1", "sample": "samples/sample_a.html"}, {"slot": "B", "hotkey": "2", "sample": "samples/sample_b.html"}, {"slot": "C", "hotkey": "3", "sample": "samples/sample_c.html"}, {"slot": "D", "hotkey": "4", "sample": "samples/sample_d.html"}, {"slot": "E", "hotkey": "5", "sample": "samples/sample_e.html"}, {"slot": "F", "hotkey": "6", "sample": "samples/sample_f.html"}];
+    const SECRET_B64 = "eyJBIjogeyJjb2RlIjogIjA0IiwgIm5hbWUiOiAiRGVlcFNlZWsgVjQuMSIsICJ2ZW5kb3IiOiAiRGVlcFNlZWsiLCAiYWNjZW50IjogIiM3QzkyREMifSwgIkIiOiB7ImNvZGUiOiAiMDEiLCAibmFtZSI6ICJHUFQtNi4zIEFzdHJhIiwgInZlbmRvciI6ICJPcGVuQUkiLCAiYWNjZW50IjogIiM1QUM0QTQifSwgIkMiOiB7ImNvZGUiOiAiMDYiLCAibmFtZSI6ICJNaW5pTWF4IDQiLCAidmVuZG9yIjogIk1pbmlNYXgiLCAiYWNjZW50IjogIiNFODhCN0IifSwgIkQiOiB7ImNvZGUiOiAiMDIiLCAibmFtZSI6ICJHZW1pbmkgNCBOZW9uIiwgInZlbmRvciI6ICJHb29nbGUiLCAiYWNjZW50IjogIiM1Q0E4RTYifSwgIkUiOiB7ImNvZGUiOiAiMDUiLCAibmFtZSI6ICJRd2VuNCBNYXgiLCAidmVuZG9yIjogIumYv+mHjOWNg+mXriIsICJhY2NlbnQiOiAiI0VCNkE2RSJ9LCAiRiI6IHsiY29kZSI6ICIwMyIsICJuYW1lIjogIkNsYXVkZSBPcHVzIDUuNSIsICJ2ZW5kb3IiOiAiQW50aHJvcGljIiwgImFjY2VudCI6ICIjREY5NjU4In19";
+
+    function decodeSecret() {
+      const bin = atob(SECRET_B64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    }
+    const TRUTH = decodeSecret();
+
+    const CRITERIA = [
+      { key: "vis_space",    track: "轨 A · 视觉与交互", title: "非 PPT 化实时空间与光学", desc: "是否构建真实投影/光路/空间透视，而非静态图文翻页？" },
+      { key: "vis_controls", track: "轨 A · 视觉与交互", title: "≥2 个实质交互控件联动", desc: "拖动火源/器物、切视角或滑块是否真正实时改变画面与感知？" },
+      { key: "phil_wall",    track: "轨 B · 哲学陷阱 1", title: "矮墙与人造木偶（514b–515c）", desc: "阴影是否来自“火光照在矮墙后被人举起的木偶”，而非实物直投？" },
+      { key: "phil_steps",   track: "轨 B · 哲学陷阱 2", title: "四阶跃迁与致盲适应（515c–516c）", desc: "有无转身刺眼痛感，以及出洞后“阴影→水中倒影→实物→星月→太阳”渐变？" },
+      { key: "phil_realm",   track: "轨 B · 哲学陷阱 3", title: "洞内＝可见界 / 洞外＝可知界（517a–c）", desc: "是否把火光对应物理太阳、洞外太阳对应善的理念，而非画成户外草坪？" },
+      { key: "phil_return",  track: "轨 B · 哲学陷阱 4", title: "重返洞穴与失明/杀机（516e–517a）", desc: "是否包含重返洞穴、由明入暗失明、遭原囚徒嘲笑甚至杀身之祸？" }
+    ];
+
+    const STORAGE_KEY = "ep4_cave_blind_review_v1";
+    let scores = {};
+    try { scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+    let revealed = false;
+    let leftIdx = 0;
+    let rightIdx = 1;
+    let dualMode = false;
+    let badgeHidden = { left: false, right: false };
+
+    const tabsEl = document.getElementById("modelTabs");
+    const stageWrap = document.getElementById("stageWrap");
+    const paneRight = document.getElementById("paneRight");
+    const rubricDrawer = document.getElementById("rubricDrawer");
+    const revealModal = document.getElementById("revealModal");
+
+    function getDisplay(entry) {
+      const t = TRUTH[entry.slot];
+      if (!revealed) {
+        return {
+          tabLabel: `选手 ${entry.slot}`,
+          paneTitle: `选手 ${entry.slot}`,
+          tag: "盲测样本",
+          sub: "同一 Prompt 单轮闭卷生成 · 身份已隐藏",
+          accent: "#c8b68e"
+        };
+      }
+      return {
+        tabLabel: `${entry.slot} · ${t.name}`,
+        paneTitle: `选手 ${entry.slot} → ${t.name}`,
+        tag: t.vendor,
+        sub: `原始编号 #${t.code} · One-shot 原件`,
+        accent: t.accent
+      };
+    }
+
+    function renderHeaderState() {
+      const modeTag = document.getElementById("modeTag");
+      const btnRev = document.getElementById("btnReveal");
+      if (revealed) {
+        modeTag.textContent = "REVEALED · 已揭晓";
+        modeTag.classList.add("revealed");
+        btnRev.innerHTML = '查看揭晓单 <span class="kbd">V</span>';
+        btnRev.classList.add("done");
+      } else {
+        modeTag.textContent = "BLIND · 盲评中";
+        modeTag.classList.remove("revealed");
+        btnRev.innerHTML = '揭晓真相 <span class="kbd">V</span>';
+        btnRev.classList.remove("done");
+      }
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      ENTRIES.forEach((entry, i) => {
+        const disp = getDisplay(entry);
+        const btn = document.createElement("button");
+        btn.className = "tab-btn";
+        btn.style.setProperty("--accent", disp.accent);
+        if (i === leftIdx) btn.classList.add("active");
+        if (dualMode && i === rightIdx) btn.classList.add("active-right");
+
+        const st = scores[entry.slot] || {};
+        const starBadge = st._stars ? `<span class="tab-star">${st._stars}★</span>` : "";
+        btn.innerHTML = `
+          <span class="tab-idx">${entry.hotkey}</span>
+          <span class="tab-dot"></span>
+          <span>${disp.tabLabel}</span>
+          ${starBadge}
+        `;
+        btn.title = dualMode
+          ? `点击切左屏 · Shift+点击切右屏（快捷键 ${entry.hotkey}）`
+          : `切换到 ${disp.tabLabel}（快捷键 ${entry.hotkey}）`;
+
+        btn.addEventListener("click", (e) => {
+          if (dualMode && e.shiftKey) rightIdx = i;
+          else leftIdx = i;
+          renderTabs();
+          renderPanes();
+          renderRubric();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function applyPane(side, idx) {
+      const entry = ENTRIES[idx];
+      const disp = getDisplay(entry);
+      const badge = document.getElementById(side === "left" ? "badgeLeft" : "badgeRight");
+      const frame = document.getElementById(side === "left" ? "frameLeft" : "frameRight");
+
+      badge.style.display = badgeHidden[side] ? "none" : "flex";
+      badge.style.setProperty("--accent", disp.accent);
+      badge.querySelector(".pane-name").textContent = disp.paneTitle;
+      badge.querySelector(".pane-tag").textContent = dualMode ? (side === "left" ? "左屏 · " : "右屏 · ") + disp.tag : disp.tag;
+      badge.querySelector(".pane-file").textContent = disp.sub;
+
+      if (frame.dataset.loadedFile !== entry.sample) {
+        frame.src = entry.sample;
+        frame.dataset.loadedFile = entry.sample;
+      }
+    }
+
+    function renderPanes() {
+      stageWrap.classList.toggle("dual", dualMode);
+      paneRight.classList.toggle("hidden", !dualMode);
+      document.getElementById("btnDual").classList.toggle("on", dualMode);
+      applyPane("left", leftIdx);
+      if (dualMode) applyPane("right", rightIdx);
+    }
+
+    function reloadCurrent() {
+      ["Left", "Right"].forEach((s) => {
+        if (s === "Right" && !dualMode) return;
+        const f = document.getElementById("frame" + s);
+        if (f.dataset.loadedFile) f.src = f.dataset.loadedFile + "?r=" + Date.now();
+      });
+    }
+
+    function renderRubric() {
+      const entry = ENTRIES[leftIdx];
+      const disp = getDisplay(entry);
+      document.getElementById("rubricModelTitle").textContent = `评判表 · ${disp.tabLabel}`;
+      const body = document.getElementById("rubricBody");
+      body.innerHTML = "";
+      const cur = scores[entry.slot] || {};
+
+      const starCard = document.createElement("div");
+      starCard.className = "rubric-card";
+      starCard.innerHTML = `
+        <h4>综合直觉打分（1–5★）</h4>
+        <p>凭交互顺畅度、空间直觉与哲学冲击力给个总分。</p>
+        <div class="star-row">
+          ${[1,2,3,4,5].map(n => `<button class="star-btn ${cur._stars === n ? "on" : ""}" data-star="${n}">${n}★</button>`).join("")}
+        </div>
+      `;
+      starCard.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!scores[entry.slot]) scores[entry.slot] = {};
+          const n = Number(btn.dataset.star);
+          scores[entry.slot]._stars = scores[entry.slot]._stars === n ? 0 : n;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+          renderTabs();
+          renderRubric();
+        });
+      });
+      body.appendChild(starCard);
+
+      CRITERIA.forEach((c) => {
+        const val = cur[c.key] || "";
+        const card = document.createElement("div");
+        card.className = "rubric-card";
+        card.innerHTML = `
+          <h4><span style="color:#d5bc8a;font-family:var(--mono);font-size:11px;margin-right:6px;">${c.track}</span>${c.title}</h4>
+          <p>${c.desc}</p>
+          <div class="status-row">
+            <button class="st-btn ${val === "pass" ? "sel-pass" : ""}" data-v="pass">到位</button>
+            <button class="st-btn ${val === "warn" ? "sel-warn" : ""}" data-v="warn">模糊/缺环</button>
+            <button class="st-btn ${val === "fail" ? "sel-fail" : ""}" data-v="fail">画歪/缺失</button>
+          </div>
+        `;
+        card.querySelectorAll(".st-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!scores[entry.slot]) scores[entry.slot] = {};
+            scores[entry.slot][c.key] = scores[entry.slot][c.key] === btn.dataset.v ? "" : btn.dataset.v;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+            renderRubric();
+          });
+        });
+        body.appendChild(card);
+      });
+
+      const noteCard = document.createElement("div");
+      noteCard.className = "rubric-card";
+      noteCard.innerHTML = `
+        <h4>第一反应 / 惊艳或翻车槽点</h4>
+        <textarea class="note-box" placeholder="记录你觉得最惊艳的设计、卡死 Bug 或哲学画歪瞬间...">${cur._note || ""}</textarea>
+      `;
+      noteCard.querySelector("textarea").addEventListener("input", (e) => {
+        if (!scores[entry.slot]) scores[entry.slot] = {};
+        scores[entry.slot]._note = e.target.value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+      });
+      body.appendChild(noteCard);
+    }
+
+    function buildMarkdownReport(includeTruth) {
+      const mapLabel = { pass: "✅ 到位", warn: "⚠️ 模糊", fail: "❌ 画歪", "": "—" };
+      let lines = [
+        includeTruth
+          ? "# 柏拉图《洞穴喻》6 家 AI 交互网页盲测结果（已揭晓）"
+          : "# 柏拉图《洞穴喻》6 家 AI 交互网页盲测结果（未揭晓盲评）",
+        "",
+        "| 选手 | 综合打分 | 实时空间 | 交互联动 | 陷阱1 矮墙木偶 | 陷阱2 四阶致盲 | 陷阱3 可知界 | 陷阱4 重返杀机 | 吐槽与评价 |",
+        "| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |"
+      ];
+      ENTRIES.forEach((e) => {
+        const s = scores[e.slot] || {};
+        const t = TRUTH[e.slot];
+        const label = includeTruth ? `选手 ${e.slot}（${t.name}）` : `选手 ${e.slot}`;
+        const stars = s._stars ? `${s._stars}★` : "—";
+        const note = (s._note || "").replace(/\n/g, " ");
+        lines.push(`| ${label} | ${stars} | ${mapLabel[s.vis_space || ""]} | ${mapLabel[s.vis_controls || ""]} | ${mapLabel[s.phil_wall || ""]} | ${mapLabel[s.phil_steps || ""]} | ${mapLabel[s.phil_realm || ""]} | ${mapLabel[s.phil_return || ""]} | ${note} |`);
+      });
+      return lines.join("\n");
+    }
+
+    function renderRevealModal() {
+      const grid = document.getElementById("revealGrid");
+      grid.innerHTML = "";
+      ENTRIES.forEach((e) => {
+        const t = TRUTH[e.slot];
+        const s = scores[e.slot] || {};
+        const passCnt = CRITERIA.filter(c => s[c.key] === "pass").length;
+        const stars = s._stars ? `${s._stars}★` : "未打星";
+        const note = s._note ? `“${s._note.slice(0, 72)}${s._note.length > 72 ? "…" : ""}”` : "（暂无文字备注）";
+        const div = document.createElement("div");
+        div.className = "reveal-item";
+        div.style.setProperty("--accent", t.accent);
+        div.innerHTML = `
+          <div class="reveal-top">
+            <span class="reveal-slot">选手 ${e.slot} · #${t.code}</span>
+            <span class="reveal-vendor">${t.vendor} · ${stars} · 到位 ${passCnt}/6</span>
+          </div>
+          <div class="reveal-name">${t.name}</div>
+          <div class="reveal-summary">${note}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function copyText(text, btn, doneLabel, origLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = doneLabel;
+          setTimeout(() => (btn.textContent = origLabel), 1800);
+        }).catch(() => fallbackCopy(text, btn, doneLabel, origLabel));
+      } else {
+        fallbackCopy(text, btn, doneLabel, origLabel);
+      }
+    }
+    function fallbackCopy(text, btn, doneLabel, origLabel) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+      btn.textContent = doneLabel;
+      setTimeout(() => (btn.textContent = origLabel), 1800);
+    }
+
+    document.getElementById("btnDual").addEventListener("click", () => {
+      dualMode = !dualMode;
+      if (dualMode && rightIdx === leftIdx) rightIdx = (leftIdx + 1) % ENTRIES.length;
+      renderTabs();
+      renderPanes();
+    });
+    document.getElementById("btnReload").addEventListener("click", reloadCurrent);
+    document.getElementById("btnRubric").addEventListener("click", () => {
+      rubricDrawer.classList.toggle("open");
+      document.getElementById("btnRubric").classList.toggle("on", rubricDrawer.classList.contains("open"));
+      renderRubric();
+    });
+    document.getElementById("btnCloseRubric").addEventListener("click", () => {
+      rubricDrawer.classList.remove("open");
+      document.getElementById("btnRubric").classList.remove("on");
+    });
+    document.getElementById("btnClean").addEventListener("click", () => document.body.classList.toggle("clean-mode"));
+    document.getElementById("cleanHint").addEventListener("click", () => document.body.classList.remove("clean-mode"));
+
+    document.querySelectorAll("[data-hide]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        badgeHidden[btn.dataset.hide] = true;
+        renderPanes();
+      });
+    });
+
+    document.getElementById("btnReveal").addEventListener("click", () => {
+      if (!revealed) {
+        const ok = window.confirm("确认已完成盲测、现在翻牌揭晓 6 位选手的真实模型身份吗？");
+        if (!ok) return;
+        revealed = true;
+        badgeHidden.left = false;
+        badgeHidden.right = false;
+        renderHeaderState();
+        renderTabs();
+        renderPanes();
+        renderRubric();
+      }
+      renderRevealModal();
+      revealModal.classList.add("open");
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => revealModal.classList.remove("open"));
+    revealModal.addEventListener("click", (e) => { if (e.target === revealModal) revealModal.classList.remove("open"); });
+    document.getElementById("btnReblind").addEventListener("click", () => {
+      revealed = false;
+      revealModal.classList.remove("open");
+      renderHeaderState();
+      renderTabs();
+      renderPanes();
+      renderRubric();
+    });
+
+    document.getElementById("btnCopyMd").addEventListener("click", (e) => {
+      copyText(buildMarkdownReport(revealed), e.currentTarget, "已复制 Markdown ✓", "复制 Markdown 评表");
+    });
+    document.getElementById("btnCopyRevealed").addEventListener("click", (e) => {
+      copyText(buildMarkdownReport(true), e.currentTarget, "已复制完整揭晓评表 ✓", "复制完整揭晓评表");
+    });
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const payload = { revealed, scores, truth: revealed ? TRUTH : undefined };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = revealed ? "ep4_cave_revealed_scores.json" : "ep4_cave_blind_scores.json";
+      a.click();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      const hitIdx = ENTRIES.findIndex((m) => m.hotkey === e.key);
+      if (hitIdx !== -1) {
+        if (dualMode && e.shiftKey) rightIdx = hitIdx;
+        else leftIdx = hitIdx;
+        renderTabs();
+        renderPanes();
+        renderRubric();
+      } else if (e.key === "d" || e.key === "D") {
+        document.getElementById("btnDual").click();
+      } else if (e.key === "r" || e.key === "R") {
+        document.getElementById("btnRubric").click();
+      } else if (e.key === "v" || e.key === "V") {
+        document.getElementById("btnReveal").click();
+      } else if (e.key === "h" || e.key === "H") {
+        document.body.classList.toggle("clean-mode");
+      } else if (e.key === "f" || e.key === "F") {
+        reloadCurrent();
+      } else if (e.key === "Escape") {
+        revealModal.classList.remove("open");
+      }
+    });
+
+    renderHeaderState();
+    renderTabs();
+    renderPanes();
+  </script>
+</body>
+</html>

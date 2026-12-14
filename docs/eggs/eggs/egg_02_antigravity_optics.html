@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>洞穴喻 · 主控光学实验版（《理想国》卷七 514a–517c）</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(12, 17, 26, 0.86);
+      --panel-strong: rgba(14, 20, 31, 0.94);
+      --line: rgba(235, 226, 205, 0.14);
+      --line-hi: rgba(235, 204, 146, 0.48);
+      --ink: #f1ece1;
+      --ink-mid: #b5becb;
+      --ink-low: #8f9ba9;
+      --gold: #e7c17a;
+      --ember: #e88642;
+      --noeton: #7eb8f0;
+      --danger: #d95b5e;
+      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --mono: "Menlo", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+      font-family: var(--sans); -webkit-font-smoothing: antialiased; user-select: none;
+    }
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab;
+    }
+    #stage.dragging { cursor: grabbing; }
+
+    /* 顶部极简标题与双世界标尺 */
+    .hud-top {
+      position: fixed; top: 18px; left: 22px; right: 22px; z-index: 10;
+      display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none;
+    }
+    .title-block {
+      display: flex; flex-direction: column; gap: 4px; padding-left: 12px;
+      border-left: 2px solid rgba(231, 193, 122, 0.55);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+    .title-kicker {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold);
+    }
+    .title-main {
+      font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink);
+    }
+    .title-sub {
+      font-size: 12px; color: var(--ink-mid); letter-spacing: 0.04em;
+    }
+
+    /* 顶部中央：可见界 vs 可知界双界标尺（独立绝对居中，绝不与右侧光学台冲突） */
+    .realm-bar {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
+      pointer-events: auto; display: flex; align-items: center; gap: 0;
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    .realm-half {
+      padding: 6px 14px; font-size: 11.5px; display: flex; align-items: center; gap: 7px;
+      color: var(--ink-low); transition: background 0.3s, color 0.3s;
+    }
+    .realm-half.vis.active { background: rgba(232, 134, 66, 0.16); color: #f6cfa7; }
+    .realm-half.noe.active { background: rgba(126, 184, 240, 0.16); color: #cde5ff; }
+    .realm-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .realm-sep { width: 1px; height: 22px; background: var(--line); }
+    .realm-greek { font-family: var(--mono); font-size: 10.5px; opacity: 0.78; }
+
+    /* 右侧光学控制面板 */
+    .ctrl-panel {
+      position: fixed; top: 18px; right: 22px; z-index: 15; width: 274px;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 5px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    }
+    .panel-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--gold); }
+    .metric-pill {
+      font-family: var(--mono); font-size: 11px; color: #f5d8a1;
+      background: rgba(231, 193, 122, 0.11); border: 1px solid rgba(231, 193, 122, 0.28);
+      padding: 1px 6px; border-radius: 3px;
+    }
+
+    .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg-btn {
+      height: 30px; border-radius: 3px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03); color: var(--ink-mid);
+      font-size: 12px; cursor: pointer; transition: all 0.18s;
+    }
+    .seg-btn:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.26); }
+    .seg-btn.active {
+      background: rgba(231, 193, 122, 0.16); border-color: var(--line-hi); color: #fff0d1; font-weight: 600;
+    }
+
+    .slider-group { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: var(--ink-mid);
+    }
+    .slider-val { font-family: var(--mono); font-size: 11px; color: var(--gold); }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+      border-radius: 2px; background: rgba(255, 255, 255, 0.13); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--gold); border: 2px solid #0b1018; box-shadow: 0 0 8px rgba(231, 193, 122, 0.65);
+    }
+
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chip-btn {
+      height: 28px; border-radius: 3px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02); color: var(--ink-low);
+      font-size: 11.5px; cursor: pointer; transition: all 0.15s;
+    }
+    .chip-btn:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.24); }
+    .chip-btn.on { background: rgba(126, 184, 240, 0.14); border-color: rgba(126, 184, 240, 0.45); color: #d6ebff; }
+    .chip-btn.on-warm { background: rgba(232, 134, 66, 0.16); border-color: rgba(232, 134, 66, 0.5); color: #ffd9b8; }
+
+    /* 视网膜适应度条 */
+    .adapt-box {
+      padding-top: 8px; border-top: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .adapt-track {
+      height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+    }
+    .adapt-fill {
+      height: 100%; width: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, #d95b5e 0%, #e7c17a 55%, #5ac4a4 100%);
+      transition: width 0.1s linear;
+    }
+
+    /* 底部左侧：线段喻 509d 阶梯 */
+    .line-ladder {
+      position: fixed; left: 22px; bottom: 104px; z-index: 12;
+      background: var(--panel); backdrop-filter: blur(8px);
+      border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px;
+      display: flex; flex-direction: column; gap: 5px; min-width: 210px;
+    }
+    .ladder-head { font-family: var(--mono); font-size: 10.5px; color: var(--ink-low); letter-spacing: 0.1em; margin-bottom: 2px; }
+    .ladder-step {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 11.5px; color: var(--ink-low); padding: 3px 6px; border-radius: 3px;
+      border-left: 2px solid transparent; transition: all 0.25s;
+    }
+    .ladder-step.active {
+      color: var(--ink); background: rgba(231, 193, 122, 0.12); border-left-color: var(--gold);
+    }
+    .ladder-step.active.noe {
+      background: rgba(126, 184, 240, 0.14); border-left-color: var(--noeton);
+    }
+    .ladder-greek { font-family: var(--mono); font-size: 10.5px; opacity: 0.78; }
+
+    /* 底部中央：字幕与 9 阶时间轴 */
+    .hud-bottom {
+      position: fixed; left: 22px; right: 22px; bottom: 16px; z-index: 14;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+    }
+    .caption-box {
+      max-width: 820px; text-align: center; padding: 8px 18px;
+      background: rgba(7, 10, 16, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(235, 226, 205, 0.1); border-radius: 4px;
+    }
+    .caption-ref {
+      font-family: var(--mono); font-size: 11px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 3px;
+    }
+    .caption-text {
+      font-family: var(--serif); font-size: 17px; line-height: 1.5; color: var(--ink);
+    }
+
+    .timeline-bar {
+      pointer-events: auto; width: 100%; max-width: 1120px;
+      background: var(--panel-strong); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 5px;
+      padding: 7px 10px; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+    .play-btn {
+      width: 32px; height: 30px; flex-shrink: 0; border-radius: 3px;
+      border: 1px solid var(--line-hi); background: rgba(231, 193, 122, 0.14);
+      color: #fff2d6; font-size: 12px; cursor: pointer;
+    }
+    .play-btn:hover { background: rgba(231, 193, 122, 0.25); }
+    .stage-strip { flex: 1; display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+    .stage-btn {
+      height: 30px; border-radius: 3px; border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.025); color: var(--ink-low);
+      font-size: 11.5px; cursor: pointer; transition: all 0.18s;
+      display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+    }
+    .stage-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+    .stage-btn.active {
+      background: rgba(231, 193, 122, 0.18); border-color: var(--line-hi); color: #fff2d4; font-weight: 600;
+    }
+    .stage-btn.active.noe {
+      background: rgba(126, 184, 240, 0.18); border-color: rgba(126, 184, 240, 0.55); color: #dff0ff;
+    }
+    .stage-btn.active.danger {
+      background: rgba(217, 91, 94, 0.2); border-color: rgba(217, 91, 94, 0.58); color: #ffd4d6;
+    }
+    .stage-num { font-family: var(--mono); font-size: 10px; opacity: 0.65; }
+
+    /* 颈链锁死 / 交互提示浮标 */
+    .toast {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-8px);
+      z-index: 25; padding: 7px 14px; border-radius: 4px;
+      background: rgba(20, 14, 16, 0.92); border: 1px solid rgba(217, 91, 94, 0.55);
+      color: #ffd6d7; font-size: 12.5px; letter-spacing: 0.04em;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 右下操作提示与试解同伴按钮 */
+    .action-pill {
+      position: fixed; right: 22px; bottom: 104px; z-index: 15;
+      display: none; padding: 8px 14px; border-radius: 4px; cursor: pointer;
+      background: rgba(217, 91, 94, 0.18); border: 1px solid rgba(217, 91, 94, 0.62);
+      color: #ffd8d9; font-family: var(--serif); font-size: 13px; letter-spacing: 0.05em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .action-pill:hover { background: rgba(217, 91, 94, 0.3); }
+    .action-pill.visible { display: block; }
+
+    .hint-line {
+      font-family: var(--mono); font-size: 10.5px; color: var(--ink-low);
+      line-height: 1.5; padding-top: 6px; border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <header class="hud-top">
+    <div class="title-block">
+      <div class="title-kicker">PLATO · POLITEIA VII · 514a–517c</div>
+      <div class="title-main">洞 穴 喻</div>
+      <div class="title-sub">光学投影 · 四阶跃迁 · 善的理念与重返洞穴</div>
+    </div>
+
+    <div class="realm-bar" id="realmBar">
+      <div class="realm-half vis active" id="realmVis">
+        <span class="realm-dot"></span>
+        <span>洞内 · 可见界</span>
+        <span class="realm-greek">ὁρατόν</span>
+      </div>
+      <div class="realm-sep"></div>
+      <div class="realm-half noe" id="realmNoe">
+        <span class="realm-dot"></span>
+        <span>洞外 · 可知界</span>
+        <span class="realm-greek">νοητόν</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="ctrl-panel">
+    <div class="panel-head">
+      <span class="panel-title">OPTICS · 光学台</span>
+      <span class="metric-pill" id="magPill">影放大 2.40×</span>
+    </div>
+
+    <div class="seg-row">
+      <button class="seg-btn active" id="btnViewCross">剖面全览</button>
+      <button class="seg-btn" id="btnViewEye">受缚者之眼</button>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>火源亮度 / 灼痛度</span>
+        <span class="slider-val" id="valFire">100%</span>
+      </div>
+      <input type="range" id="rngFire" min="35" max="150" value="100" />
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>矮墙高度（514b 挡板）</span>
+        <span class="slider-val" id="valWall">1.55 m</span>
+      </div>
+      <input type="range" id="rngWall" min="30" max="175" value="155" />
+    </div>
+
+    <div class="toggle-grid">
+      <button class="chip-btn on-warm" id="btnRays">光路与回声</button>
+      <button class="chip-btn" id="btnDoctrine">原典义理对照</button>
+      <button class="chip-btn on-warm" id="btnMarch">器物行进</button>
+      <button class="chip-btn" id="btnAudio">暗房微声景</button>
+    </div>
+
+    <div class="adapt-box">
+      <div class="slider-label">
+        <span>视网膜明暗适应度</span>
+        <span class="slider-val" id="valAdapt">已适应暗处</span>
+      </div>
+      <div class="adapt-track"><div class="adapt-fill" id="adaptFill"></div></div>
+    </div>
+
+    <div class="hint-line">
+      剖面模式可直接拖动画布中的<b>火盆</b>改变投影倍数与半影；降下<b>矮墙</b>将暴露搬运者本影。
+    </div>
+  </aside>
+
+  <div class="line-ladder" id="lineLadder">
+    <div class="ladder-head">线段喻 · 509d–511e</div>
+    <div class="ladder-step" data-tier="3"><span>理智直观 · 善的理念</span><span class="ladder-greek">νόησις</span></div>
+    <div class="ladder-step" data-tier="2"><span>推论思想 · 倒影与数理</span><span class="ladder-greek">διάνοια</span></div>
+    <div class="ladder-step" data-tier="1"><span>信念 · 器物与洞内火</span><span class="ladder-greek">πίστις</span></div>
+    <div class="ladder-step active" data-tier="0"><span>想象 · 石壁游影</span><span class="ladder-greek">εἰκασία</span></div>
+  </div>
+
+  <button class="action-pill" id="btnFreePeer">试解同伴之缚 · 触发 517a 抗拒</button>
+
+  <div class="toast" id="toast">颈与腿自幼被锁链固定，此时无法回头</div>
+
+  <footer class="hud-bottom">
+    <div class="caption-box">
+      <div class="caption-ref" id="capRef">01 / 09 · 514a–515c · 想象（εἰκασία）</div>
+      <div class="caption-text" id="capText">他们自幼颈腿受缚，面向幽暗石壁，将火光投下的木偶之影与壁面回声当作唯一真实。</div>
+    </div>
+
+    <div class="timeline-bar">
+      <button class="play-btn" id="btnPlay" title="自动推进 (Space)">▶</button>
+      <div class="stage-strip" id="stageStrip"></div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const STAGES = [
+        {
+          id: 0, short: "受缚", ref: "01 / 09 · 514a–515c · 想象（εἰκασία）",
+          realm: "vis", tier: 0, targetLum: 0.12, tone: "warm",
+          text: "自幼颈腿受缚、只能直视石壁；矮墙后举起的木偶在火光下投出巨影，连搬运者的谈话也化作石壁回声。"
+        },
+        {
+          id: 1, short: "转身", ref: "02 / 09 · 515c–515d · 灵魂转向（περιαγωγή）",
+          realm: "vis", tier: 1, targetLum: 0.56, tone: "warm",
+          text: "一人忽被解缚强令起身回头——直面火光刺痛双目，眩晕中反觉昔日熟悉的影子比眼前器物更真实。"
+        },
+        {
+          id: 2, short: "上坡", ref: "03 / 09 · 515e · 崎岖上升（强制拖拽）",
+          realm: "vis", tier: 1, targetLum: 0.72, tone: "warm",
+          text: "无人自愿离开洞穴；他被强行沿着崎岖陡峭的岩道拖向洞口，在挣扎与灼痛中逼近外界强光。"
+        },
+        {
+          id: 3, short: "辨影", ref: "04 / 09 · 516a · 初出洞穴（强光致盲）",
+          realm: "noe", tier: 2, targetLum: 0.96, tone: "noe",
+          text: "刚踏出洞口便被强光刺得双目失明，一物难辨；视觉被迫从最柔和的地面阴影开始重新适应。"
+        },
+        {
+          id: 4, short: "观水", ref: "05 / 09 · 516a · 推论桥梁（διάνοια）",
+          realm: "noe", tier: 2, targetLum: 0.88, tone: "noe",
+          text: "继而俯视清澈水面中人像与万物的倒影——正如几何与数理，它是心灵从影像渡向理念的过渡之桥。"
+        },
+        {
+          id: 5, short: "见物", ref: "06 / 09 · 516a · 存在者本体（理念之域）",
+          realm: "noe", tier: 2, targetLum: 0.86, tone: "noe",
+          text: "目光终于抬起，直视可知界中的存在者本体；洞穴对应整个可见感官世界，洞外并非草坪，而是理型之域。"
+        },
+        {
+          id: 6, short: "望夜", ref: "07 / 09 · 516a · 仰观星月（夜空过渡）",
+          realm: "noe", tier: 3, targetLum: 0.62, tone: "noe",
+          text: "在直视太阳之前，他先在夜幕中仰观天穹星辰与明月——以较温和的清明之光涵养理智之眼。"
+        },
+        {
+          id: 7, short: "见日", ref: "08 / 09 · 516b–517c · 善的理念（τὸ ἀγαθόν）",
+          realm: "noe", tier: 3, targetLum: 1.00, tone: "noe",
+          text: "最后直视太阳自身：它既是四季与年岁之源，更是“善的理念”——赋予一切可知者以真理与被认识之光。"
+        },
+        {
+          id: 8, short: "重返", ref: "09 / 09 · 516e–517a · 重返洞穴（暗盲与杀机）",
+          realm: "vis", tier: 0, targetLum: 0.10, tone: "danger",
+          text: "由极明重返幽暗洞穴，他再度陷入暗盲、在辨影竞猜中惨败；同伴嘲笑他弄坏了眼睛，若强行解缚便欲将其处死。"
+        }
+      ];
+
+      const OBJECTS = [
+        { id: "amphora", name: "双耳陶瓶", shadowName: "“黑瓶”？", formName: "器皿之型", offset: 0.08, scale: 1.0, talk: true },
+        { id: "statue",  name: "石雕人像", shadowName: "“巨影”？", formName: "人之理型", offset: 0.34, scale: 1.12, talk: false },
+        { id: "horse",   name: "木雕骏马", shadowName: "“四足兽”？", formName: "马之理型", offset: 0.61, scale: 1.06, talk: true },
+        { id: "bird",    name: "展翅石鸟", shadowName: "“翼影”？", formName: "飞鸟之型", offset: 0.86, scale: 0.96, talk: false }
+      ];
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      const S = {
+        stage: 0,
+        stageLerp: 0,
+        view: "cross",          // cross | eye
+        fireX: 0.61,            // 归一化屏幕 X（剖面模式可拖）
+        fireY: 0.60,            // 归一化屏幕 Y（剖面模式可拖）
+        firePower: 1.0,         // 0.35 - 1.5
+        wallHeight: 1.55,       // 0.30 - 1.75 m
+        showRays: true,
+        showDoctrine: false,
+        marching: true,
+        audioOn: false,
+        playing: false,
+        playTimer: 0,
+        marchPhase: 0.18,
+        time: 0,
+        // 视网膜双向明暗适应模型
+        retinaLum: 0.12,        // 当前视网膜适应基准亮度
+        glareFlash: 0,          // 正值=白眩过曝，负值=由明入暗黑盲
+        // 交互状态
+        draggingFire: false,
+        dragStartX: 0,
+        neckShake: 0,
+        peerResist: 0,          // 517a 试解同伴触发的抗拒杀机波纹
+        waterRipple: 0,
+        hoverObj: null,
+        mouseX: -999,
+        mouseY: -999,
+        sparks: Array.from({ length: 46 }, () => ({
+          x: (Math.random() - 0.5) * 28,
+          y: -Math.random() * 110,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -22 - Math.random() * 44,
+          r: 0.9 + Math.random() * 2.1,
+          life: Math.random()
+        })),
+        stars: Array.from({ length: 130 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.62,
+          r: 0.6 + Math.random() * 1.7,
+          tw: Math.random() * Math.PI * 2
+        }))
+      };
+
+      // 轻量程序化 Web Audio 暗房声景（严格容错）
+      const Sound = {
+        ctx: null, master: null, droneOsc: null, droneGain: null,
+        init() {
+          if (this.ctx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          try {
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.0;
+            this.master.connect(this.ctx.destination);
+
+            this.droneOsc = this.ctx.createOscillator();
+            this.droneOsc.type = "sine";
+            this.droneOsc.frequency.value = 68;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 210;
+            this.droneGain = this.ctx.createGain();
+            this.droneGain.gain.value = 0.24;
+            this.droneOsc.connect(filter);
+            filter.connect(this.droneGain);
+            this.droneGain.connect(this.master);
+            this.droneOsc.start();
+          } catch {}
+        },
+        setEnabled(on) {
+          if (on) this.init();
+          if (!this.ctx || !this.master) return;
+          try {
+            if (on && this.ctx.state === "suspended") this.ctx.resume();
+            this.master.gain.setTargetAtTime(on ? 0.16 : 0.0, this.ctx.currentTime, 0.25);
+          } catch {}
+        },
+        pulse(freq, dur = 0.45, vol = 0.12) {
+          if (!S.audioOn || !this.ctx || !this.master) return;
+          try {
+            const t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(this.master);
+            o.start(t); o.stop(t + dur + 0.05);
+          } catch {}
+        },
+        updateStage(st) {
+          if (!this.ctx || !this.droneOsc) return;
+          try {
+            const f = st.realm === "noe" ? (st.id === 7 ? 146.8 : 110) : (st.id === 8 ? 55 : 68);
+            this.droneOsc.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.4);
+          } catch {}
+        }
+      };
+
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // 构建底部 9 阶时间轴按钮
+      const strip = document.getElementById("stageStrip");
+      STAGES.forEach((st) => {
+        const b = document.createElement("button");
+        b.className = "stage-btn";
+        b.dataset.id = st.id;
+        b.innerHTML = `<span class="stage-num">${st.id + 1}</span><span>${st.short}</span>`;
+        b.addEventListener("click", () => setStage(st.id));
+        strip.appendChild(b);
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function setStage(idx) {
+        const prev = STAGES[S.stage];
+        const next = STAGES[idx];
+        S.stage = idx;
+        S.playTimer = 0;
+
+        // 触发真实双向视网膜明暗冲击
+        const deltaLum = next.targetLum - S.retinaLum;
+        if (deltaLum > 0.24) {
+          S.glareFlash = Math.min(1.0, deltaLum * 1.35);
+          Sound.pulse(idx === 7 ? 523.25 : 392, 0.7, 0.14);
+        } else if (deltaLum < -0.35) {
+          S.glareFlash = Math.max(-1.0, deltaLum * 1.25); // 由明入暗剧烈暗盲
+          Sound.pulse(92, 0.9, 0.18);
+        } else {
+          Sound.pulse(220 + idx * 24, 0.35, 0.08);
+        }
+
+        if (idx === 8) S.peerResist = 0.35;
+        if (idx === 4) S.waterRipple = 1.0;
+
+        Sound.updateStage(next);
+        syncUI();
+      }
+
+      function syncUI() {
+        const st = STAGES[S.stage];
+        document.getElementById("capRef").textContent = st.ref;
+        document.getElementById("capText").textContent = st.text;
+
+        document.getElementById("realmVis").classList.toggle("active", st.realm === "vis");
+        document.getElementById("realmNoe").classList.toggle("active", st.realm === "noe");
+
+        document.querySelectorAll(".stage-btn").forEach((b) => {
+          const active = Number(b.dataset.id) === S.stage;
+          b.classList.toggle("active", active);
+          b.classList.toggle("noe", active && st.tone === "noe");
+          b.classList.toggle("danger", active && st.tone === "danger");
+        });
+
+        document.querySelectorAll(".ladder-step").forEach((el) => {
+          const t = Number(el.dataset.tier);
+          el.classList.toggle("active", t === st.tier);
+          el.classList.toggle("noe", t === st.tier && st.realm === "noe");
+        });
+
+        document.getElementById("btnViewCross").classList.toggle("active", S.view === "cross");
+        document.getElementById("btnViewEye").classList.toggle("active", S.view === "eye");
+        document.getElementById("btnFreePeer").classList.toggle("visible", S.stage === 8);
+      }
+
+      // 绘制 4 种古希腊经典器物剪影（统一坐标系：底部中心 (0, 0)，向上为负 Y，基准高度 h）
+      function tracePropPath(c, type, h) {
+        c.beginPath();
+        if (type === "amphora") {
+          const w = h * 0.56;
+          c.moveTo(-w * 0.28, 0);
+          c.lineTo(w * 0.28, 0);
+          c.quadraticCurveTo(w * 0.62, -h * 0.36, w * 0.44, -h * 0.68);
+          c.lineTo(w * 0.24, -h * 0.84);
+          c.lineTo(w * 0.34, -h);
+          c.lineTo(-w * 0.34, -h);
+          c.lineTo(-w * 0.24, -h * 0.84);
+          c.lineTo(-w * 0.44, -h * 0.68);
+          c.quadraticCurveTo(-w * 0.62, -h * 0.36, -w * 0.28, 0);
+          c.closePath();
+          // 双耳
+          c.moveTo(-w * 0.36, -h * 0.72);
+          c.quadraticCurveTo(-w * 0.78, -h * 0.76, -w * 0.50, -h * 0.44);
+          c.moveTo(w * 0.36, -h * 0.72);
+          c.quadraticCurveTo(w * 0.78, -h * 0.76, w * 0.50, -h * 0.44);
+        } else if (type === "statue") {
+          const w = h * 0.48;
+          c.arc(0, -h * 0.84, w * 0.27, 0, Math.PI * 2);
+          c.moveTo(-w * 0.44, -h * 0.62);
+          c.lineTo(w * 0.44, -h * 0.62);
+          c.lineTo(w * 0.58, -h * 0.28);
+          c.lineTo(w * 0.28, -h * 0.28);
+          c.lineTo(w * 0.26, 0);
+          c.lineTo(-w * 0.26, 0);
+          c.lineTo(-w * 0.28, -h * 0.28);
+          c.lineTo(-w * 0.58, -h * 0.28);
+          c.closePath();
+        } else if (type === "horse") {
+          const w = h * 0.92;
+          c.moveTo(-w * 0.42, 0);
+          c.lineTo(-w * 0.32, -h * 0.42);
+          c.lineTo(-w * 0.48, -h * 0.34);
+          c.lineTo(-w * 0.44, -h * 0.56);
+          c.lineTo(w * 0.12, -h * 0.60);
+          c.lineTo(w * 0.26, -h * 0.96);
+          c.lineTo(w * 0.48, -h * 0.84);
+          c.lineTo(w * 0.36, -h * 0.68);
+          c.lineTo(w * 0.28, -h * 0.44);
+          c.lineTo(w * 0.38, 0);
+          c.lineTo(w * 0.24, 0);
+          c.lineTo(w * 0.14, -h * 0.32);
+          c.lineTo(-w * 0.16, -h * 0.32);
+          c.lineTo(-w * 0.26, 0);
+          c.closePath();
+        } else {
+          // 展翅飞鸟
+          const w = h * 1.15;
+          c.moveTo(0, -h * 0.30);
+          c.quadraticCurveTo(-w * 0.28, -h * 0.98, -w * 0.55, -h * 0.72);
+          c.quadraticCurveTo(-w * 0.24, -h * 0.42, -w * 0.12, -h * 0.18);
+          c.lineTo(0, -h * 0.04);
+          c.lineTo(w * 0.18, -h * 0.22);
+          c.quadraticCurveTo(w * 0.34, -h * 0.48, w * 0.56, -h * 0.78);
+          c.quadraticCurveTo(w * 0.24, -h * 0.92, 0, -h * 0.38);
+          c.closePath();
+        }
+      }
+
+      // 计算洞内关键几何锚点（剖面全览坐标系）
+      function getCaveMetrics() {
+        const wallX = W * 0.135;
+        const floorY = H * 0.74;
+        const prisonerX = W * 0.285;
+        const lowWallX = W * 0.445;
+        const propPlaneX = W * 0.478;
+        const lowWallPx = (S.wallHeight / 1.75) * (H * 0.155);
+        const fireX = Math.max(propPlaneX + W * 0.065, Math.min(W * 0.74, W * S.fireX));
+        const fireY = Math.max(H * 0.34, Math.min(floorY - 26, H * S.fireY));
+        const dObj = Math.max(40, fireX - propPlaneX);
+        const dWall = fireX - wallX;
+        const mag = dWall / dObj;
+        return { wallX, floorY, prisonerX, lowWallX, propPlaneX, lowWallPx, fireX, fireY, mag };
+      }
+
+      function drawCaveCrossSection(t, flicker) {
+        const m = getCaveMetrics();
+        const isReturn = S.stage === 8;
+        const isAscent = S.stage === 2;
+        const isTurn = S.stage === 1;
+
+        // 1. 深层岩洞底色与右侧斜坡出洞透光
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, "#05070c");
+        bgGrad.addColorStop(0.58, "#0b0e16");
+        bgGrad.addColorStop(1, isAscent ? "#1b283b" : "#0e131d");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 右上方陡峭洞道出口天光（515e）
+        const exitAlpha = isAscent ? 0.52 : (isReturn ? 0.18 : 0.24);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(W * 0.72, m.floorY - 12);
+        ctx.lineTo(W, H * 0.22);
+        ctx.lineTo(W, H * 0.46);
+        ctx.lineTo(W * 0.79, m.floorY + 8);
+        ctx.closePath();
+        const exitGrad = ctx.createLinearGradient(W, H * 0.26, W * 0.68, m.floorY);
+        exitGrad.addColorStop(0, `rgba(190, 222, 255, ${exitAlpha})`);
+        exitGrad.addColorStop(0.65, `rgba(120, 165, 220, ${exitAlpha * 0.28})`);
+        exitGrad.addColorStop(1, "rgba(10, 14, 22, 0)");
+        ctx.fillStyle = exitGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // 2. 洞窟岩壁与拱顶轮廓
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H * 0.22);
+        ctx.lineTo(W * 0.77, H * 0.34);
+        ctx.quadraticCurveTo(W * 0.46, H * 0.14, m.wallX - 10, H * 0.19);
+        ctx.lineTo(m.wallX - 10, m.floorY + 24);
+        ctx.lineTo(0, m.floorY + 24);
+        ctx.closePath();
+        ctx.fillStyle = "#04060a";
+        ctx.fill();
+        ctx.restore();
+
+        // 洞内火光体积辐射光晕（照亮岩洞与左壁）
+        const fireR = Math.min(W, H) * (0.62 + 0.16 * S.firePower) * flicker;
+        const glow = ctx.createRadialGradient(m.fireX, m.fireY, 6, m.fireX, m.fireY, fireR);
+        glow.addColorStop(0, `rgba(255, 212, 138, ${0.42 * S.firePower})`);
+        glow.addColorStop(0.24, `rgba(232, 134, 66, ${0.22 * S.firePower})`);
+        glow.addColorStop(0.62, `rgba(120, 62, 28, ${0.09 * S.firePower})`);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // 3. 左侧投影石壁（宽幅斜透视受光岩壁屏面，让影子完整落入）
+        ctx.save();
+        const wallGrad = ctx.createLinearGradient(m.wallX - 96, 0, m.wallX + 14, 0);
+        wallGrad.addColorStop(0, "#090b10");
+        wallGrad.addColorStop(0.32, `rgba(74, 48, 30, ${0.42 * S.firePower})`);
+        wallGrad.addColorStop(0.85, `rgba(128, 84, 48, ${0.52 * S.firePower})`);
+        wallGrad.addColorStop(1, `rgba(178, 122, 72, ${0.62 * S.firePower})`);
+        ctx.fillStyle = wallGrad;
+        ctx.beginPath();
+        ctx.moveTo(m.wallX - 98, H * 0.16);
+        ctx.lineTo(m.wallX + 8, H * 0.19);
+        ctx.quadraticCurveTo(m.wallX + 16, H * 0.46, m.wallX + 6, m.floorY + 4);
+        ctx.lineTo(m.wallX - 98, m.floorY + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(235, 198, 148, 0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // 岩壁投影区高光面（正对囚徒的石壁屏面）
+        const screenTop = H * 0.20, screenBot = m.floorY - 6;
+        const scrGrad = ctx.createRadialGradient(m.wallX - 24, m.fireY, 16, m.wallX - 24, m.fireY, H * 0.44);
+        scrGrad.addColorStop(0, `rgba(218, 148, 86, ${0.36 * S.firePower * flicker})`);
+        scrGrad.addColorStop(1, "rgba(42, 26, 16, 0.04)");
+        ctx.fillStyle = scrGrad;
+        ctx.fillRect(m.wallX - 94, screenTop, 102, screenBot - screenTop);
+        ctx.restore();
+
+        // 4. 地面与右侧崎岖斜坡台阶
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, m.floorY);
+        ctx.lineTo(W * 0.72, m.floorY);
+        ctx.lineTo(W, H * 0.42);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fillStyle = "#080b12";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(235, 210, 170, 0.18)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 斜坡石阶刻痕
+        for (let i = 0; i < 11; i++) {
+          const k = i / 11;
+          const sx = W * 0.73 + k * (W * 0.26);
+          const sy = m.floorY - k * (m.floorY - H * 0.43);
+          ctx.fillStyle = "rgba(180, 196, 218, 0.12)";
+          ctx.fillRect(sx, sy, 14, 3);
+        }
+        ctx.restore();
+
+        // 5. 矮墙后搬运者、举起器物、以及三采样真实光线投影！
+        const activeIdx = Math.floor((S.marchPhase * 4) % OBJECTS.length);
+        const propBaseY = m.floorY - m.lowWallPx - 6;
+        const propH = 44;
+        const bearerH = H * 0.135;
+
+        // 计算投影几何（以当前中心主器物计算真实放大倍率）
+        const wallRatio = S.wallHeight / 1.75;
+        const bearerExposed = Math.max(0, 1 - (m.lowWallPx / (bearerH * 0.92)));
+        document.getElementById("magPill").textContent = `影放大 ${m.mag.toFixed(2)}×`;
+
+        // 绘制真实光锥与三采样半影投影到左侧石壁
+        const mainPropTopY = propBaseY - propH;
+        const mainPropBotY = propBaseY;
+        const projY = (srcY, objY) => srcY + ((objY - srcY) / (m.propPlaneX - m.fireX)) * (m.wallX - m.fireX);
+        const wallTopY = Math.max(screenTop, Math.min(screenBot, projY(m.fireY, mainPropTopY)));
+        const wallBotY = Math.max(screenTop, Math.min(screenBot, projY(m.fireY, mainPropBotY)));
+
+        if (S.showRays) {
+          ctx.save();
+          // 柔和光线扇面
+          const rayGrad = ctx.createLinearGradient(m.fireX, m.fireY, m.wallX, (wallTopY + wallBotY) * 0.5);
+          rayGrad.addColorStop(0, `rgba(255, 198, 118, ${0.22 * S.firePower})`);
+          rayGrad.addColorStop(1, "rgba(255, 198, 118, 0.02)");
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(m.fireX, m.fireY);
+          ctx.lineTo(m.wallX + 6, wallTopY);
+          ctx.lineTo(m.wallX + 6, wallBotY);
+          ctx.closePath();
+          ctx.fill();
+
+          // 上下两条极限光线虚线
+          ctx.setLineDash([5, 6]);
+          ctx.strokeStyle = `rgba(244, 196, 122, ${0.38 * S.firePower})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(m.fireX, m.fireY); ctx.lineTo(m.wallX + 6, wallTopY);
+          ctx.moveTo(m.fireX, m.fireY); ctx.lineTo(m.wallX + 6, wallBotY);
+          ctx.stroke();
+
+          // 矮墙遮挡临界线
+          const wallEdgeProj = Math.max(screenTop, Math.min(screenBot, projY(m.fireY, m.floorY - m.lowWallPx)));
+          ctx.strokeStyle = "rgba(180, 146, 108, 0.24)";
+          ctx.beginPath();
+          ctx.moveTo(m.fireX, m.fireY); ctx.lineTo(m.wallX + 6, wallEdgeProj);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 在左壁宽幅透视投影区绘出三采样半影巨影
+        const activeObj = OBJECTS[activeIdx];
+        const shadowH = Math.max(36, Math.min(H * 0.34, (wallBotY - wallTopY)));
+        const shadowCenterY = (wallTopY + wallBotY) * 0.5;
+        ctx.save();
+        [-7, 0, 7].forEach((dy, si) => {
+          ctx.save();
+          ctx.translate(m.wallX - 44, shadowCenterY + shadowH * 0.48 + dy);
+          ctx.scale(0.62, 1.0);
+          ctx.fillStyle = si === 1 ? "rgba(6, 7, 11, 0.86)" : "rgba(12, 10, 12, 0.28)";
+          tracePropPath(ctx, activeObj.id, shadowH * activeObj.scale);
+          ctx.fill();
+          ctx.restore();
+        });
+        // 如果矮墙降低，把搬运者的人头与双肩阴影真实暴露投在石壁上！
+        if (bearerExposed > 0.08) {
+          const headY = projY(m.fireY, m.floorY - bearerH);
+          const clampY = Math.max(screenTop + 26, Math.min(screenBot - 16, headY));
+          ctx.fillStyle = `rgba(12, 9, 12, ${0.72 * bearerExposed})`;
+          ctx.beginPath();
+          ctx.arc(m.wallX - 16, clampY, 18 * Math.min(1.6, m.mag * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(m.wallX - 30, clampY + 14, 28, Math.max(12, (screenBot - clampY) * bearerExposed * 0.6));
+          // 醒目标注：矮墙降下暴露搬运者本影
+          ctx.fillStyle = "#f2b880";
+          ctx.font = "11px Menlo, sans-serif";
+          ctx.fillText("⚠ 搬运者本影暴露", m.wallX - 38, clampY - 24);
+        }
+        ctx.restore();
+
+        // 515b 回声错觉路径：搬运者发声 → 撞左壁 → 折返囚徒耳边
+        if (S.showRays && S.stage === 0) {
+          const echoCycle = (t * 0.55) % 1;
+          ctx.save();
+          ctx.strokeStyle = `rgba(126, 184, 240, ${0.42 * (1 - Math.abs(echoCycle - 0.5) * 1.4)})`;
+          ctx.lineWidth = 1.2;
+          if (echoCycle < 0.55) {
+            const p = echoCycle / 0.55;
+            const ex = m.propPlaneX + (m.wallX + 8 - m.propPlaneX) * p;
+            const ey = (m.floorY - bearerH * 0.8) + (shadowCenterY - (m.floorY - bearerH * 0.8)) * p;
+            ctx.beginPath(); ctx.arc(ex, ey, 6 + p * 14, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+          } else {
+            const p = (echoCycle - 0.55) / 0.45;
+            const ex = (m.wallX + 8) + (m.prisonerX - (m.wallX + 8)) * p;
+            const ey = shadowCenterY + ((m.floorY - 46) - shadowCenterY) * p;
+            ctx.beginPath(); ctx.arc(ex, ey, 8 + p * 12, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
+            if (p < 0.7) {
+              ctx.fillStyle = "rgba(176, 214, 250, 0.78)";
+              ctx.font = "11px sans-serif";
+              ctx.fillText("515b 回声折返", m.wallX + 22, shadowCenterY - 10);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6. 绘制搬运者剪影与举起的器物（位于矮墙后方）
+        OBJECTS.forEach((o, i) => {
+          const px = m.propPlaneX + (i - activeIdx) * 18;
+          const depthAlpha = i === activeIdx ? 0.96 : 0.32;
+          const bob = Math.sin(t * 2.2 + i * 1.6) * 2.5;
+          ctx.save();
+          ctx.globalAlpha = depthAlpha;
+          // 搬运者人体剪影
+          ctx.fillStyle = "#222732";
+          ctx.beginPath();
+          ctx.arc(px + 10, m.floorY - bearerH + 10 + bob, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(px + 3, m.floorY - bearerH + 20 + bob, 14, bearerH - 20);
+          // 举杆
+          ctx.strokeStyle = "#8a785c";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px + 8, m.floorY - bearerH + 24 + bob);
+          ctx.lineTo(px, propBaseY + bob);
+          ctx.stroke();
+          // 器物本体（受右侧火光照出暖金边缘）
+          ctx.translate(px, propBaseY + bob);
+          ctx.fillStyle = i === activeIdx ? "#c5a77c" : "#665c4f";
+          ctx.strokeStyle = i === activeIdx ? "#ffdfa8" : "transparent";
+          ctx.lineWidth = 1.2;
+          tracePropPath(ctx, o.id, propH * o.scale);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 7. 矮墙（514b 像木偶戏挡板）— 随滑块实时伸缩
+        ctx.save();
+        const wallGrad2 = ctx.createLinearGradient(m.lowWallX - 10, 0, m.lowWallX + 18, 0);
+        wallGrad2.addColorStop(0, "#1d222b");
+        wallGrad2.addColorStop(0.75, "#3a352f");
+        wallGrad2.addColorStop(1, `rgba(176, 122, 74, ${0.55 * S.firePower})`);
+        ctx.fillStyle = wallGrad2;
+        ctx.fillRect(m.lowWallX - 9, m.floorY - m.lowWallPx, 20, m.lowWallPx);
+        ctx.strokeStyle = "rgba(235, 210, 170, 0.25)";
+        ctx.strokeRect(m.lowWallX - 9, m.floorY - m.lowWallPx, 20, m.lowWallPx);
+        // 墙顶砖缝纹理
+        ctx.fillStyle = "rgba(255, 224, 176, 0.14)";
+        ctx.fillRect(m.lowWallX - 9, m.floorY - m.lowWallPx, 20, 3);
+        ctx.restore();
+
+        // 8. 囚徒群体 + 主角位置（随阶段移动：受缚/转身/上坡/重返）
+        const drawFigure = (x, y, facingRight, chained, highlight, hostiles) => {
+          ctx.save();
+          ctx.translate(x, y);
+          // 身体坐姿/立姿
+          ctx.fillStyle = highlight ? "#e7c17a" : (hostiles ? "#664044" : "#3a4250");
+          ctx.beginPath();
+          ctx.arc(0, -48, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-7, -38, 14, 24);
+          ctx.fillRect(facingRight ? 2 : -14, -18, 12, 6);
+          ctx.fillRect(facingRight ? 8 : -14, -14, 5, 14);
+          // 视线方向微光锥
+          ctx.strokeStyle = highlight ? "rgba(231, 193, 122, 0.45)" : "rgba(180, 196, 218, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(facingRight ? 8 : -8, -48);
+          ctx.lineTo(facingRight ? 38 : -38, -56);
+          ctx.moveTo(facingRight ? 8 : -8, -48);
+          ctx.lineTo(facingRight ? 38 : -38, -40);
+          ctx.stroke();
+          // 锁链
+          if (chained) {
+            ctx.strokeStyle = "rgba(165, 175, 190, 0.45)";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(0, -40); ctx.lineTo(14, -14); ctx.lineTo(18, 0);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.restore();
+        };
+
+        // 两位永恒受缚的同伴
+        drawFigure(m.prisonerX - 42, m.floorY, false, true, false, isReturn);
+        drawFigure(m.prisonerX - 18, m.floorY, false, true, false, isReturn);
+
+        // 主角位置与朝向
+        if (S.stage === 0) {
+          drawFigure(m.prisonerX + 10, m.floorY, false, true, true, false);
+        } else if (isTurn) {
+          drawFigure(m.prisonerX + 34, m.floorY, true, false, true, false);
+        } else if (isAscent) {
+          const ax = W * 0.82 + Math.sin(t * 2.5) * 4;
+          const ay = m.floorY - (ax - W * 0.72) / (W * 0.28) * (m.floorY - H * 0.42);
+          drawFigure(ax, ay, true, false, true, false);
+        } else if (isReturn) {
+          // 返洞哲人面向同伴试图唤醒，引发暗红抗拒杀机波纹！
+          drawFigure(m.prisonerX + 26, m.floorY, false, false, true, false);
+          const pulse = (t * 1.1) % 1;
+          const resistBoost = 0.55 + S.peerResist * 0.8;
+          ctx.save();
+          ctx.strokeStyle = `rgba(217, 91, 94, ${(1 - pulse) * 0.65 * resistBoost})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(m.prisonerX - 24, m.floorY - 34, 18 + pulse * 68, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 517a 原典抗拒气泡
+          const bx = m.prisonerX - 110, by = m.floorY - 126;
+          ctx.fillStyle = "rgba(32, 12, 16, 0.88)";
+          ctx.strokeStyle = `rgba(217, 91, 94, ${0.55 + 0.35 * S.peerResist})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, 212, 46, 4);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd1d3";
+          ctx.font = "12px Songti SC, serif";
+          ctx.fillText(S.peerResist > 0.6 ? "“若抓得住他，他们就会杀了他！”" : "“他上去一趟，反把眼睛弄坏了！”", bx + 12, by + 20);
+          ctx.fillStyle = "#d9898b";
+          ctx.font = "10.5px Menlo, sans-serif";
+          ctx.fillText("517a · 返洞嘲笑与政治杀机", bx + 12, by + 36);
+          ctx.restore();
+        }
+
+        // 9. 可拖动火盆与实时动态火焰 + 火星粒子
+        ctx.save();
+        // 火台底座
+        ctx.fillStyle = "#1b1c22";
+        ctx.beginPath();
+        ctx.moveTo(m.fireX - 24, m.floorY);
+        ctx.lineTo(m.fireX - 14, m.fireY + 14);
+        ctx.lineTo(m.fireX + 14, m.fireY + 14);
+        ctx.lineTo(m.fireX + 24, m.floorY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(232, 134, 66, 0.4)";
+        ctx.stroke();
+
+        // 多层有机火焰
+        const fScale = (0.78 + 0.35 * S.firePower) * flicker;
+        [
+          { r: 28 * fScale, c: "rgba(232, 108, 36, 0.72)", dy: 0 },
+          { r: 19 * fScale, c: "rgba(255, 178, 72, 0.88)", dy: -4 },
+          { r: 10 * fScale, c: "rgba(255, 245, 205, 0.96)", dy: -6 }
+        ].forEach((fl) => {
+          ctx.fillStyle = fl.c;
+          ctx.beginPath();
+          ctx.moveTo(m.fireX - fl.r * 0.75, m.fireY + 8);
+          ctx.quadraticCurveTo(m.fireX - fl.r * 0.9, m.fireY - fl.r * 0.9, m.fireX + Math.sin(t * 9) * 3, m.fireY - fl.r * 2.1 + fl.dy);
+          ctx.quadraticCurveTo(m.fireX + fl.r * 0.9, m.fireY - fl.r * 0.9, m.fireX + fl.r * 0.75, m.fireY + 8);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // 拖动外环提示
+        ctx.strokeStyle = S.draggingFire ? "rgba(255, 224, 152, 0.85)" : "rgba(231, 193, 122, 0.32)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(m.fireX, m.fireY - 4, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 火星粒子
+        S.sparks.forEach((sp) => {
+          ctx.fillStyle = `rgba(255, 205, 124, ${sp.life * 0.75 * S.firePower})`;
+          ctx.beginPath();
+          ctx.arc(m.fireX + sp.x, m.fireY + sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // 10. 克制的空间锚点标注 + 可选原典义理对照
+        ctx.save();
+        ctx.font = "12px PingFang SC, sans-serif";
+        ctx.fillStyle = "rgba(241, 236, 225, 0.76)";
+        ctx.fillText("石壁投影", m.wallX - 24, H * 0.16);
+        ctx.fillText("受缚者", m.prisonerX - 28, m.floorY + 24);
+        ctx.fillText("矮墙 514b", m.lowWallX - 24, m.floorY + 24);
+        ctx.fillText("火源（可拖动）", m.fireX - 42, m.floorY + 24);
+        ctx.fillText("陡峭出洞道 515e", W * 0.80, H * 0.36);
+
+        if (S.showDoctrine) {
+          ctx.fillStyle = "rgba(231, 193, 122, 0.92)";
+          ctx.font = "11.5px Menlo, PingFang SC, sans-serif";
+          ctx.fillText("＝ 影像之影 (εἰκασία)", m.wallX - 24, H * 0.135);
+          ctx.fillText("＝ 感官实物仿像 (πίστις)", m.propPlaneX - 42, propBaseY - 62);
+          ctx.fillText("＝ 可见界的“物理太阳”", m.fireX - 58, m.fireY - 66);
+        }
+        ctx.restore();
+      }
+
+      // 受缚者第一视角（面壁观影 / 转身刺痛）
+      function drawPrisonerEyeView(t, flicker) {
+        const m = getCaveMetrics();
+        const shakeX = Math.sin(t * 48) * S.neckShake * 14;
+        ctx.save();
+        ctx.translate(shakeX, 0);
+
+        // 粗糙暗褐岩壁底纹
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.48, W * 0.65);
+        bg.addColorStop(0, `rgba(128, 78, 42, ${0.62 * S.firePower * flicker})`);
+        bg.addColorStop(0.55, `rgba(52, 30, 18, ${0.58 * S.firePower})`);
+        bg.addColorStop(1, "#06070b");
+        ctx.fillStyle = bg;
+        ctx.fillRect(-30, 0, W + 60, H);
+
+        // 岩壁水平粗纹
+        ctx.strokeStyle = "rgba(255, 200, 145, 0.04)";
+        ctx.lineWidth = 1;
+        for (let y = 90; y < H - 120; y += 38) {
+          ctx.beginPath();
+          ctx.moveTo(0, y + Math.sin(y) * 5);
+          ctx.lineTo(W, y + Math.cos(y * 0.7) * 6);
+          ctx.stroke();
+        }
+
+        // 4 组游移的巨型三采样软阴影（严格按火源放大倍率缩放！）
+        const baseScale = Math.max(0.7, Math.min(1.65, m.mag * 0.46));
+        const bearerExposed = Math.max(0, 1 - (S.wallHeight / 1.50));
+        OBJECTS.forEach((o, idx) => {
+          const u = ((o.offset + S.marchPhase) % 1.2) - 0.1;
+          const sx = W * (0.08 + u * 0.84);
+          const sy = H * 0.68 + (0.60 - S.fireY) * 260;
+          const sh = 175 * baseScale * o.scale;
+
+          // 半影三采样
+          const blurSpread = 10 + (m.mag - 1.5) * 6;
+          [-blurSpread, 0, blurSpread].forEach((dx, si) => {
+            ctx.save();
+            ctx.translate(sx + dx, sy);
+            ctx.fillStyle = si === 1 ? "rgba(7, 6, 9, 0.82)" : "rgba(10, 8, 10, 0.24)";
+            tracePropPath(ctx, o.id, sh);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          // 矮墙降低时，巨影下方露出搬运者阴影头肩！
+          if (bearerExposed > 0.08) {
+            ctx.fillStyle = `rgba(9, 7, 10, ${0.68 * bearerExposed})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy + 28, 34 * baseScale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(sx - 56 * baseScale, sy + 52, 112 * baseScale, 140);
+          }
+
+          // 极简“影中之名”悬浮标注（囚徒以为这就是真名）
+          ctx.fillStyle = "rgba(231, 193, 122, 0.45)";
+          ctx.font = "13px Songti SC, serif";
+          ctx.textAlign = "center";
+          ctx.fillText(S.showDoctrine ? `${o.shadowName}（实为${o.name}之影）` : o.shadowName, sx, sy + 30);
+          ctx.textAlign = "left";
+        });
+
+        // 底部前景：被束缚的同伴头影 + 左右颈腿铁链
+        ctx.fillStyle = "#040508";
+        [0.24, 0.50, 0.76].forEach((rx) => {
+          ctx.beginPath();
+          ctx.arc(W * rx, H * 0.97, 74, Math.PI, 0);
+          ctx.fill();
+        });
+
+        // 左右两侧铁链环
+        ctx.strokeStyle = "rgba(150, 160, 175, 0.34)";
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.ellipse(26 + i * 24, H - 36 - i * 16, 14, 7, -0.55, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(W - 26 - i * 24, H - 36 - i * 16, 14, 7, 0.55, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 洞外可知界（阶段 3–7）：严禁廉价绿草坪，以星海几何 + 倒影水镜 + 善的理念日冕建构！
+      function drawOutsideNoeton(t) {
+        const st = S.stage; // 3 辨影, 4 观水, 5 见物, 6 望夜, 7 见日
+        const isNight = st === 6;
+        const isSun = st === 7;
+        const horizonY = H * 0.58;
+
+        // 1. 可知界天穹（冷峻深蓝星海 → 善的理念金青日冕）
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+        if (isNight) {
+          sky.addColorStop(0, "#03060f");
+          sky.addColorStop(1, "#0e1a30");
+        } else if (isSun) {
+          sky.addColorStop(0, "#0b1628");
+          sky.addColorStop(0.55, "#1a304d");
+          sky.addColorStop(1, "#3b4244");
+        } else {
+          sky.addColorStop(0, "#0a1424");
+          sky.addColorStop(0.65, "#172b45");
+          sky.addColorStop(1, "#2a3e54");
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, horizonY);
+
+        // 2. 夜空星辰与明月（阶段 6 高亮，其他阶段微弱底蕴）
+        const starAlpha = isNight ? 0.92 : (isSun ? 0.22 : 0.35);
+        S.stars.forEach((star) => {
+          const tw = 0.55 + 0.45 * Math.sin(t * 2.1 + star.tw);
+          ctx.fillStyle = `rgba(222, 238, 255, ${starAlpha * tw})`;
+          ctx.beginPath();
+          ctx.arc(star.x * W, star.y * H, star.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        if (isNight) {
+          // 柔和明月与月晕
+          const mx = W * 0.66, my = H * 0.25;
+          const mg = ctx.createRadialGradient(mx, my, 8, mx, my, 150);
+          mg.addColorStop(0, "rgba(225, 240, 255, 0.92)");
+          mg.addColorStop(0.25, "rgba(150, 195, 248, 0.32)");
+          mg.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.arc(mx, my, 150, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#eef6ff";
+          ctx.beginPath(); ctx.arc(mx, my, 24, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 3. 太阳 / 善的理念（τὸ ἀγαθόν）神圣几何日冕
+        const sunX = W * 0.50;
+        const sunY = isSun ? H * 0.25 : H * 0.22;
+        if (st !== 6) {
+          const sunStrength = isSun ? 1.0 : (st === 3 ? 0.55 : 0.38);
+          const sr = isSun ? 340 : 190;
+          const sg = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, sr);
+          sg.addColorStop(0, `rgba(255, 248, 224, ${0.95 * sunStrength})`);
+          sg.addColorStop(0.18, `rgba(244, 206, 134, ${0.58 * sunStrength})`);
+          sg.addColorStop(0.55, `rgba(126, 184, 240, ${0.18 * sunStrength})`);
+          sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(sunX, sunY, sr, 0, Math.PI * 2); ctx.fill();
+
+          // 神圣几何轨道环（四季、年岁与可知秩序 516b–c）
+          if (isSun) {
+            ctx.save();
+            ctx.translate(sunX, sunY);
+            [72, 118, 174].forEach((rad, ri) => {
+              ctx.strokeStyle = `rgba(245, 214, 150, ${0.34 - ri * 0.08})`;
+              ctx.lineWidth = 1;
+              ctx.setLineDash(ri === 1 ? [6, 6] : []);
+              ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+              // 沿轨道公转的四季光点
+              const ang = t * (0.45 - ri * 0.1) + ri * 2.1;
+              ctx.fillStyle = "#fff1cc";
+              ctx.beginPath();
+              ctx.arc(Math.cos(ang) * rad, Math.sin(ang) * rad, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.setLineDash([]);
+            // 向万物辐射“真理与可知性”光束
+            for (let k = 0; k < 12; k++) {
+              const a = (k / 12) * Math.PI * 2 + t * 0.08;
+              ctx.strokeStyle = "rgba(247, 224, 168, 0.14)";
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * 44, Math.sin(a) * 44);
+              ctx.lineTo(Math.cos(a) * 290, Math.sin(a) * 290);
+              ctx.stroke();
+            }
+            ctx.fillStyle = "#fff7de";
+            ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff2c6";
+            ctx.font = "13.5px Songti SC, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("善的理念 · τὸ ἀγαθόν", 0, -86);
+            ctx.textAlign = "left";
+            ctx.restore();
+          }
+        }
+
+        // 4. 大地石台与清晰水镜（非绿草坪！而是大理石几何台 + 倒影静水）
+        const ground = ctx.createLinearGradient(0, horizonY, 0, H);
+        ground.addColorStop(0, isNight ? "#0b1220" : "#162233");
+        ground.addColorStop(1, "#070b12");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, horizonY, W, H - horizonY);
+
+        // 透视石板网格线（理性秩序感）
+        ctx.save();
+        ctx.strokeStyle = "rgba(165, 200, 240, 0.09)";
+        ctx.lineWidth = 1;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 + i * 48, horizonY);
+          ctx.lineTo(W * 0.5 + i * 240, H);
+          ctx.stroke();
+        }
+        for (let j = 1; j <= 6; j++) {
+          const gy = horizonY + Math.pow(j / 6, 1.8) * (H - horizonY);
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+        ctx.restore();
+
+        // 中央静水镜面（阶段 4 观水核心，其他洞外阶段亦保留）
+        const poolY = horizonY + (H - horizonY) * 0.36;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(W * 0.5, poolY, W * 0.28, H * 0.13, 0, 0, Math.PI * 2);
+        const pg = ctx.createRadialGradient(W * 0.5, poolY, 10, W * 0.5, poolY, W * 0.28);
+        pg.addColorStop(0, st === 4 ? "rgba(116, 178, 238, 0.36)" : "rgba(74, 120, 172, 0.22)");
+        pg.addColorStop(1, "rgba(14, 24, 38, 0.45)");
+        ctx.fillStyle = pg;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(176, 214, 250, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 水面涟漪
+        if (S.waterRipple > 0.02 || st === 4) {
+          const rr = (t * 0.65) % 1;
+          ctx.strokeStyle = `rgba(195, 228, 255, ${(1 - rr) * (0.28 + S.waterRipple * 0.4)})`;
+          ctx.beginPath();
+          ctx.ellipse(W * 0.5, poolY, 32 + rr * 165, 10 + rr * 48, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 5. 四尊存在者本体（洞外清晰形体 + 地面阴影 + 水中倒影）
+        const formAlpha = st === 3 ? 0.22 : (st === 4 ? 0.56 : 0.96);
+        const shadowAlpha = st === 3 ? 0.85 : 0.38;
+        const reflAlpha = st === 4 ? 0.88 : 0.34;
+
+        OBJECTS.forEach((o, i) => {
+          const fx = W * (0.26 + i * 0.16);
+          const fy = horizonY + 12;
+          const fh = 86 * o.scale;
+
+          // 阶段 3 辨影：地面拉长的柔和阴影
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.transform(1, 0, -0.58, -0.35, 0, 0);
+          ctx.fillStyle = `rgba(5, 8, 14, ${shadowAlpha})`;
+          tracePropPath(ctx, o.id, fh);
+          ctx.fill();
+          ctx.restore();
+
+          // 阶段 4 观水：水镜中微澜倒影
+          if (i === 1 || i === 2) {
+            ctx.save();
+            ctx.translate(fx, poolY + 4);
+            ctx.scale(1, -0.78);
+            ctx.fillStyle = `rgba(170, 212, 252, ${reflAlpha * 0.55})`;
+            ctx.strokeStyle = `rgba(220, 240, 255, ${reflAlpha * 0.75})`;
+            ctx.lineWidth = 1;
+            tracePropPath(ctx, o.id, fh * 0.88);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          // 存在者本体（清澈大理石与理念线框光泽）
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.globalAlpha = formAlpha;
+          const fg = ctx.createLinearGradient(0, -fh, 0, 0);
+          fg.addColorStop(0, isSun ? "#fff4d8" : "#d8ebff");
+          fg.addColorStop(1, isSun ? "#a89878" : "#567498");
+          ctx.fillStyle = fg;
+          ctx.strokeStyle = isSun ? "rgba(255, 232, 174, 0.85)" : "rgba(180, 218, 255, 0.65)";
+          ctx.lineWidth = 1.3;
+          tracePropPath(ctx, o.id, fh);
+          ctx.fill(); ctx.stroke();
+
+          if (S.showDoctrine || st >= 5) {
+            ctx.fillStyle = "rgba(225, 236, 248, 0.78)";
+            ctx.font = "11.5px Songti SC, serif";
+            ctx.textAlign = "center";
+            ctx.fillText(S.showDoctrine ? o.formName : o.name, 0, -fh - 12);
+            ctx.textAlign = "left";
+          }
+          ctx.restore();
+        });
+
+        // 义理对照卡（阶段 7 见日或开启开关时，标清 517a–c 双世界映射）
+        if (S.showDoctrine || isSun) {
+          ctx.save();
+          const cx = W * 0.5 - 230, cy = H * 0.42;
+          ctx.fillStyle = "rgba(10, 16, 28, 0.74)";
+          ctx.strokeStyle = "rgba(231, 193, 122, 0.36)";
+          ctx.beginPath(); ctx.roundRect(cx, cy, 460, 46, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f2ddb2";
+          ctx.font = "12px PingFang SC, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("517b 映射：洞穴 ＝ 可见界 · 洞内火 ＝ 物理太阳 · 洞外太阳 ＝ 善的理念", W * 0.5, cy + 27);
+          ctx.textAlign = "left";
+          ctx.restore();
+        }
+      }
+
+      // 双向视网膜明暗滞后适应遮罩（由暗入明刺白眩晕 / 由明入暗剧烈黑盲）
+      function drawRetinaOverlay() {
+        if (Math.abs(S.glareFlash) < 0.015) return;
+        ctx.save();
+        if (S.glareFlash > 0) {
+          const a = Math.min(0.88, S.glareFlash * 0.88);
+          const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, W * 0.75);
+          g.addColorStop(0, `rgba(255, 250, 236, ${a})`);
+          g.addColorStop(1, `rgba(246, 224, 178, ${a * 0.72})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          const a = Math.min(0.88, Math.abs(S.glareFlash) * 0.90);
+          ctx.fillStyle = `rgba(3, 4, 8, ${a})`;
+          ctx.fillRect(0, 0, W, H);
+          if (a > 0.22) {
+            ctx.fillStyle = `rgba(235, 180, 175, ${Math.min(0.9, a * 1.1)})`;
+            ctx.font = "16px Songti SC, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("由明入暗 · 双目暂时失明，辨影不及同伴……", W * 0.5, H * 0.44);
+            ctx.textAlign = "left";
+          }
+        }
+        ctx.restore();
+      }
+
+      // 控件绑定
+      document.getElementById("btnViewCross").addEventListener("click", () => { S.view = "cross"; syncUI(); });
+      document.getElementById("btnViewEye").addEventListener("click", () => { S.view = "eye"; syncUI(); });
+
+      document.getElementById("rngFire").addEventListener("input", (e) => {
+        S.firePower = Number(e.target.value) / 100;
+        document.getElementById("valFire").textContent = `${e.target.value}%`;
+      });
+      document.getElementById("rngWall").addEventListener("input", (e) => {
+        S.wallHeight = Number(e.target.value) / 100;
+        document.getElementById("valWall").textContent = `${S.wallHeight.toFixed(2)} m`;
+      });
+
+      document.getElementById("btnRays").addEventListener("click", (e) => {
+        S.showRays = !S.showRays;
+        e.currentTarget.classList.toggle("on-warm", S.showRays);
+      });
+      document.getElementById("btnDoctrine").addEventListener("click", (e) => {
+        S.showDoctrine = !S.showDoctrine;
+        e.currentTarget.classList.toggle("on", S.showDoctrine);
+      });
+      document.getElementById("btnMarch").addEventListener("click", (e) => {
+        S.marching = !S.marching;
+        e.currentTarget.classList.toggle("on-warm", S.marching);
+      });
+      document.getElementById("btnAudio").addEventListener("click", (e) => {
+        S.audioOn = !S.audioOn;
+        e.currentTarget.classList.toggle("on", S.audioOn);
+        Sound.setEnabled(S.audioOn);
+      });
+      document.getElementById("btnPlay").addEventListener("click", (e) => {
+        S.playing = !S.playing;
+        e.currentTarget.textContent = S.playing ? "❚❚" : "▶";
+      });
+      document.getElementById("btnFreePeer").addEventListener("click", () => {
+        S.peerResist = 1.0;
+        Sound.pulse(82, 0.75, 0.20);
+        showToast("517a：同伴激烈抗拒解缚——“若抓得住他，他们就会杀了他！”");
+      });
+
+      // 画布交互：拖动火盆 / 阶段 0 第一视角颈链锁死抖动 / 水面涟漪
+      canvas.addEventListener("pointerdown", (e) => {
+        const m = getCaveMetrics();
+        const st = STAGES[S.stage];
+        if (st.realm === "vis" && S.view === "cross") {
+          const dist = Math.hypot(e.clientX - m.fireX, e.clientY - m.fireY);
+          if (dist < 62) {
+            S.draggingFire = true;
+            canvas.classList.add("dragging");
+            return;
+          }
+        }
+        if (st.realm === "vis" && S.view === "eye" && S.stage === 0) {
+          S.dragStartX = e.clientX;
+        }
+        if (st.realm === "noe") {
+          S.waterRipple = 1.0;
+          Sound.pulse(330, 0.5, 0.1);
+        }
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        S.mouseX = e.clientX; S.mouseY = e.clientY;
+        if (S.draggingFire) {
+          S.fireX = Math.max(0.54, Math.min(0.74, e.clientX / W));
+          S.fireY = Math.max(0.35, Math.min(0.71, e.clientY / H));
+        } else if (S.dragStartX && S.view === "eye" && S.stage === 0) {
+          if (Math.abs(e.clientX - S.dragStartX) > 22) {
+            S.neckShake = 1.0;
+            S.dragStartX = 0;
+            showToast("514b：颈与腿自幼被锁链固定，受缚者此时无法回头");
+          }
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        S.draggingFire = false;
+        S.dragStartX = 0;
+        canvas.classList.remove("dragging");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") setStage(Math.min(STAGES.length - 1, S.stage + 1));
+        else if (e.key === "ArrowLeft") setStage(Math.max(0, S.stage - 1));
+        else if (e.key === " ") {
+          e.preventDefault();
+          document.getElementById("btnPlay").click();
+        } else if (e.key >= "1" && e.key <= "9") {
+          setStage(Number(e.key) - 1);
+        }
+      });
+
+      // 主循环
+      let lastTs = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        S.time += dt;
+
+        if (S.marching) S.marchPhase = (S.marchPhase + dt * 0.075) % 1.2;
+        if (S.playing) {
+          S.playTimer += dt;
+          if (S.playTimer > 5.2) {
+            setStage((S.stage + 1) % STAGES.length);
+          }
+        }
+
+        // 视网膜适应度平滑收敛
+        const targetLum = STAGES[S.stage].targetLum;
+        S.retinaLum += (targetLum - S.retinaLum) * Math.min(1, dt * 1.15);
+        S.glareFlash *= Math.pow(0.28, dt);
+        S.neckShake *= Math.pow(0.04, dt);
+        S.peerResist = Math.max(0.25, S.peerResist * Math.pow(0.55, dt));
+        S.waterRipple *= Math.pow(0.25, dt);
+
+        // 更新火星粒子
+        S.sparks.forEach((sp) => {
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= dt * 0.55;
+          if (sp.life <= 0) {
+            sp.x = (Math.random() - 0.5) * 20;
+            sp.y = -4;
+            sp.vx = (Math.random() - 0.5) * 16;
+            sp.vy = -24 - Math.random() * 44;
+            sp.life = 0.8 + Math.random() * 0.4;
+          }
+        });
+
+        // 视网膜适应度 HUD
+        const adaptRatio = Math.max(0.08, 1 - Math.abs(S.glareFlash) * 0.92);
+        document.getElementById("adaptFill").style.width = `${Math.round(adaptRatio * 100)}%`;
+        document.getElementById("valAdapt").textContent =
+          S.glareFlash > 0.16 ? "强光刺痛眩晕" :
+          S.glareFlash < -0.16 ? "由明入暗失明" :
+          (STAGES[S.stage].realm === "noe" ? "适应可知之光" : "已适应洞内幽暗");
+
+        const flicker = 0.96 + 0.04 * Math.sin(S.time * 7.3) + 0.02 * Math.cos(S.time * 17.1);
+        const st = STAGES[S.stage];
+
+        if (st.realm === "vis") {
+          if (S.view === "cross") drawCaveCrossSection(S.time, flicker);
+          else drawPrisonerEyeView(S.time, flicker);
+        } else {
+          drawOutsideNoeton(S.time);
+        }
+        drawRetinaOverlay();
+
+        requestAnimationFrame(frame);
+      }
+
+      syncUI();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

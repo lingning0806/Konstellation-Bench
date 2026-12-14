@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>柏拉图《洞穴喻》AI盲测 · 7款番外彩蛋体验台（含 DS 1214）</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --bar: #12151a;
+    --line: rgba(235, 228, 214, 0.12);
+    --ink: #ece6da;
+    --dim: #9aa3ae;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; overflow: hidden; }
+  .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .topbar {
+    height: 50px; flex: none; background: var(--bar); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; overflow-x: auto;
+  }
+  .brand { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #e2cfa9; white-space: nowrap; padding-right: 6px; border-right: 1px solid var(--line); }
+  .tabs { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .tab {
+    appearance: none; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.03);
+    color: var(--dim); border-radius: 7px; padding: 5px 9px; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: all .15s ease;
+  }
+  .tab:hover { color: var(--ink); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); }
+  .tab.active { color: #fff; border-color: var(--ac, #e2cfa9); background: rgba(255,255,255,0.1); box-shadow: inset 0 -2px 0 var(--ac, #e2cfa9); }
+  .tab .k { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; opacity: 0.65; }
+  .tab .tg { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: var(--ac, #e2cfa9); }
+  .actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .act {
+    text-decoration: none; font-size: 12px; color: var(--dim); border: 1px solid var(--line);
+    background: transparent; border-radius: 6px; padding: 5px 9px; cursor: pointer; white-space: nowrap;
+  }
+  .act:hover { color: var(--ink); border-color: rgba(255,255,255,0.28); }
+  .notebar {
+    flex: none; background: #101318; border-bottom: 1px solid var(--line);
+    padding: 7px 14px; font-size: 12.5px; line-height: 1.45; color: #c7ccd4;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .notebar.hidden { display: none; }
+  .notetag { font-weight: 600; white-space: nowrap; }
+  .stage-wrap { flex: 1; position: relative; background: #07080a; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #07080a; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">洞穴喻 · 6款彩蛋</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="actions">
+      <button class="act" id="toggleNote" type="button">隐藏看点 (H)</button>
+      <a class="act" id="openNew" href="eggs/egg_01_gpt_master.html" target="_blank" rel="noopener">新窗口全屏 ↗</a>
+    </div>
+  </header>
+  <div class="notebar" id="noteBar">
+    <span class="notetag" id="noteTag"></span>
+    <span id="noteText"></span>
+  </div>
+  <main class="stage-wrap">
+    <iframe id="stage" title="彩蛋体验舞台"></iframe>
+  </main>
+</div>
+<script>
+const EGGS = [{"key": "1", "tag": "标答", "title": "GPT-6.3 考官精修版", "file": "eggs/egg_01_gpt_master.html", "accent": "#5AC4A4", "note": "在正赛 GPT-6.3 初版基础上由人类考官纠偏，补齐可见界/可知界双世界标尺、515b 回声轨迹与 517a 返洞杀机。"}, {"key": "2", "tag": "光学", "title": "Antigravity 光学实验版", "file": "eggs/egg_02_antigravity_optics.html", "accent": "#E8B86B", "note": "主打真实几何光路：可拖火盆、可往下拉矮墙让搬运者本影漏上石壁，带双向明暗滞后致盲与星海几何可知界（支持可选声景）。"}, {"key": "3", "tag": "3D", "title": "Opus 5.5 工具解锁3D版", "file": "eggs/egg_03_opus_3d.html", "accent": "#DF9658", "note": "正赛里 20 秒火柴人（F号）放开分块写入限制后 3 分钟交出的满血版：纯 Canvas 2D 软件 3D 石砌剧场、软半影与可调矮墙高度。"}, {"key": "4", "tag": "自修", "title": "DeepSeek 166步终版", "file": "eggs/egg_04_deepseek_fixed.html", "accent": "#7C92DC", "note": "后台狂想 104 万字、用 Node.js 硬算 11 版摄像机投影矩阵后的终版，补齐举偶小人、火盆底座与四组清晰投影（对比正赛 A 号）。"}, {"key": "5", "tag": "自修", "title": "Qwen4 Max 17轮救活版", "file": "eggs/egg_05_qwen_fixed.html", "accent": "#EB6A6E", "note": "正赛 E 号修掉冻屏拼写失误与木偶坐标轴反转后的完整可交互版，6 阶段、拖动火盆、古希腊术语与返洞杀机全部点得出来。"}, {"key": "6", "tag": "自修", "title": "MiniMax4 85步误裁版", "file": "eggs/egg_06_minimax_fixed.html", "accent": "#E88B7B", "note": "后台 85 步修掉了囚徒视角光路穿帮，但在倒数第二步加斜坡防透视补丁时，顺手把剖面洞外的绿树、陶瓶和小马裁没了（对比正赛 C 号）。"},
+  {
+    id: 'egg7',
+    key: '7',
+    name: 'DeepSeek 1214 加更',
+    tag: '12/14 突发补测',
+    accent: '#8FA8F2',
+    file: 'eggs/egg_07_deepseek_1214_bonus.html',
+    note: '12月14日发片前突发新发版本，按允许工具自检彩蛋规则连夜补测：5 轮 CDP 自拍排掉倒立与鬼火，受缚者视角提至 43 fps；但原典四尺对照下，缺回声、止于太阳、止于嘲笑的盲区依然没变。'
+  }];
+let cur = 0;
+let noteOpen = true;
+
+const tabsEl = document.getElementById('tabs');
+const frameEl = document.getElementById('stage');
+const noteBar = document.getElementById('noteBar');
+const noteTag = document.getElementById('noteTag');
+const noteText = document.getElementById('noteText');
+const openBtn = document.getElementById('openNew');
+const toggleNoteBtn = document.getElementById('toggleNote');
+
+function renderTabs() {
+  tabsEl.innerHTML = '';
+  EGGS.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (idx === cur ? ' active' : '');
+    btn.style.setProperty('--ac', item.accent);
+    btn.innerHTML = '<span class="k">' + item.key + '</span><span class="tg">' + item.tag + '</span><span class="tt">' + item.title + '</span>';
+    btn.addEventListener('click', () => selectEgg(idx));
+    tabsEl.appendChild(btn);
+  });
+}
+
+function selectEgg(idx) {
+  cur = idx;
+  const item = EGGS[idx];
+  frameEl.src = item.file;
+  noteTag.textContent = item.tag + ' · ' + item.title;
+  noteTag.style.color = item.accent;
+  noteText.textContent = item.note;
+  openBtn.href = item.file;
+  renderTabs();
+}
+
+toggleNoteBtn.addEventListener('click', () => {
+  noteOpen = !noteOpen;
+  noteBar.classList.toggle('hidden', !noteOpen);
+  toggleNoteBtn.textContent = noteOpen ? '隐藏看点 (H)' : '显示看点 (H)';
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key >= '1' && e.key <= '7') {
+    selectEgg(Number(e.key) - 1);
+  } else if (e.key === 'h' || e.key === 'H') {
+    toggleNoteBtn.click();
+  }
+});
+
+selectEgg(0);
+
+</script>
+</body>
+</html>

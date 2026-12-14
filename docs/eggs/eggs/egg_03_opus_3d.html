@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>洞穴喻 · 软件 3D 光栅化彩蛋</title>
+<style>
+:root{
+  --bg:#07080a; --ink:#d9d2c3; --ink-low:#909ca8; --gold:#c9a45c; --ember:#e0703a;
+  --panel:rgba(14,15,18,.82); --line:rgba(201,164,92,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Songti SC","Noto Serif SC","PingFang SC",serif}
+canvas#view{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:grab}
+canvas#view.drag{cursor:grabbing}
+#title{position:fixed;top:18px;left:24px;letter-spacing:.18em;font-size:15px;color:var(--ink-low);pointer-events:none}
+#title b{color:var(--gold);font-weight:normal;margin-right:10px}
+#title small{display:block;margin-top:4px;font-size:12px;letter-spacing:.08em;opacity:.75}
+/* 右侧折叠面板 */
+#panel{position:fixed;top:16px;right:16px;width:250px;background:var(--panel);border:1px solid var(--line);
+  border-radius:4px;backdrop-filter:blur(6px);font-size:13px;transition:transform .35s}
+#panel.closed{transform:translateX(212px)}
+#panel header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;cursor:pointer;
+  border-bottom:1px solid var(--line);color:var(--gold);letter-spacing:.12em}
+#panel .body{padding:10px 12px 12px}
+.row{margin:8px 0}
+.row label{display:flex;justify-content:space-between;color:var(--ink-low);font-size:12px;margin-bottom:3px}
+.row input[type=range]{width:100%;accent-color:var(--gold)}
+.seg{display:flex;gap:4px}
+.seg button,.tbtn{flex:1;background:transparent;color:var(--ink-low);border:1px solid var(--line);padding:5px 0;
+  font:inherit;font-size:12px;cursor:pointer;border-radius:3px}
+.seg button.on,.tbtn.on{color:#111;background:var(--gold);border-color:var(--gold)}
+.toggles{display:flex;gap:4px;margin-top:6px}
+#adapt{height:5px;background:#222;border-radius:3px;overflow:hidden;margin-top:4px}
+#adapt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#334,#e8dcb0)}
+/* 线段喻 */
+#ladder{position:fixed;right:16px;bottom:120px;width:170px;font-size:12px;pointer-events:none}
+#ladder .rung{border-left:2px solid #333;padding:5px 8px;margin:3px 0;color:#5e646b;transition:all .4s}
+#ladder .rung.on{border-left-color:var(--gold);color:var(--ink);background:rgba(201,164,92,.08)}
+#ladder .rung em{font-style:normal;color:var(--gold);margin-right:6px}
+#ladder .rung span{display:none;color:var(--ink-low);font-size:11px;margin-top:2px}
+#ladder.meaning .rung span{display:block}
+#ladder .cap{color:var(--ink-low);letter-spacing:.1em;margin-bottom:4px}
+/* 时间轴与字幕 */
+#bottom{position:fixed;left:0;right:0;bottom:0;padding:0 24px 18px;
+  background:linear-gradient(0deg,rgba(0,0,0,.75),transparent)}
+#sub{text-align:center;font-size:20px;min-height:30px;margin-bottom:10px;letter-spacing:.06em;
+  text-shadow:0 1px 6px #000;transition:opacity .3s}
+#sub small{display:block;font-size:12px;color:var(--ink-low);margin-top:4px;letter-spacing:.1em}
+#timeline{display:flex;align-items:center;gap:6px}
+#play{width:34px;height:28px;background:transparent;border:1px solid var(--line);color:var(--gold);cursor:pointer;
+  border-radius:3px;font-size:13px}
+#steps{flex:1;display:flex;gap:4px}
+#steps button{flex:1;height:28px;background:rgba(255,255,255,.03);border:1px solid #222;color:#6b7178;
+  font:inherit;font-size:11px;cursor:pointer;border-radius:2px;white-space:nowrap;overflow:hidden}
+#steps button.done{color:var(--ink-low);border-color:#333}
+#steps button.on{color:#111;background:var(--gold);border-color:var(--gold)}
+#tip{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);padding:8px 16px;font-size:14px;
+  background:rgba(0,0,0,.7);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s}
+#tip.show{opacity:1}
+#hover{position:fixed;pointer-events:none;font-size:12px;padding:4px 8px;background:rgba(0,0,0,.78);
+  border:1px solid var(--line);display:none;white-space:nowrap}
+#hover b{color:var(--gold);font-weight:normal}
+@media (max-width:760px){#ladder{display:none}#panel{width:210px}#panel.closed{transform:translateX(172px)}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="title"><b>洞穴喻</b>软件 3D 光栅化<small>《理想国》VII 514a–517c · 纯 Canvas 2D</small></div>
+
+<aside id="panel">
+  <header id="panelHead"><span>光学面板</span><span id="fold">⟩</span></header>
+  <div class="body">
+    <div class="row"><label>视角 <span>V</span></label>
+      <div class="seg"><button id="vCut" class="on">斜切剖面</button><button id="vFp">第一人称</button></div></div>
+    <div class="row"><label>火源距离<span id="oDist"></span></label><input id="sDist" type="range" min="2" max="7" step="0.1" value="4"></div>
+    <div class="row"><label>火源高度<span id="oFH"></span></label><input id="sFH" type="range" min="1" max="4" step="0.1" value="2.2"></div>
+    <div class="row"><label>火焰强度<span id="oInt"></span></label><input id="sInt" type="range" min="0.3" max="1.6" step="0.05" value="1"></div>
+    <div class="row"><label>矮墙高度<span id="oWall"></span></label><input id="sWall" type="range" min="0" max="2.2" step="0.05" value="1.5"></div>
+    <div class="toggles"><button id="tRay" class="tbtn">光路</button><button id="tMean" class="tbtn">义理对照</button></div>
+    <div class="row"><label>视网膜适应度<span id="oAdapt"></span></label><div id="adapt"><i></i></div></div>
+  </div>
+</aside>
+
+<div id="ladder">
+  <div class="cap">线段喻 · 509d</div>
+  <div class="rung" data-r="3"><em>νόησις</em>理性直观<span>善的理念 · 太阳</span></div>
+  <div class="rung" data-r="2"><em>διάνοια</em>推理思想<span>数理 · 倒影与阴影</span></div>
+  <div class="rung" data-r="1"><em>πίστις</em>信念<span>器物与实物 · 火光下</span></div>
+  <div class="rung" data-r="0"><em>εἰκασία</em>想象<span>影子与回声</span></div>
+</div>
+
+<div id="tip"></div>
+<div id="hover"></div>
+
+<div id="bottom">
+  <div id="sub"></div>
+  <div id="timeline"><button id="play">▶</button><div id="steps"></div></div>
+</div>
+
+<script>
+'use strict';
+/* ================= PART 1 · 状态 / 数据 / 软件 3D 引擎 ================= */
+const cv = document.getElementById('view');
+const g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const S = {
+  stage: 0, playing: false, stageT: 0, time: 0,
+  view: 'cut',                  // 'cut' 斜切剖面 | 'fp' 第一人称
+  orbit: { yaw: -0.85, pitch: 0.32, dist: 23 },
+  look: { yaw: 0, pitch: 0 },   // 第一人称附加环顾
+  fireDist: 4, fireH: 2.2, fireInt: 1, wallH: 1.5,
+  rays: false, meaning: false,
+  adapt: 0.05,                  // 视网膜适应度 0 暗 → 1 明
+  adaptMax: 0.05,
+  glare: 0, blind: 0, shake: 0,
+  hoverId: null, drag: null, fireOffset: 0,
+  picks: []                     // 本帧可拾取对象（屏幕坐标）
+};
+
+/* 10 阶 · 《理想国》514a–517c */
+const STAGES = [
+  { k:'受缚', cite:'514a–515c', rung:0, place:'cave', light:0.05,
+    sub:'自幼被缚，颈与腿不能转动，只看得见面前石壁上的影子。' },
+  { k:'解缚转身', cite:'515c–d', rung:0, place:'cave', light:0.10,
+    sub:'有人被解开，被迫站起、转头——此前所见，原来只是影子？' },
+  { k:'面火刺痛', cite:'515e', rung:1, place:'cave', light:0.35,
+    sub:'直视火光，双眼刺痛，他想转身逃回影子那边。' },
+  { k:'拖拽上坡', cite:'515e–516a', rung:1, place:'slope', light:0.55,
+    sub:'被硬拖上崎岖陡坡，直到被拉进阳光里。' },
+  { k:'出洞阴影', cite:'516a', rung:2, place:'out', light:0.70,
+    sub:'满眼光芒，什么也看不清；他先能辨认的，是阴影。' },
+  { k:'水中倒影', cite:'516a', rung:2, place:'out', light:0.78,
+    sub:'然后是人与物在水中的倒影。' },
+  { k:'洞外实物', cite:'516a', rung:2, place:'out', light:0.86,
+    sub:'再后来，是事物本身。' },
+  { k:'夜空星月', cite:'516a–b', rung:3, place:'night', light:0.40,
+    sub:'夜里看天体与天空，看星光月光，比白天看太阳容易。' },
+  { k:'观日与四季', cite:'516b–c', rung:3, place:'sun', light:1.00,
+    sub:'最后他能直视太阳本身，推知它造成季节与年岁，主宰可见世界。' },
+  { k:'重返洞穴', cite:'516e–517a', rung:3, place:'cave', light:0.05,
+    sub:'他回到原位，眼前一片漆黑；同伴笑他，若他要解救谁，便要杀了他。' }
+];
+
+/* ---------- 向量 ---------- */
+const V = (x, y, z) => ({ x, y, z });
+const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z);
+const sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
+const mul = (a, s) => V(a.x * s, a.y * s, a.z * s);
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a, b) => V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+const len = a => Math.hypot(a.x, a.y, a.z);
+const norm = a => { const l = len(a) || 1; return V(a.x / l, a.y / l, a.z / l); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- 相机：lookAt 基向量 + 透视投影 + 近平面 ---------- */
+const CAM = { pos: V(0, 0, 0), f: V(0, 0, -1), r: V(1, 0, 0), u: V(0, 1, 0), F: 600, near: 0.15 };
+function setCam(pos, yaw, pitch, fov){
+  CAM.pos = pos;
+  CAM.f = V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  CAM.r = norm(cross(CAM.f, V(0, 1, 0)));
+  CAM.u = cross(CAM.r, CAM.f);
+  CAM.F = H / (2 * Math.tan((fov || 1.0) / 2));
+}
+function toView(p){
+  const d = sub(p, CAM.pos);
+  return V(dot(d, CAM.r), dot(d, CAM.u), dot(d, CAM.f));
+}
+function proj(p){
+  const v = toView(p);
+  if (v.z < CAM.near) return null;
+  return { x: W / 2 + v.x * CAM.F / v.z, y: H / 2 - v.y * CAM.F / v.z, z: v.z };
+}
+/* 相机轨道：斜切剖面 / 第一人称共享同一世界坐标 */
+const PRISONER_EYE = V(0, 1.25, 4.3);
+function fpBaseYaw(){
+  const s = S.stage;
+  if (s === 1) return Math.PI * Math.min(1, S.stageT / 2.2);        // 被迫转头
+  if (s === 2) return Math.PI + (S.glare > 0.6 ? 0.9 * Math.sin(S.time * 3) * S.glare : 0); // 本能避光
+  return 0;
+}
+
+/* ---------- 世界常量（洞内） ---------- */
+const CAVE = { x0: -10, x1: 10, wallZ: 0, ceil: 7.5, benchZ: 4, lowWallZ: 7, pathZ: 8.3, floorEnd: 22 };
+function fireZ(){ return CAVE.lowWallZ + 1.6 + S.fireDist; }
+function firePos(){ return V(S.fireOffset, S.fireH + 0.6, fireZ()); }
+
+/* 三采样点光源（火焰周围偏移，形成半影） */
+function fireSamples(){
+  const c = firePos(), j = 0.35 + 0.05 * Math.sin(S.time * 9);
+  return [add(c, V(-j, 0, 0)), add(c, V(j, 0.1, 0.05)), add(c, V(0, j, -0.05))];
+}
+/* 点光源 → 后岩壁平面 z=0 的投影 */
+function shadowOnWall(P, L){
+  if (P.z >= L.z - 0.01) return null;
+  const t = L.z / (L.z - P.z);
+  return V(L.x + (P.x - L.x) * t, L.y + (P.y - L.y) * t, 0.02);
+}
+/* 平行日光 → 地面 y=0 投影 */
+function shadowOnGround(P, D){ const t = P.y / -D.y; return V(P.x + D.x * t, 0.01, P.z + D.z * t); }
+
+/* ---------- 几何：器物 2D 轮廓（单位尺度，挤出薄片） ---------- */
+const SHAPES = {
+  statue: [[-.18,0],[.18,0],[.16,.55],[.28,.95],[.14,1.0],[.13,1.12],[.2,1.25],[.12,1.42],[-.12,1.42],[-.2,1.25],[-.13,1.12],[-.14,1.0],[-.28,.95],[-.16,.55]],
+  amphora: [[-.08,0],[.08,0],[.22,.25],[.3,.55],[.2,.85],[.12,.95],[.26,1.05],[.12,1.1],[.1,1.3],[-.1,1.3],[-.12,1.1],[-.26,1.05],[-.12,.95],[-.2,.85],[-.3,.55],[-.22,.25]],
+  horse: [[-.5,0],[-.42,0],[-.38,.38],[.3,.38],[.34,0],[.42,0],[.44,.45],[.55,.75],[.72,.9],[.66,1.0],[.48,.9],[.38,.62],[-.4,.65],[-.6,.55],[-.62,.35]],
+  bird: [[-.4,.5],[-.1,.55],[.0,.9],[.12,.58],[.4,.6],[.48,.66],[.36,.48],[.1,.45],[.0,.3],[-.1,.45]],
+  tree: [[-.06,0],[.06,0],[.06,.5],[.4,.6],[.45,.95],[.2,1.3],[-.2,1.3],[-.45,.95],[-.4,.6],[-.06,.5]]
+};
+/* 器物 ↔ 影中之名 ↔ 真名 ↔ 义理名 */
+const OBJ_INFO = {
+  statue: { shadow:'“一个人”', real:'石雕人像（器物）', idea:'人的仿制品' },
+  amphora:{ shadow:'“会动的罐”', real:'双耳陶瓶（器物）', idea:'人造物的仿本' },
+  horse:  { shadow:'“马”',     real:'木刻骏马（器物）', idea:'动物的仿本' },
+  bird:   { shadow:'“鸟在飞”',  real:'木雕飞鸟（器物）', idea:'动物的仿本' },
+  tree:   { shadow:'“树”',     real:'树形剪影（器物）', idea:'植物的仿本' }
+};
+/* 搬运者：沿矮墙后通道循环，手举长杆与器物 */
+const CARRIERS = ['statue','horse','amphora','bird','tree','statue'].map((k, i) => ({
+  id: 'c' + i, kind: k, phase: i / 6, speak: i % 3 === 1, held: null
+}));
+function carrierX(c){ const span = 26; return ((c.phase + S.time * 0.018) % 1) * span - span / 2; }
+/* 器物 3D 世界多边形（返回前后两面顶点） */
+function objectPoly(kind, base, scale, depth){
+  const pts = SHAPES[kind];
+  const front = pts.map(p => V(base.x + p[0] * scale, base.y + p[1] * scale, base.z - depth / 2));
+  const back = pts.map(p => V(base.x + p[0] * scale, base.y + p[1] * scale, base.z + depth / 2));
+  return { front, back };
+}
+function carrierGeom(c){
+  const x = carrierX(c), z = CAVE.pathZ;
+  const objBase = V(x, S.wallH + 0.95, z - 0.15);
+  return {
+    body: [x - 0.25, 0, z - 0.2, x + 0.25, 1.35, z + 0.2],
+    head: V(x, 1.6, z),
+    pole: [V(x + 0.2, 0.9, z - 0.15), V(objBase.x, objBase.y, objBase.z)],
+    obj: objectPoly(c.kind, objBase, 0.95, 0.08),
+    objBase
+  };
+}
+/* 囚徒（6 人，盒体 + 球头 + 颈环锁链） */
+const PRISONERS = [-5, -3, -1, 1, 3, 5].map((x, i) => ({ id:'p' + i, x }));
+const TAUNTS = ['他的眼睛坏了！', '上去根本不值得。', '谁敢解开我们，就杀了他。', '影子我们辨得比他清楚。'];
+
+/* ---------- 盒体面生成（含法线） ---------- */
+function boxFaces(b, col, tag){
+  const [x0, y0, z0, x1, y1, z1] = b;
+  const P = (x, y, z) => V(x, y, z);
+  return [
+    { pts:[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)], n:V(0,0,1) },
+    { pts:[P(x1,y0,z0),P(x0,y0,z0),P(x0,y1,z0),P(x1,y1,z0)], n:V(0,0,-1) },
+    { pts:[P(x0,y1,z0),P(x0,y1,z1),P(x1,y1,z1),P(x1,y1,z0)], n:V(0,1,0) },
+    { pts:[P(x1,y0,z0),P(x1,y0,z1),P(x1,y1,z1),P(x1,y1,z0)], n:V(1,0,0) },
+    { pts:[P(x0,y0,z1),P(x0,y0,z0),P(x0,y1,z0),P(x0,y1,z1)], n:V(-1,0,0) }
+  ].map(f => Object.assign(f, { col, tag }));
+}
+
+/* ================= PART 2 · 画家算法主渲染 ================= */
+const rgb = (c, k, a) => `rgba(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0},${a == null ? 1 : a})`;
+function hash(x, y){ const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function path(pts){ g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); }
+function projAll(pts){ const o = []; for (const p of pts){ const q = proj(p); if (!q) return null; o.push(q); } return o; }
+function fill3(pts, style){ const s = projAll(pts); if (!s) return null; path(s); g.fillStyle = style; g.fill(); return s; }
+/* 火光照度：距离衰减 + 法线余弦 */
+function fireLight(c, n){
+  const L = firePos(), d = sub(L, c), r = len(d);
+  const lam = n ? Math.max(0, dot(norm(d), n)) : 1;
+  const flick = 0.92 + 0.08 * Math.sin(S.time * 11) * Math.sin(S.time * 7.3);
+  return S.fireInt * flick * (0.25 + 0.75 * lam) * 60 / (r * r + 25);
+}
+/* Painter's Algorithm：背面剔除 + 远→近排序 */
+function drawFaces(faces, lightFn){
+  const list = [];
+  for (const f of faces){
+    let c = V(0, 0, 0); f.pts.forEach(p => c = add(c, p)); c = mul(c, 1 / f.pts.length);
+    if (f.n && dot(f.n, sub(CAM.pos, c)) < 0) continue;
+    const s = projAll(f.pts); if (!s) continue;
+    list.push({ f, s, d: len(sub(c, CAM.pos)), c });
+  }
+  list.sort((a, b) => b.d - a.d);
+  for (const it of list){
+    const k = clamp(0.05 + lightFn(it.c, it.f.n), 0, 1.3);
+    path(it.s); g.fillStyle = rgb(it.f.col, k); g.fill();
+    if (it.f.tag) S.picks.push({ id: it.f.tag, pts: it.s });
+  }
+}
+function setupCamera(){
+  const st = STAGES[S.stage], fov = 1.05;
+  if (S.view === 'cut' && st.place !== 'slope'){
+    const o = S.orbit, tgt = st.place === 'cave' ? V(0, 2.4, 8) : V(0, 1.5, -4);
+    const p = add(tgt, V(Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, Math.sin(o.pitch) * o.dist, Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist));
+    const d = norm(sub(tgt, p));
+    setCam(p, Math.atan2(d.x, -d.z), Math.asin(d.y), fov); return;
+  }
+  const sh = S.shake * Math.sin(S.time * 60) * 0.03;
+  if (st.place === 'slope'){
+    const t = clamp(S.stageT / 6, 0, 1);
+    setCam(V(Math.sin(t * 6) * 0.6, 1.7 + t * 5, 12 + t * 13), sh, 0.25 - t * 0.1, fov); return;
+  }
+  if (st.place === 'cave'){
+    const eye = S.stage === 2 ? V(0, 1.75, 4.6) : PRISONER_EYE;
+    setCam(eye, fpBaseYaw() + S.look.yaw + sh, S.look.pitch + 0.05, fov); return;
+  }
+  const up = st.place === 'night' || st.place === 'sun' ? 0.35 : 0;
+  setCam(V(0, 1.7, 9), S.look.yaw + sh, -0.12 + up + S.look.pitch, fov);
+}
+
+/* ---------- 洞内 ---------- */
+function renderCave(slope){
+  const fp = S.view === 'fp' || slope, C = CAVE;
+  g.fillStyle = '#050505'; g.fillRect(0, 0, W, H);
+  // 后岩壁：网格岩纹 + 火光照度
+  for (let y = 0; y < C.ceil; y += 0.75) for (let x = C.x0; x < C.x1; x += 1){
+    const c = V(x + 0.5, y + 0.37, 0), k = fireLight(c, V(0, 0, 1)) * (0.7 + 0.5 * hash(x, y));
+    fill3([V(x,y,0),V(x+1,y,0),V(x+1,y+0.75,0),V(x,y+0.75,0)], rgb([150,118,88], clamp(k,0,1)));
+  }
+  // 地面与洞顶（剖面跳过洞顶）
+  for (let z = 0; z < C.floorEnd; z += 2) for (let x = C.x0; x < C.x1; x += 2){
+    const k = fireLight(V(x+1, 0, z+1), V(0,1,0)) * (0.6 + 0.3 * hash(x, z));
+    fill3([V(x,0,z),V(x+2,0,z),V(x+2,0,z+2),V(x,0,z+2)], rgb([90,72,56], clamp(k,0,1)));
+    if (fp) fill3([V(x,C.ceil,z),V(x,C.ceil,z+2),V(x+2,C.ceil,z+2),V(x+2,C.ceil,z)], rgb([60,48,40], clamp(k*0.5,0,1)));
+  }
+  // 三采样半影软阴影
+  const Ls = fireSamples(), wallTop = S.wallH;
+  for (const L of Ls){
+    g.globalAlpha = 0.3;
+    const blk = [];
+    blk.push([V(C.x0, 0, C.lowWallZ), V(C.x1, 0, C.lowWallZ), V(C.x1, wallTop, C.lowWallZ), V(C.x0, wallTop, C.lowWallZ)]);
+    for (const c of CARRIERS){
+      const G = carrierGeom(c), [x0,,z0,x1,y1] = G.body;
+      blk.push([V(x0,0,z0),V(x1,0,z0),V(x1,y1,z0),V(G.head.x+.2,y1+.45,z0),V(G.head.x-.2,y1+.45,z0),V(x0,y1,z0)]);
+      blk.push([G.pole[0], add(G.pole[0], V(.04,0,0)), add(G.pole[1], V(.04,0,0)), G.pole[1]]);
+      blk.push(G.obj.front);
+    }
+    for (const p of PRISONERS) blk.push([V(p.x-.22,1.0,C.benchZ),V(p.x+.22,1.0,C.benchZ),V(p.x+.2,1.5,C.benchZ),V(p.x-.2,1.5,C.benchZ)]);
+    for (const poly of blk){
+      const sp = poly.map(P => shadowOnWall(P, L)); if (sp.some(p => !p)) continue;
+      fill3(sp.map(p => V(clamp(p.x, C.x0, C.x1), clamp(p.y, 0, C.ceil), p.z)), '#000');
+    }
+    g.globalAlpha = 1;
+  }
+  // 影子拾取（器物影的屏幕质心）
+  for (const c of CARRIERS){
+    const sp = carrierGeom(c).obj.front.map(P => shadowOnWall(P, firePos()));
+    if (sp.every(Boolean)){ const s = projAll(sp); if (s) S.picks.push({ id: 'shadow:' + c.id, pts: s }); }
+  }
+  // 515b 回声涟漪
+  for (const c of CARRIERS){
+    if (!c.speak) continue;
+    const ph = (S.time * 0.5 + c.phase * 3) % 2; if (ph > 1) continue;
+    const sc = shadowOnWall(carrierGeom(c).objBase, firePos()); const q = sc && proj(add(sc, V(0, .6, 0)));
+    if (!q) continue;
+    for (let i = 0; i < 3; i++){ g.strokeStyle = `rgba(230,200,150,${(1-ph)*0.4/(i+1)})`;
+      g.beginPath(); g.ellipse(q.x, q.y, (ph*60+i*14)*CAM.F/600/q.z*8, (ph*30+i*7)*CAM.F/600/q.z*8, 0, 0, 7); g.stroke(); }
+    if (S.stage === 0 && ph < 0.5){ g.fillStyle = 'rgba(217,210,195,.7)'; g.font = '13px serif'; g.fillText('声似出于影', q.x + 10, q.y - 20); }
+  }
+  // 实体：矮墙（分块）、搬运者、囚徒、火台、坡道
+  const faces = [];
+  for (let x = C.x0; x < C.x1; x += 2) faces.push(...boxFaces([x, 0, C.lowWallZ - .2, x + 2, Math.max(.01, wallTop), C.lowWallZ + .2], [120, 98, 76]));
+  for (const c of CARRIERS){
+    const G = carrierGeom(c);
+    faces.push(...boxFaces(G.body, [100, 80, 66], 'carrier:' + c.id));
+    faces.push(...boxFaces([G.head.x-.18,1.4,G.head.z-.18,G.head.x+.18,1.78,G.head.z+.18], [150,115,90], 'carrier:' + c.id));
+    faces.push({ pts: G.obj.front, n: V(0,0,-1), col:[175,150,110], tag:'obj:' + c.id });
+    faces.push({ pts: G.obj.back.slice().reverse(), n: V(0,0,1), col:[175,150,110], tag:'obj:' + c.id });
+    faces.push(...boxFaces([G.pole[0].x-.03,.9,G.pole[0].z-.03,G.pole[0].x+.03,G.pole[1].y,G.pole[0].z+.03], [90,70,50]));
+  }
+  for (const p of PRISONERS){
+    if (fp && S.view === 'fp' && Math.abs(p.x) < 0.5) continue;      // 不渲染“自己”
+    const freed = S.stage >= 1 && S.stage <= 8 && p.x === 1;
+    if (freed && S.stage >= 3) continue;
+    faces.push(...boxFaces([p.x-.3,0,C.benchZ-.3,p.x+.3,1.0,C.benchZ+.3], [80,66,54], 'pris:' + p.id));
+    faces.push(...boxFaces([p.x-.17,1.0,C.benchZ-.17,p.x+.17,1.38,C.benchZ+.17], [140,108,86], 'pris:' + p.id));
+    faces.push(...boxFaces([p.x-.05,0,C.benchZ+.6,p.x+.05,1.2,C.benchZ+.7], [60,60,64]));     // 锁链石柱
+  }
+  const fz = fireZ();
+  faces.push(...boxFaces([S.fireOffset-.8,0,fz-.8,S.fireOffset+.8,S.fireH,fz+.8], [96,80,66], 'fire'));
+  if (slope) for (let i = 0; i < 12; i++) faces.push(...boxFaces([-2,0,12+i*1.1,2,.45*i+.4,13.1+i*1.1], [110,90,70]));
+  drawFaces(faces, fireLight);
+  if (slope){ const q = proj(V(0, 6.5, 27)); if (q){ const r = 600 * CAM.F / 600 / q.z * 3;
+    const gr = g.createRadialGradient(q.x,q.y,0,q.x,q.y,r); gr.addColorStop(0,'#fff8e0'); gr.addColorStop(1,'rgba(255,240,200,0)');
+    g.fillStyle = gr; g.fillRect(0,0,W,H); } }
+  // 火光体积光晕 + 火花粒子
+  const fq = proj(firePos());
+  if (fq){
+    const r = 2.6 * CAM.F / fq.z * S.fireInt;
+    const gr = g.createRadialGradient(fq.x, fq.y, 0, fq.x, fq.y, r);
+    gr.addColorStop(0, 'rgba(255,220,150,.95)'); gr.addColorStop(.25, 'rgba(240,130,50,.45)'); gr.addColorStop(1, 'rgba(120,40,10,0)');
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(fq.x, fq.y, r, 0, 7); g.fill();
+    for (let i = 0; i < 26; i++){
+      const t = (S.time * 0.6 + i * 0.137) % 1, sp = proj(add(firePos(), V(Math.sin(i * 7 + t * 4) * 0.5, t * 2.6, Math.cos(i * 3) * 0.3)));
+      if (sp){ g.fillStyle = `rgba(255,${180 - t * 120 | 0},60,${1 - t})`; g.fillRect(sp.x, sp.y, 2, 2); }
+    }
+    g.globalCompositeOperation = 'source-over';
+    if (S.rays) for (const c of CARRIERS){
+      const G = carrierGeom(c), a = proj(G.objBase), s2 = shadowOnWall(G.objBase, firePos()), b = s2 && proj(s2);
+      if (a && b){ g.strokeStyle = 'rgba(255,200,120,.35)'; g.setLineDash([4, 5]); g.beginPath();
+        g.moveTo(fq.x, fq.y); g.lineTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); }
+    }
+  }
+}
+
+/* ---------- 洞外 ---------- */
+const OUT_OBJS = [{ kind:'tree', p:V(5,0,-6), s:4.2, id:'out:tree' }, { kind:'horse', p:V(-4.5,0,-3), s:2.2, id:'out:horse' },
+  { kind:'statue', p:V(1.5,0,-7), s:1.8, id:'out:man' }, { kind:'amphora', p:V(-1.2,0,-1.5), s:0.9, id:'out:amphora' }];
+function renderOutside(place){
+  const st = S.stage, night = place === 'night', sunT = place === 'sun' ? (S.stageT * 0.12) % 1 : 0.3;
+  const sunA = Math.PI * (0.15 + 0.7 * sunT), sunDir = norm(V(-Math.cos(sunA), -Math.sin(sunA) * 0.9 - .15, -0.35));
+  const season = Math.floor(sunT * 4 + S.stageT * 0.05) % 4, leaf = [[70,130,60],[60,110,40],[190,120,50],[200,210,215]][place === 'sun' ? season : 0];
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  if (night){ sky.addColorStop(0, '#02030a'); sky.addColorStop(1, '#101828'); } else { sky.addColorStop(0, '#6f9cc7'); sky.addColorStop(1, '#d9e4e6'); }
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  if (night){
+    for (let i = 0; i < 260; i++){ const q = proj(add(CAM.pos, V((hash(i,1)-.5)*80, 6+hash(i,2)*40, -40))); if (q){
+      g.fillStyle = `rgba(230,235,255,${.3+.7*hash(i,3)*(0.7+0.3*Math.sin(S.time*2+i))})`; g.fillRect(q.x, q.y, 1.6, 1.6); } }
+    const m = proj(add(CAM.pos, V(-10, 18, -40))); if (m){ g.fillStyle = '#efe8cf'; g.beginPath(); g.arc(m.x, m.y, 26, 0, 7); g.fill();
+      g.fillStyle = '#0a0f1c'; g.beginPath(); g.arc(m.x + 10, m.y - 4, 24, 0, 7); g.fill(); }
+  }
+  for (let i = 0; i < 7; i++){ const m = [V(-60+i*20,0,-60),V(-40+i*20,6+hash(i,9)*8,-60),V(-20+i*20,0,-60)]; fill3(m, night ? '#0b1220' : '#8aa0a8'); }
+  const gk = night ? 0.18 : 0.9;
+  for (let z = -20; z < 10; z += 2) for (let x = -20; x < 20; x += 2)
+    fill3([V(x,0,z),V(x+2,0,z),V(x+2,0,z+2),V(x,0,z+2)], rgb([88,120,64], gk * (0.85 + 0.15 * hash(x, z))));
+  const pond = [V(-3.5,0.01,-4.5),V(2.5,0.01,-4.5),V(3,0.01,-2.5),V(-3,0.01,-2)], ps = fill3(pond, rgb([70,100,120], gk));
+  // 草地阴影（平行日光）
+  if (!night) for (const o of OUT_OBJS){
+    const pl = objectPoly(o.kind, o.p, o.s, .1).front.map(P => shadowOnGround(P, sunDir));
+    g.globalAlpha = st === 4 ? 0.7 : 0.4; fill3(pl, '#1a2414'); g.globalAlpha = 1;
+  }
+  // 水池真实倒影（y 镜像 + 池面裁剪，随阶段变清晰）
+  if (ps){
+    g.save(); path(ps); g.clip(); g.globalAlpha = st === 4 ? .15 : st === 5 ? .85 : .5;
+    for (const o of OUT_OBJS){ const f = objectPoly(o.kind, V(o.p.x, 0, o.p.z), o.s, .1).front.map(P => V(P.x, -P.y, P.z));
+      fill3(f, o.kind === 'tree' ? rgb(leaf, gk * .7) : rgb([150,110,80], gk * .7)); }
+    g.restore(); g.globalAlpha = 1;
+  }
+  // 实物（阶段 4 被眩光虚化，阶段 6+ 清晰）
+  g.globalAlpha = st === 4 ? 0.25 : st === 5 ? 0.55 : 1;
+  const faces = [];
+  for (const o of OUT_OBJS){ const pl = objectPoly(o.kind, o.p, o.s, .15);
+    faces.push({ pts: pl.front, n: null, col: o.kind === 'tree' ? leaf : [160,120,85], tag: o.id }); }
+  const bt = S.time * .3, bp = V(Math.sin(bt) * 8, 4 + Math.sin(bt * 3), -8 + Math.cos(bt) * 3);
+  faces.push({ pts: objectPoly('bird', bp, 0.9, .05).front, n: null, col: [60,60,70], tag: 'out:bird' });
+  drawFaces(faces, () => night ? 0.25 : 0.85); g.globalAlpha = 1;
+  // 太阳 · 日冕
+  if (!night){ const sp = proj(add(CAM.pos, mul(sunDir, -60))); if (sp){
+    const r = place === 'sun' ? 200 : 120, gr = g.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r);
+    gr.addColorStop(0, '#fffef5'); gr.addColorStop(.12, '#fff6d0'); gr.addColorStop(.4, 'rgba(255,235,170,.35)'); gr.addColorStop(1, 'rgba(255,230,160,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(sp.x, sp.y, r, 0, 7); g.fill();
+    if (place === 'sun'){ g.strokeStyle = 'rgba(255,240,200,.25)';
+      for (let i = 0; i < 24; i++){ const a = i / 24 * 6.283 + S.time * .05; g.beginPath(); g.moveTo(sp.x + Math.cos(a) * 30, sp.y + Math.sin(a) * 30);
+        g.lineTo(sp.x + Math.cos(a) * (90 + 40 * hash(i, 4)), sp.y + Math.sin(a) * (90 + 40 * hash(i, 4))); g.stroke(); }
+      g.fillStyle = 'rgba(217,210,195,.85)'; g.font = '14px serif'; g.fillText(['春','夏','秋','冬'][season] + ' · 太阳赋予季节与年岁', 30, H - 150); } } }
+}
+
+/* ---------- 视觉效应：明暗适应 / 颈链 / 杀机 ---------- */
+function postFX(){
+  const st = STAGES[S.stage], lum = st.light;
+  if (S.glare > 0.01){ g.fillStyle = `rgba(255,252,240,${clamp(S.glare, 0, .95)})`; g.fillRect(0, 0, W, H); }
+  if (S.blind > 0.01){ g.fillStyle = `rgba(0,0,0,${clamp(S.blind, 0, .96)})`; g.fillRect(0, 0, W, H); }
+  if (S.view === 'fp' && st.place === 'cave' && (S.stage === 0 || S.stage === 9)){
+    const vg = g.createRadialGradient(W/2, H/2, H*.3, W/2, H/2, H*.85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(120,120,128,.8)'; g.lineWidth = 5;
+    for (const sx of [0, W]) for (let i = 0; i < 6; i++){ g.beginPath(); g.ellipse(Math.abs(sx - 30 - i * 26), H - 40 - i * 14, 14, 8, .5, 0, 7); g.stroke(); }
+    g.lineWidth = 1;
+  }
+  if (S.stage === 9){
+    const show = clamp((S.stageT - 1.5) / 2, 0, 1);
+    PRISONERS.forEach((p, i) => { if (Math.abs(p.x) < .5 || i % 2 && S.stageT < 4) return;
+      const q = proj(V(p.x, 2.0, CAVE.benchZ)); if (!q) return;
+      const t = TAUNTS[i % TAUNTS.length]; g.font = '14px serif'; const w = g.measureText(t).width + 16;
+      g.globalAlpha = show; g.fillStyle = i === 2 || i === 4 ? 'rgba(90,16,10,.85)' : 'rgba(20,20,22,.85)';
+      g.fillRect(q.x - w/2, q.y - 30, w, 24); g.fillStyle = '#e8dcc8'; g.fillText(t, q.x - w/2 + 8, q.y - 13); g.globalAlpha = 1; });
+  }
+  void lum;
+}
+function render(){
+  S.picks = []; setupCamera();
+  const pl = STAGES[S.stage].place;
+  if (pl === 'cave') renderCave(false); else if (pl === 'slope') renderCave(true); else renderOutside(pl);
+  postFX();
+}
+
+/* ================= PART 3 · 交互与主循环 ================= */
+const $ = id => document.getElementById(id);
+const stepsEl = $('steps'), subEl = $('sub'), tipEl = $('tip'), hoverEl = $('hover');
+STAGES.forEach((st, i) => {
+  const b = document.createElement('button'); b.textContent = i + ' ' + st.k; b.title = st.cite;
+  b.onclick = () => { S.playing = false; syncPlay(); setStage(i); }; stepsEl.appendChild(b);
+});
+let tipTimer = 0;
+function tip(msg){ tipEl.textContent = msg; tipEl.classList.add('show'); clearTimeout(tipTimer); tipTimer = setTimeout(() => tipEl.classList.remove('show'), 1600); }
+function setStage(i){
+  S.stage = clamp(i, 0, STAGES.length - 1); S.stageT = 0; S.look.yaw = 0; S.look.pitch = 0;
+  const st = STAGES[S.stage];
+  subEl.innerHTML = st.sub + '<small>' + S.stage + ' · ' + st.k + ' · ' + st.cite + '</small>';
+  [...stepsEl.children].forEach((b, k) => { b.classList.toggle('on', k === S.stage); b.classList.toggle('done', k < S.stage); });
+  document.querySelectorAll('#ladder .rung').forEach(r => r.classList.toggle('on', +r.dataset.r === st.rung));
+  if (S.stage === 1 || S.stage === 2 || S.stage === 9) setView('fp');
+}
+function setView(v){ S.view = v; $('vCut').classList.toggle('on', v === 'cut'); $('vFp').classList.toggle('on', v === 'fp'); }
+$('vCut').onclick = () => setView('cut'); $('vFp').onclick = () => setView('fp');
+$('panelHead').onclick = () => { $('panel').classList.toggle('closed'); $('fold').textContent = $('panel').classList.contains('closed') ? '⟨' : '⟩'; };
+function bindSlider(id, out, key, fmt){
+  const el = $(id), o = $(out);
+  const up = () => { S[key] = +el.value; o.textContent = fmt(S[key]); }; el.oninput = up; up();
+  return v => { el.value = v; up(); };
+}
+const setDistUI = bindSlider('sDist', 'oDist', 'fireDist', v => v.toFixed(1) + ' m');
+bindSlider('sFH', 'oFH', 'fireH', v => v.toFixed(1) + ' m');
+bindSlider('sInt', 'oInt', 'fireInt', v => Math.round(v * 100) + '%');
+bindSlider('sWall', 'oWall', 'wallH', v => v < 0.6 ? v.toFixed(2) + ' m · 搬运者暴露' : v.toFixed(2) + ' m');
+$('tRay').onclick = () => { S.rays = !S.rays; $('tRay').classList.toggle('on', S.rays); };
+$('tMean').onclick = () => { S.meaning = !S.meaning; $('tMean').classList.toggle('on', S.meaning); $('ladder').classList.toggle('meaning', S.meaning); };
+function syncPlay(){ $('play').textContent = S.playing ? '❚❚' : '▶'; }
+$('play').onclick = () => { S.playing = !S.playing; syncPlay(); };
+
+/* ---------- 拾取：屏幕多边形点内测试（近者后绘，倒序优先） ---------- */
+function inPoly(x, y, pts){
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    const a = pts[i], b = pts[j];
+    if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+function pickAt(x, y){ for (let i = S.picks.length - 1; i >= 0; i--) if (inPoly(x, y, S.picks[i].pts)) return S.picks[i].id; return null; }
+const MEANING = { cave:'洞穴 = 可见界', fire:'火光 = 物理太阳之力', out:'洞外 = 可知界', sun:'太阳 = 善的理念' };
+function labelFor(id){
+  if (!id) return null;
+  const bound = S.view === 'fp' && (S.stage === 0 || S.stage === 9);
+  const [type, key] = id.split(':');
+  const car = key && CARRIERS.find(c => c.id === key);
+  if (type === 'shadow' && car){
+    const inf = OBJ_INFO[car.kind];
+    return bound ? '<b>影中之名</b> ' + inf.shadow : '<b>影子</b> ← ' + inf.real + (S.meaning ? ' · εἰκασία' : '');
+  }
+  if (type === 'obj' && car){ const inf = OBJ_INFO[car.kind]; return '<b>' + inf.real + '</b>' + (S.meaning ? ' · ' + inf.idea + ' · πίστις' : ' · 可拖动'); }
+  if (type === 'carrier') return '<b>搬运者</b>' + (S.meaning ? ' · 制造意见的人' : '');
+  if (type === 'pris') return '<b>被缚者</b>' + (S.meaning ? ' · “像我们一样”（515a）' : '');
+  if (type === 'fire') return '<b>火堆</b> · 可拖动' + (S.meaning ? ' · ' + MEANING.fire : '');
+  if (type === 'out'){
+    const n = { tree:'真实的树', horse:'真实的马', man:'真实的人', amphora:'真实的陶瓶', bird:'真实的飞鸟' }[key];
+    return '<b>' + n + '</b>' + (S.meaning ? ' · ' + (S.stage >= 6 ? '理念之所示 · νόησις 之前' : 'διάνοια') : '');
+  }
+  return null;
+}
+
+/* ---------- 鼠标：拖拽火源 / 器物 / 视角；颈链锁死 ---------- */
+let mx = 0, my = 0;
+cv.addEventListener('mousedown', e => {
+  const id = pickAt(e.clientX, e.clientY);
+  const canGrab = S.view === 'cut' || S.stage > 0;
+  if (id === 'fire' && canGrab) S.drag = { type: 'fire', x: e.clientX, y: e.clientY, d0: S.fireDist, o0: S.fireOffset };
+  else if (id && id.startsWith('obj:') && canGrab) S.drag = { type: 'obj', car: CARRIERS.find(c => 'obj:' + c.id === id), x: e.clientX };
+  else S.drag = { type: 'view', x: e.clientX, y: e.clientY };
+  cv.classList.add('drag');
+});
+addEventListener('mouseup', () => { S.drag = null; cv.classList.remove('drag'); });
+addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  const d = S.drag;
+  if (d){
+    const dx = e.clientX - d.x, dy = e.clientY - (d.y || e.clientY);
+    if (d.type === 'fire'){ S.fireOffset = clamp(d.o0 + dx * 0.02, -6, 6); setDistUI(clamp(d.d0 - dy * 0.02, 2, 7)); }
+    else if (d.type === 'obj'){ d.car.phase = (d.car.phase + (e.clientX - d.x) / 26 * 0.04 + 1) % 1; d.x = e.clientX; }
+    else {
+      const st = STAGES[S.stage];
+      if (S.view === 'fp' && st.place === 'cave' && (S.stage === 0 || S.stage === 9 && S.stageT < 3)){
+        S.shake = 1; S.look.yaw = clamp(dx * 0.0006, -0.04, 0.04);           // 颈链锁死：仅微幅抖动
+        tip('颈部被锁链固定，无法回头');
+      } else if (S.view === 'fp' || st.place === 'slope'){
+        S.look.yaw = clamp(S.look.yaw + (e.movementX || 0) * 0.004, -2.2, 2.2);
+        S.look.pitch = clamp(S.look.pitch - (e.movementY || 0) * 0.003, -0.6, 0.8);
+      } else {
+        S.orbit.yaw = clamp(S.orbit.yaw + (e.movementX || 0) * 0.005, -1.5, 1.5);    // 限角防穿帮
+        S.orbit.pitch = clamp(S.orbit.pitch + (e.movementY || 0) * 0.004, 0.05, 1.1);
+      }
+    }
+  }
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); S.orbit.dist = clamp(S.orbit.dist + e.deltaY * 0.01, 12, 34); }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight'){ setStage(S.stage + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft'){ setStage(S.stage - 1); e.preventDefault(); }
+  else if (e.key === ' '){ S.playing = !S.playing; syncPlay(); e.preventDefault(); }
+  else if (e.key === 'v' || e.key === 'V') setView(S.view === 'cut' ? 'fp' : 'cut');
+});
+
+/* ---------- 双向明暗滞后适应 ---------- */
+function updateAdapt(dt){
+  const st = STAGES[S.stage], fp = S.view === 'fp' || st.place === 'slope';
+  let light = st.light;
+  if (S.stage === 2 && fp){ const y = fpBaseYaw() + S.look.yaw; light = 0.35 + 0.6 * Math.max(0, -Math.cos(y)) * S.fireInt; }
+  if (st.place === 'night'){ S.adapt = Math.max(S.adapt, S.adaptMax * 0.9); light = S.adapt; }   // 保留最高适应记忆
+  const rate = light > S.adapt ? 0.18 : 0.10;                                                       // 暗适应更慢
+  S.adapt += (light - S.adapt) * Math.min(1, rate * dt);
+  S.adaptMax = Math.max(S.adaptMax, S.adapt);
+  const k = fp ? 1 : 0.45;
+  S.glare = clamp((light - S.adapt) * 2.2, 0, 1) * k;
+  S.blind = clamp((S.adapt - light) * 1.5, 0, 1) * k;
+  if (S.stage < 9 && st.place === 'cave' && S.stage < 3) S.adaptMax = Math.max(S.adapt, 0.05);
+  $('adapt').firstElementChild.style.width = (S.adapt * 100).toFixed(0) + '%';
+  $('oAdapt').textContent = S.glare > .15 ? '刺目' : S.blind > .15 ? '暗盲' : '适应';
+}
+
+/* ---------- requestAnimationFrame 主循环 ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  S.time += dt; S.stageT += dt;
+  S.shake *= Math.pow(0.02, dt);
+  if (!S.drag && S.view === 'fp' && (S.stage === 0 || S.stage === 9)) S.look.yaw *= Math.pow(0.001, dt);
+  if (S.playing && S.stageT > 8){ if (S.stage < STAGES.length - 1) setStage(S.stage + 1); else { S.playing = false; syncPlay(); } }
+  updateAdapt(dt);
+  render();
+  const lab = S.drag && S.drag.type === 'view' ? null : labelFor(pickAt(mx, my));
+  if (lab){ hoverEl.innerHTML = lab; hoverEl.style.display = 'block'; hoverEl.style.left = (mx + 14) + 'px'; hoverEl.style.top = (my + 12) + 'px'; }
+  else hoverEl.style.display = 'none';
+  requestAnimationFrame(frame);
+}
+setStage(0); setView('cut');
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

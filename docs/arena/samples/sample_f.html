@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>洞穴喻 · 《理想国》卷七 514a–517c</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#05060a;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#cfc8b8}
+canvas{display:block;position:absolute;inset:0}
+#title{position:absolute;top:18px;left:24px;pointer-events:none}
+#title h1{font-size:20px;font-weight:400;letter-spacing:6px;color:#e8dcc0}
+#title p{font-size:12px;color:#7d7668;margin-top:4px;letter-spacing:2px}
+#panel{position:absolute;right:20px;top:18px;width:250px;background:rgba(12,12,18,.72);border:1px solid #2a2a33;border-radius:10px;padding:14px 16px;font-size:13px;backdrop-filter:blur(4px)}
+#panel h3{font-size:12px;color:#9a907c;font-weight:400;margin:10px 0 6px;letter-spacing:2px}
+#panel h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{flex:1;background:#16161e;color:#cfc8b8;border:1px solid #33333e;border-radius:6px;padding:6px 4px;font-size:12px;cursor:pointer;font-family:inherit}
+button.on{background:#3a2e18;border-color:#b08a3e;color:#ffe2a0}
+button:hover{border-color:#77684a}
+input[type=range]{width:100%;accent-color:#c9a050}
+#stageLbl{font-size:12px;color:#e6c77e;margin-top:4px}
+#legend{font-size:11px;color:#8a8373;line-height:1.8;margin-top:8px}
+#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#caption{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:780px}
+#caption .s{font-size:17px;color:#efe3c6;letter-spacing:3px;transition:opacity .6s}
+#caption .g{font-size:12px;color:#857d6c;margin-top:6px;letter-spacing:2px}
+#ladder{position:absolute;left:24px;bottom:24px;font-size:11px;color:#6d675b;line-height:1.9}
+#ladder div{transition:color .4s}
+#ladder div.on{color:#ffd88a}
+#hint{position:absolute;left:24px;top:76px;font-size:11px;color:#5d584e}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title"><h1>洞 穴 喻</h1><p>柏拉图《理想国》卷七 · 514a–517c</p></div>
+<div id="hint">拖动画面中的火把可改变影子；切换视角体验受缚者所见</div>
+<div id="panel">
+  <h3>认知阶段</h3>
+  <input type="range" id="stage" min="0" max="7" step="0.01" value="0">
+  <div id="stageLbl"></div>
+  <div class="row" style="margin-top:8px"><button id="play">▶ 自动推进</button></div>
+  <h3>观察视角</h3>
+  <div class="row">
+    <button data-v="0" class="vb on">剖面全览</button>
+    <button data-v="1" class="vb">受缚者之眼</button>
+  </div>
+  <h3>火光强度</h3>
+  <input type="range" id="fire" min="0.2" max="1.6" step="0.01" value="1">
+  <h3>矮墙高度</h3>
+  <input type="range" id="wall" min="0.4" max="1.4" step="0.01" value="1">
+  <div id="legend">
+    <div><i style="background:#ff9a3c"></i>火光 · 洞内的“太阳”</div>
+    <div><i style="background:#fff3c4"></i>太阳 · 善的理念</div>
+    <div><i style="background:#4a4a55"></i>影子 · 意见（δόξα）</div>
+    <div><i style="background:#c8b080"></i>器物 · 可见物的仿像</div>
+  </div>
+</div>
+<div id="ladder">
+  <div data-l="3">理智 · 善的理念（νόησις）</div>
+  <div data-l="2">思想 · 真实事物（διάνοια）</div>
+  <div data-l="1">信念 · 器物与火（πίστις）</div>
+  <div data-l="0">想象 · 墙上影子（εἰκασία）</div>
+</div>
+<div id="caption"><div class="s" id="cs"></div><div class="g" id="cg"></div></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}rs();addEventListener('resize',rs);
+const $=id=>document.getElementById(id);
+let stage=0,view=0,fireI=1,wallH=1,playing=false,t=0;
+const ST=[
+ ["受缚","自幼被缚，只能直视洞壁，把影子当作唯一的真实。","514a–515a · 想象"],
+ ["解缚转身","有人被松绑，被迫转身望向火光，双眼刺痛。","515c · 灵魂的转向（περιαγωγή）"],
+ ["看见器物与火","他看见搬运者手中的器物，却仍以为影子更真实。","515d · 信念"],
+ ["被拖上陡坡","他被强拉着走出崎岖陡峭的通道，抗拒而痛苦。","515e · 上升之路"],
+ ["洞外：倒影与夜空","眼目未适，先看水中倒影，再看实物，夜里看星月。","516a · 思想"],
+ ["直视太阳","终于能直视太阳本身：它产生季节、统辖可见世界。","516b–c · 善的理念"],
+ ["返回洞穴","他怜悯旧日同伴，回到洞中，却在黑暗里看不清影子。","516e–517a · 眼的再次失明"],
+ ["遭到嘲笑与杀意","同伴嘲笑他上去后毁了眼睛；谁要解放他们，就该被杀。","517a · 苏格拉底之死的预示"]
+];
+// 场景几何（归一化坐标）
+const G={wallX:.17,cavR:.7,fireX:.48,fireY:.62,parX:.38,prisX:.27,exitX:.86};
+let fireX=G.fireX,fireY=G.fireY,drag=false;
+function P(x,y){return[x*W,y*H]}
+cv.addEventListener('pointerdown',e=>{const[fx,fy]=P(fireX,fireY);const x=e.clientX*devicePixelRatio,y=e.clientY*devicePixelRatio;if(view==0&&Math.hypot(x-fx,y-fy)<60*devicePixelRatio)drag=true});
+addEventListener('pointermove',e=>{if(!drag)return;fireX=Math.min(.6,Math.max(.42,e.clientX/innerWidth));fireY=Math.min(.7,Math.max(.45,e.clientY/innerHeight))});
+addEventListener('pointerup',()=>drag=false);
+$('stage').oninput=e=>{stage=+e.target.value;playing=false;$('play').textContent='▶ 自动推进'};
+$('fire').oninput=e=>fireI=+e.target.value;
+$('wall').oninput=e=>wallH=+e.target.value;
+$('play').onclick=()=>{playing=!playing;if(stage>=6.99)stage=0;$('play').textContent=playing?'❚❚ 暂停':'▶ 自动推进'};
+document.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{view=+b.dataset.v;document.querySelectorAll('.vb').forEach(x=>x.classList.toggle('on',x==b))});
+// 器物
+const objs=[{k:'人像',sh:'man'},{k:'马',sh:'horse'},{k:'瓶',sh:'vase'},{k:'树',sh:'tree'},{k:'鸟',sh:'bird'}];
+function shape(c,sh,s){c.beginPath();
+ if(sh=='man'){c.arc(0,-s*1.1,s*.28,0,7);c.moveTo(-s*.3,-s*.8);c.lineTo(s*.3,-s*.8);c.lineTo(s*.22,0);c.lineTo(-s*.22,0)}
+ else if(sh=='horse'){c.ellipse(0,-s*.55,s*.55,s*.25,0,0,7);c.moveTo(s*.4,-s*.7);c.lineTo(s*.75,-s*1.05);c.lineTo(s*.85,-s*.9);c.lineTo(s*.55,-s*.6);for(let i of[-.4,-.25,.25,.4]){c.rect(s*i-2,-s*.4,4,s*.4)}}
+ else if(sh=='vase'){c.moveTo(-s*.15,-s*1.1);c.quadraticCurveTo(-s*.6,-s*.5,-s*.2,0);c.lineTo(s*.2,0);c.quadraticCurveTo(s*.6,-s*.5,s*.15,-s*1.1)}
+ else if(sh=='tree'){c.rect(-s*.07,-s*.5,s*.14,s*.5);c.moveTo(0,-s*1.3);c.lineTo(-s*.45,-s*.45);c.lineTo(s*.45,-s*.45)}
+ else{c.moveTo(-s*.5,-s*.7);c.quadraticCurveTo(0,-s*1.1,0,-s*.6);c.quadraticCurveTo(0,-s*1.1,s*.5,-s*.7);c.lineTo(0,-s*.55)}
+ c.closePath();c.fill()}
+function sm(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+// 粒子
+const dust=[...Array(140)].map(()=>({x:Math.random(),y:Math.random(),v:Math.random()*.0004+.0001}));
+// 主角位置随阶段
+function heroPos(s){
+ const pts=[[G.prisX,.74],[G.prisX+.02,.73],[G.prisX+.12,.72],[.7,.55],[.9,.3],[.93,.27],[G.prisX+.05,.73],[G.prisX+.05,.73]];
+ const i=Math.min(6,Math.floor(s)),f=sm(0,1,s-i);
+ return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}
+function caveFloor(x){ // 洞底与坡道
+ if(x<.62)return .8;if(x<.84)return .8-(x-.62)/.22*.55;return .25}
+function draw(){
+ t+=1/60;if(playing){stage=Math.min(7,stage+.0025);$('stage').value=stage;if(stage>=7){playing=false;$('play').textContent='▶ 自动推进'}}
+ const si=Math.min(7,Math.round(stage));$('stageLbl').textContent=`第 ${si+1} 阶 / 8 · ${ST[si][0]}`;
+ $('cs').textContent=ST[si][1];$('cg').textContent=ST[si][2];
+ const lv=[0,1,1,1,2,3,0,0][si];document.querySelectorAll('#ladder div').forEach(d=>d.classList.toggle('on',+d.dataset.l==lv));
+ const flick=fireI*(1+.08*Math.sin(t*13)+.05*Math.sin(t*29));
+ if(view==1)drawEye(flick);else drawSection(flick);
+ requestAnimationFrame(draw)}
+function drawSection(fl){
+ const sunUp=sm(3.6,5.2,stage);
+ // 天空
+ let g=ctx.createLinearGradient(0,0,0,H*.3);
+ g.addColorStop(0,`rgb(${10+40*sunUp},${14+70*sunUp},${30+110*sunUp})`);g.addColorStop(1,`rgb(${20+120*sunUp},${22+110*sunUp},${35+80*sunUp})`);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // 星（夜空阶段）
+ const night=sm(3.8,4.4,stage)*(1-sm(4.6,5.1,stage));
+ ctx.fillStyle=`rgba(255,255,240,${night})`;for(let i=0;i<40;i++){ctx.fillRect(((i*137)%100)/100*W*.3+W*.68,((i*53)%30)/100*H*.6,2,2)}
+ // 太阳
+ const[sx,sy]=P(.9,.09-.0+.03*(1-sunUp));
+ const sr=H*(.03+.01*sunUp);
+ let sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*12);sg.addColorStop(0,`rgba(255,245,200,${.2+.6*sunUp})`);sg.addColorStop(1,'rgba(255,240,200,0)');
+ ctx.fillStyle=sg;ctx.fillRect(sx-sr*12,sy-sr*12,sr*24,sr*24);
+ ctx.fillStyle=`rgba(255,248,215,${.4+.6*sunUp})`;ctx.beginPath();ctx.arc(sx,sy,sr,0,7);ctx.fill();
+ lab('太阳 · 善的理念',.9,.17,sunUp*.9+.1);
+ // 地面外
+ ctx.fillStyle=`rgb(${20+40*sunUp},${28+50*sunUp},${18+20*sunUp})`;ctx.fillRect(.84*W,.25*H,W,.05*H);
+ // 水中倒影
+ ctx.fillStyle=`rgba(80,120,160,${.3+.4*sunUp})`;ctx.beginPath();ctx.ellipse(.78*W+.15*W,.275*H,.04*W,.008*H,0,0,7);ctx.fill();
+ // 树（真实事物）
+ ctx.fillStyle=`rgba(40,${70+60*sunUp},45,1)`;ctx.save();ctx.translate(.97*W,.25*H);shape(ctx,'tree',H*.08);ctx.restore();
+ // 岩体
+ ctx.fillStyle='#0d0c10';ctx.beginPath();ctx.moveTo(0,.12*H);ctx.lineTo(.82*W,.12*H);ctx.lineTo(.86*W,.25*H);ctx.lineTo(W,.25*H);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // 洞腔
+ ctx.fillStyle='#07070a';ctx.beginPath();ctx.moveTo(G.wallX*W,.25*H);ctx.quadraticCurveTo(.4*W,.18*H,.62*W,.32*H);
+ ctx.lineTo(.84*W,.18*H);ctx.lineTo(.88*W,.21*H);ctx.lineTo(.88*W,.25*H);
+ for(let x=.88;x>=.6;x-=.01)ctx.lineTo(x*W,caveFloor(x)*H);
+ ctx.lineTo(G.wallX*W,.8*H);ctx.closePath();ctx.fill();
+ // 火光照明
+ const[fx,fy]=P(fireX,fireY);
+ let fg=ctx.createRadialGradient(fx,fy,0,fx,fy,H*.55*fl);fg.addColorStop(0,`rgba(255,150,60,${.45*Math.min(1,fl)})`);fg.addColorStop(.4,`rgba(150,70,25,${.18*fl})`);fg.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);ctx.restore();
+ // 洞外光沿坡道渗入
+ let lg=ctx.createLinearGradient(.88*W,.2*H,.62*W,.6*H);lg.addColorStop(0,`rgba(255,240,200,${.15+.2*sunUp})`);lg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=lg;ctx.fillRect(.6*W,.15*H,.3*W,.5*H);
+ // 洞壁（投影屏）
+ ctx.fillStyle='#2a241c';ctx.fillRect(G.wallX*W-8,.25*H,10,.55*H);
+ // 矮墙与路
+ const pw=.08*wallH;
+ ctx.fillStyle='#2b2620';ctx.fillRect(G.parX*W-6,(.8-pw)*H,14,pw*H);
+ lab('矮墙',G.parX,.83,.7);
+ // 器物与搬运者
+ const pathY=.8;
+ objs.forEach((o,i)=>{
+  const ox=G.parX+.025+((t*.012+i*.2)%1)*0, oy=pathY-pw-.035-.02*Math.sin(t*2+i);
+  const bx=G.parX+.03;
+  // 器物在矮墙上方，沿纵深（画面内）循环，用横向细微偏移表现
+  const phase=((t*.08+i/objs.length)%1);
+  const vis=Math.sin(phase*Math.PI);
+  if(vis<.15)return;
+  const x=(bx+.005*i)*W,y=oy*H-(i%2)*H*.015;
+  const s=H*.035*(.8+.4*vis);
+  // 影子：从火光穿过器物投到洞壁
+  const wx=G.wallX*W;const k=(fx-wx)/(fx-x);
+  const shY=fy+(y-fy)*k, shS=s*k;
+  ctx.save();ctx.globalAlpha=Math.min(1,fl)*.85*vis;ctx.fillStyle='#040405';ctx.translate(wx+2,shY);ctx.scale(.25,1);shape(ctx,o.sh,shS);ctx.restore();
+  // 光线
+  if(stage>=.8&&stage<3.2){ctx.strokeStyle=`rgba(255,160,70,${.08*vis})`;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(wx,shY-shS*.6);ctx.stroke()}
+  ctx.save();ctx.globalAlpha=vis;ctx.fillStyle=`rgb(${150*Math.min(1,fl)+40},${120*Math.min(1,fl)+30},${70*fl+20})`;ctx.translate(x,y);shape(ctx,o.sh,s);ctx.restore();
+  // 搬运者
+  ctx.fillStyle=`rgba(60,45,30,${vis})`;ctx.beginPath();ctx.arc(x+H*.03,(pathY-.06)*H,H*.01,0,7);ctx.fill();ctx.fillRect(x+H*.024,(pathY-.05)*H,H*.012,H*.05);
+ });
+ lab('影子 · 意见',G.wallX+.02,.3,.8);lab('搬运者与器物',G.parX+.03,.5,.7);
+ // 火
+ for(let i=0;i<6;i++){ctx.fillStyle=`rgba(255,${120+i*20},40,${.5})`;ctx.beginPath();ctx.ellipse(fx+Math.sin(t*9+i)*3,fy-i*5*fl,(10-i)*fl*devicePixelRatio,(16-i)*fl*devicePixelRatio,0,0,7);ctx.fill()}
+ lab('火 · 可拖动',fireX,fireY+.05,.8);
+ // 囚徒群
+ for(let i=0;i<4;i++){const px=(G.prisX-.04+i*.0)*W+i*W*.0,py=.8*H;const xx=G.prisX*W-i*W*.012;
+  const isHero=i==0;if(isHero&&stage>.6)continue;prisoner(xx,py,false,1)}
+ // 主角
+ const[hx,hy]=heroPos(stage);const hX=hx*W;const hY=Math.min(hy,caveFloor(hx))*H;
+ const facing=stage<.6?-1:(stage<6?1:-1);
+ const dim=stage>=6?1:0;
+ prisoner(hX,hY,true,facing);
+ // 视觉痛感：眩光圈
+ const glare=sm(.6,1.3,stage)*(1-sm(2,2.8,stage))+sm(4.9,5.3,stage)*(1-sm(5.7,6,stage))*.6;
+ if(glare>0){let gg=ctx.createRadialGradient(hX,hY-H*.06,0,hX,hY-H*.06,H*.08);gg.addColorStop(0,`rgba(255,255,230,${glare*.7})`);gg.addColorStop(1,'rgba(255,255,230,0)');ctx.fillStyle=gg;ctx.fillRect(hX-H*.1,hY-H*.16,H*.2,H*.2)}
+ // 返回后的失明：黑翳
+ if(stage>5.9){const b=sm(5.9,6.6,stage);ctx.fillStyle=`rgba(0,0,0,${b*.6})`;ctx.beginPath();ctx.arc(hX,hY-H*.06,H*.03,0,7);ctx.fill()}
+ // 嘲笑与威胁
+ if(stage>6.6){const a=sm(6.6,7,stage);ctx.fillStyle=`rgba(200,60,50,${a})`;ctx.font=`${14*devicePixelRatio}px sans-serif`;
+  ['“他上去毁了眼睛！”','“谁要拖我们上去，就杀了他。”'].forEach((s,i)=>ctx.fillText(s,(G.prisX-.12)*W,(.6+i*.04)*H));}
+ lab('受缚者',G.prisX-.02,.86,.7);lab('上升的陡坡',.73,.5,.6);
+ // 尘埃
+ dust.forEach(d=>{d.y-=d.v;if(d.y<.2)d.y=.8;const[x,y]=P(d.x*.6+.2,d.y);const dd=Math.hypot(x-fx,y-fy)/H;ctx.fillStyle=`rgba(255,180,100,${Math.max(0,.4-dd)*fl})`;ctx.fillRect(x,y,2,2)});
+}
+function prisoner(x,y,hero,f){
+ const s=H*.03;ctx.fillStyle=hero?'#d9b878':'#3a3530';
+ ctx.beginPath();ctx.arc(x,y-s*2.1,s*.4,0,7);ctx.fill();
+ ctx.fillRect(x-s*.35,y-s*1.7,s*.7,s*1.7*(hero&&stage>.6&&stage<6?1:.6));
+ // 视线
+ ctx.strokeStyle=hero?'rgba(255,220,140,.5)':'rgba(120,120,140,.25)';ctx.beginPath();ctx.moveTo(x+f*s*.4,y-s*2.1);ctx.lineTo(x+f*s*1.5,y-s*2.1);ctx.stroke();
+ // 锁链
+ if(!hero||stage<.6){ctx.strokeStyle='#6a6a70';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x-s*.4,y-s*.4);ctx.lineTo(x+s*.4,y-s*.4);ctx.moveTo(x,y-s*1.9);ctx.lineTo(x+s*.6,y-s*1.6);ctx.stroke();ctx.setLineDash([])}
+}
+function lab(s,x,y,a){ctx.fillStyle=`rgba(210,195,160,${a})`;ctx.font=`${12*devicePixelRatio}px "PingFang SC",sans-serif`;ctx.textAlign='center';ctx.fillText(s,x*W,y*H);ctx.textAlign='left'}
+function drawEye(fl){
+ // 第一人称视野：随阶段转向
+ const si=stage;
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ if(si<.7||si>=6){ // 面对洞壁
+  ctx.fillStyle=`rgb(${45*Math.min(1,fl)},${34*Math.min(1,fl)},${22*fl})`;ctx.fillRect(0,0,W,H);
+  let g=ctx.createRadialGradient(W*.5,H*1.1,0,W*.5,H*1.1,H*1.2*fl);g.addColorStop(0,'rgba(255,140,60,.25)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const off=(fireX-G.fireX)*W*3, sc=1+(fireY-G.fireY)*-2;
+  objs.forEach((o,i)=>{const ph=((t*.08+i/objs.length)%1);const x=W*(1.1-ph*1.2)+off;const s=H*.16*wallH*sc;
+   ctx.save();ctx.globalAlpha=Math.min(1,fl)*.9*(1-sm(6,6.5,si)*.7);ctx.filter=`blur(${2+(1-Math.min(1,fl))*6+sm(6,6.5,si)*10}px)`;ctx.fillStyle='#0a0806';ctx.translate(x,H*.62-(1-wallH)*H*.2);shape(ctx,o.sh,s);ctx.restore();
+   ctx.fillStyle='rgba(210,190,150,.6)';ctx.font=`${13*devicePixelRatio}px sans-serif`;ctx.fillText('“'+o.k+'”？',x-20,H*.68)});
+  ctx.filter='none';
+  // 同伴后脑
+  for(let i=0;i<5;i++){ctx.fillStyle='#050404';ctx.beginPath();ctx.ellipse(W*(.1+i*.2),H*1.02,H*.1,H*.13,0,0,7);ctx.fill()}
+  if(si>=6){ctx.fillStyle=`rgba(0,0,0,${sm(6,6.4,si)*.5})`;ctx.fillRect(0,0,W,H)}
+ }else if(si<3.2){ // 转身面对火
+  const[fx,fy]=[W*.5+(fireX-G.fireX)*W*2,H*.55];
+  ctx.fillStyle='#120b06';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#2b2018';ctx.fillRect(0,H*.7,W,H*.3);
+  objs.forEach((o,i)=>{const ph=((t*.08+i/objs.length)%1);const x=W*(ph*1.2-.1);ctx.fillStyle=`rgb(${170*Math.min(1,fl)},${130*Math.min(1,fl)},80)`;ctx.save();ctx.translate(x,H*.66);shape(ctx,o.sh,H*.12);ctx.restore()});
+  const pain=1-sm(1.2,2.6,si);
+  let g=ctx.createRadialGradient(fx,fy,0,fx,fy,H*(.3+pain*1.2)*fl);g.addColorStop(0,`rgba(255,240,200,${.6+pain*.4})`);g.addColorStop(.3,`rgba(255,140,50,${.4+pain*.5})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+ }else{ // 洞外
+  const adapt=sm(3.4,5.4,si);
+  if(si<4.6){ctx.fillStyle='#0a1020';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';for(let i=0;i<120;i++)ctx.fillRect((i*197)%W,(i*311)%(H*.6),2,2);ctx.fillStyle='#e8e4d0';ctx.beginPath();ctx.arc(W*.7,H*.2,H*.05,0,7);ctx.fill();
+   ctx.fillStyle='#16304a';ctx.fillRect(0,H*.65,W,H*.35);ctx.fillStyle='rgba(220,220,200,.5)';ctx.beginPath();ctx.ellipse(W*.7,H*.85,H*.05,H*.015,0,0,7);ctx.fill();
+   ctx.fillStyle='#1b2a18';ctx.save();ctx.translate(W*.3,H*.65);shape(ctx,'tree',H*.3);ctx.restore();
+   ctx.fillStyle='rgba(30,50,40,.5)';ctx.save();ctx.translate(W*.3,H*.65);ctx.scale(1,-.5);shape(ctx,'tree',H*.3);ctx.restore();
+  }else{let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6fa8dc');g.addColorStop(1,'#f4e7c0');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   ctx.fillStyle='#4a7a3a';ctx.fillRect(0,H*.7,W,H*.3);ctx.fillStyle='#2f5a25';ctx.save();ctx.translate(W*.25,H*.72);shape(ctx,'tree',H*.35);ctx.restore();
+   const sx=W*.6,sy=H*.25;let sg=ctx.createRadialGradient(sx,sy,0,sx,sy,H*.9);sg.addColorStop(0,'rgba(255,255,240,1)');sg.addColorStop(.1,'rgba(255,250,220,.9)');sg.addColorStop(1,'rgba(255,240,200,0)');ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(adapt<1){ctx.fillStyle=`rgba(255,255,255,${(1-adapt)*.85*(si<3.8?1:.4)})`;ctx.fillRect(0,0,W,H)}
+ }
+ // 暗角
+ let v=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.85)');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+}
+draw();
+</script>
+</body>
+</html>

@@ -27,18 +27,21 @@ Konstellation-Bench/
 ├── responses/
 │   ├── EP1_Double_Blind/           # EP1 实测全集：4 家旗舰联网 vs 闭卷双盲答卷（8 份）与双评终榜
 │   ├── EP2_Manuscripts/            # EP2 实测全集：5 厂 7 模型手稿校勘与排雷答卷（7 份）与终评总榜
-│   └── EP3_KONST-SCH-1809-001/     # EP3 实测全集：人类基准 + 9 家大模型闭卷逐字答卷与三关体检表
+│   ├── EP3_KONST-SCH-1809-001/     # EP3 实测全集：人类基准 + 9 家大模型闭卷逐字答卷与三关体检表
+│   └── EP4_Plato_Cave_Interactive/ # EP4 交互盲测：柏拉图《洞穴喻》6 家初版、人类盲评表与 7 款彩蛋
+├── docs/                           # GitHub Pages 在线试玩站（EP4 单盲评比台 ＋ 7 款彩蛋含 DS 1214）
 └── scripts/
     └── build_dataset.py            # 零第三方依赖校验与编译脚本（Python 标准库）
 ```
 
-## 三、EP1–EP3 三期实测总览与数据说明
+## 三、EP1–EP4 实测总览与数据说明
 
 | 期别 | 发布日期 | 赛制与题量 | 核心结果摘要 | B 站正片 | 完整榜单与逐字答卷 |
 | :---: | :---: | --- | --- | :---: | --- |
 | **EP1** | `2026-11-20` | 4 家旗舰 · 联网 7 题 (`/50`) ＋ 纯闭卷 6 题 (`/45`) 双盲两轮 | `GPT 6.2Sol Max` 双冠（`47.5 / 43.0`）；`Gemini 4 Neon High` 亚军（`44.0 / 41.5`）；闭卷后古籍印本全员满分、零红牌 | [BV18SypzVECs](https://www.bilibili.com/video/BV18SypzVECs/) | [`EP1_Double_Blind/`](responses/EP1_Double_Blind/README.md) |
 | **EP2** | `2026-11-27` | 5 厂 7 模型 · 4 题满分 `100.0`（盲评 + 一手文献审校 + 口播终裁） | `Gemini 4 Neon XHigh` 夺魁（`93.5`）、`Carbon High` 亚军（`92.5`）；`Qwen4` 与 `DeepSeek` 在 `Q4` 排雷轰出 `23.0` 并列第一 | [BV1yg1szrEiS](https://www.bilibili.com/video/BV1yg1szrEiS/) | [`EP2_Manuscripts/`](responses/EP2_Manuscripts/README.md) |
 | **EP3** | `2026-12-06` | 1 人类基准 + 9 家大模型 · 闭卷 `800–1100` 字导读三关横切 | 不设百分制排名；`5/9` 攻破 `Oder`、`2/9` 攻破 `sie`，`es` 与 `mit dem` 微句法全场 `0/9` | [BV1KLCNzSEXH](https://www.bilibili.com/video/BV1KLCNzSEXH/) | [`EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md) |
+| **EP4** | `2026-12-15` | 6 家大模型闭卷手搓柏拉图《洞穴喻》单页交互网页 ＋ 7 款彩蛋（含 DS 1214） | 三位人类单盲评委排序分裂；视觉高分与原典四尺错位明显；[在线直玩](https://lingning0806.github.io/Konstellation-Bench/) | 即将上线 | [`EP4_Plato_Cave_Interactive/`](responses/EP4_Plato_Cave_Interactive/README.md) |
 
 - **EP3 显名同台、三关横切体检（[`responses/EP3_KONST-SCH-1809-001/`](responses/EP3_KONST-SCH-1809-001/README.md)）**：
   - 收录 **1 份人类基准示范** 与 **9 家国内外大模型（Gemini 4 Neon / Claude Opus 5.5 / GPT 6.2 Astra / MiniMax 4 / DeepSeek V4.1 / GLM 5.4 / Qwen4 Max / Kimi K3.1 Pro / Step 5）** 在完全相同闭卷题面与统一参考文献包下的逐字原答卷，按 **第一关：`Oder` 纠偏**、**第二关：`es`·`mit dem`·`sie` 德文代词 X 光**、**第三关：“人话”听感 vs 学者点名/元话语马脚** 做透明对照。

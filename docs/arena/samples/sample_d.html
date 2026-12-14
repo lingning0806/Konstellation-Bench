@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>洞穴喻 · 柏拉图《理想国》卷七（514a–517c）</title>
+<style>
+  :root {
+    --bg: #07080d;
+    --panel: rgba(10, 12, 19, 0.72);
+    --panel-strong: rgba(12, 14, 22, 0.86);
+    --border: rgba(242, 224, 190, 0.14);
+    --border-hi: rgba(240, 194, 118, 0.42);
+    --text: #efe9de;
+    --text-dim: #9e978b;
+    --gold: #e7b96b;
+    --amber: #f08a3c;
+    --ice: #9ec0e8;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif CN", "STSong", "SimSun", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: default;
+  }
+
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .glass {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
+  }
+
+  /* 顶部左侧：极简标题与视觉适应仪 */
+  .top-left {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 246px;
+  }
+
+  .title-block {
+    pointer-events: none;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .title-main {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #f6efe2;
+  }
+
+  .title-greek {
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(231, 185, 107, 0.72);
+    font-style: italic;
+  }
+
+  .title-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  /* 瞳孔/视觉适应实时指示器 */
+  .eye-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .eye-glyph {
+    width: 26px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .eye-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .eye-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .eye-label {
+    color: var(--text-dim);
+  }
+
+  .eye-state {
+    color: var(--gold);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .eye-bar-track {
+    width: 118px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .eye-bar-adapt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #526a8f, #e7b96b, #fff5d6);
+    border-radius: 3px;
+    transition: width 80ms linear;
+  }
+
+  .eye-bar-target {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 7px;
+    background: #ffffff;
+    box-shadow: 0 0 6px #ffffff;
+    transform: translateX(-1px);
+  }
+
+  /* 左侧可折叠光学操控胶囊（位于左上暗色岩层区，绝不遮挡太阳与洞穴主体） */
+  .optics-panel {
+    width: 222px;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .optics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #e4dccd;
+    border-bottom: 1px solid rgba(242, 224, 190, 0.08);
+    transition: background 0.2s ease;
+  }
+
+  .optics-header:hover {
+    background: rgba(255, 240, 210, 0.04);
+  }
+
+  .optics-chevron {
+    font-size: 10px;
+    color: var(--text-dim);
+    transition: transform 0.22s ease;
+  }
+
+  .optics-panel.collapsed .optics-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .optics-panel.collapsed .optics-body {
+    display: none;
+  }
+
+  .optics-panel.collapsed .optics-header {
+    border-bottom-color: transparent;
+  }
+
+  .optics-body {
+    padding: 10px 13px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ctrl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ctrl-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  .ctrl-name {
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .ctrl-val {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+
+  input[type="range"].slim-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 242, 218, 0.14);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].slim-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f4d394;
+    border: 1.5px solid #12151e;
+    box-shadow: 0 0 10px rgba(238, 179, 86, 0.65);
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"].slim-range::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  input[type="range"].slim-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f4d394;
+    border: 1.5px solid #12151e;
+    box-shadow: 0 0 10px rgba(238, 179, 86, 0.65);
+  }
+
+  /* 顶部右侧：视角切换与光学图层开关 */
+  .top-right {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .seg-group {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: linear-gradient(135deg, rgba(234, 178, 92, 0.28), rgba(226, 141, 62, 0.18));
+    color: #fff2d6;
+    box-shadow: inset 0 0 0 1px rgba(238, 190, 112, 0.45);
+  }
+
+  .pill-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .chip-btn:hover {
+    color: var(--text);
+    border-color: rgba(242, 224, 190, 0.28);
+  }
+
+  .chip-btn.active {
+    color: #f8dfa9;
+    border-color: var(--border-hi);
+    background: rgba(231, 185, 107, 0.14);
+  }
+
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* 底部主控台：极简单句提要 + 连续六幕进程轴 */
+  .bottom-dock {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    max-width: 1120px;
+    margin: 0 auto;
+    border-radius: 16px;
+    padding: 12px 18px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .dock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stage-caption-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(231, 185, 107, 0.14);
+    border: 1px solid rgba(231, 185, 107, 0.34);
+    color: #f6d799;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .stage-greek {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 11px;
+    color: rgba(246, 215, 153, 0.78);
+  }
+
+  .realm-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(158, 192, 232, 0.25);
+    color: #a8c7e9;
+    background: rgba(94, 134, 188, 0.12);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .realm-tag.visible-realm {
+    border-color: rgba(240, 138, 60, 0.32);
+    color: #f0b17a;
+    background: rgba(240, 138, 60, 0.12);
+  }
+
+  .stage-sentence {
+    font-size: 13px;
+    color: #e6dfd2;
+    letter-spacing: 0.03em;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .hint-micro {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+    opacity: 0.85;
+  }
+
+  .play-btn {
+    border: 1px solid var(--border-hi);
+    background: rgba(231, 185, 107, 0.15);
+    color: #fae0a8;
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .play-btn:hover {
+    background: rgba(231, 185, 107, 0.25);
+    color: #fff5dd;
+  }
+
+  /* 连续进程滑轨与六幕节点 */
+  .timeline-wrap {
+    position: relative;
+    padding-top: 2px;
+  }
+
+  .timeline-track-area {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+
+  .timeline-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(
+      90deg,
+      rgba(92, 97, 118, 0.55) 0%,
+      rgba(226, 130, 52, 0.72) 22%,
+      rgba(246, 212, 135, 0.75) 45%,
+      rgba(130, 174, 232, 0.78) 62%,
+      rgba(255, 233, 166, 0.92) 78%,
+      rgba(98, 92, 112, 0.65) 100%
+    );
+    opacity: 0.55;
+  }
+
+  .timeline-fill {
+    position: absolute;
+    left: 0;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #d87a38, #f2ca78, #fff0c4);
+    box-shadow: 0 0 12px rgba(242, 202, 120, 0.55);
+    pointer-events: none;
+  }
+
+  #journeyRange {
+    position: relative;
+    z-index: 3;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #journeyRange::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff4d2;
+    border: 2px solid #c98635;
+    box-shadow: 0 0 14px rgba(255, 215, 130, 0.9);
+    transition: transform 0.15s ease;
+  }
+
+  #journeyRange::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+  }
+
+  #journeyRange::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff4d2;
+    border: 2px solid #c98635;
+    box-shadow: 0 0 14px rgba(255, 215, 130, 0.9);
+  }
+
+  .stage-nodes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .stage-node {
+    border: 1px solid transparent;
+    background: rgba(255, 248, 232, 0.025);
+    border-radius: 9px;
+    padding: 5px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stage-node:hover {
+    background: rgba(255, 240, 210, 0.07);
+    border-color: rgba(242, 224, 190, 0.18);
+  }
+
+  .stage-node.active {
+    background: rgba(231, 185, 107, 0.14);
+    border-color: rgba(231, 185, 107, 0.42);
+  }
+
+  .node-title {
+    font-size: 12px;
+    color: #d6cfc2;
+    letter-spacing: 0.05em;
+  }
+
+  .stage-node.active .node-title {
+    color: #fff2d3;
+    font-weight: 500;
+  }
+
+  .node-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+  }
+
+  .stage-node.active .node-sub {
+    color: rgba(238, 198, 126, 0.92);
+  }
+
+  /* 悬停地标浮标（世界空间极简 1 句注释） */
+  .hover-tip {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--panel-strong);
+    border: 1px solid rgba(238, 198, 126, 0.34);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    max-width: 268px;
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-10px);
+    transition: opacity 0.16s ease;
+  }
+
+  .hover-tip.visible {
+    opacity: 1;
+  }
+
+  .tip-head {
+    font-size: 12px;
+    color: #f6d799;
+    font-weight: 500;
+    margin-bottom: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .tip-body {
+    font-size: 11px;
+    color: #dcd5c8;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1180px) {
+    .hint-micro { display: none; }
+    .stage-sentence { white-space: normal; }
+  }
+
+  @media (max-width: 860px) {
+    .top-left { left: 14px; top: 14px; }
+    .top-right { right: 14px; top: 14px; flex-direction: column; align-items: flex-end; }
+    .bottom-dock { left: 12px; right: 12px; bottom: 12px; padding: 10px 12px; }
+    .node-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="hud">
+  <!-- 左上角：标题、双目适应状态与可折叠光学控制 -->
+  <div class="top-left">
+    <div class="title-block">
+      <div class="title-row">
+        <div class="title-main">洞穴喻</div>
+        <div class="title-greek">Πολιτεία VII</div>
+      </div>
+      <div class="title-sub">柏拉图《理想国》卷七 · 514a–517c</div>
+    </div>
+
+    <div class="glass eye-pill" title="模拟视觉在强光与幽暗切换时的真实滞后与双盲适应">
+      <svg class="eye-glyph" viewBox="0 0 32 20" aria-hidden="true">
+        <path d="M2 10 Q16 -1 30 10 Q16 21 2 10 Z" fill="rgba(255,244,220,0.08)" stroke="rgba(231,185,107,0.72)" stroke-width="1.3"/>
+        <circle id="eyeIris" cx="16" cy="10" r="5.5" fill="rgba(231,185,107,0.32)" stroke="rgba(255,234,190,0.7)" stroke-width="0.9"/>
+        <circle id="eyePupil" cx="16" cy="10" r="3.4" fill="#090b12"/>
+        <circle cx="14.3" cy="8.4" r="1.05" fill="#fff7e2" opacity="0.85"/>
+      </svg>
+      <div class="eye-info">
+        <div class="eye-top">
+          <span class="eye-label">视觉</span>
+          <span class="eye-state" id="eyeStateText">暗视稳态</span>
+        </div>
+        <div class="eye-bar-track">
+          <div class="eye-bar-adapt" id="eyeBarAdapt" style="width: 10%;"></div>
+          <div class="eye-bar-target" id="eyeBarTarget" style="left: 10%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass optics-panel" id="opticsPanel">
+      <div class="optics-header" id="opticsToggle">
+        <span>洞内光学操控</span>
+        <span class="optics-chevron">▾</span>
+      </div>
+      <div class="optics-body">
+        <div class="ctrl-row">
+          <div class="ctrl-meta">
+            <span class="ctrl-name">火源距位</span>
+            <span class="ctrl-val" id="valFireX">投影 2.6×</span>
+          </div>
+          <input class="slim-range" id="ctrlFireX" type="range" min="435" max="645" step="1" value="555">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-meta">
+            <span class="ctrl-name">火源高度</span>
+            <span class="ctrl-val" id="valFireY">中位</span>
+          </div>
+          <input class="slim-range" id="ctrlFireY" type="range" min="115" max="248" step="1" value="175">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-meta">
+            <span class="ctrl-name">火光明度</span>
+            <span class="ctrl-val" id="valFireLum">85%</span>
+          </div>
+          <input class="slim-range" id="ctrlFireLum" type="range" min="0.2" max="1.35" step="0.01" value="0.85">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-meta">
+            <span class="ctrl-name">器具移速</span>
+            <span class="ctrl-val" id="valSpeed">1.0×</span>
+          </div>
+          <input class="slim-range" id="ctrlSpeed" type="range" min="0" max="2.2" step="0.05" value="1.0">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右上角：视角切换与光路/回声图层开关 -->
+  <div class="top-right">
+    <div class="glass seg-group" role="tablist" aria-label="观察视角">
+      <button class="seg-btn active" id="btnViewCross" data-view="cross">全览剖面</button>
+      <button class="seg-btn" id="btnViewFirst" data-view="first">亲历视角</button>
+    </div>
+    <div class="pill-actions">
+      <button class="chip-btn active" id="btnRays" title="显示实时投影光路与存在层级对应">
+        <span class="chip-dot"></span>光路
+      </button>
+      <button class="chip-btn active" id="btnEcho" title="显示持器者发声经岩壁反射形成的回声错觉">
+        <span class="chip-dot"></span>回声
+      </button>
+      <button class="chip-btn" id="btnReset" title="恢复默认火源位置与参数">重置</button>
+    </div>
+  </div>
+
+  <!-- 底部浮舱：极简概念一句提示 + 六幕连续认知时间轴 -->
+  <div class="glass bottom-dock">
+    <div class="dock-header">
+      <div class="stage-caption-wrap">
+        <span class="stage-badge" id="stageBadge">
+          <span id="stageLabel">影像</span>
+          <span class="stage-greek" id="stageGreek">εἰκασία</span>
+        </span>
+        <span class="realm-tag visible-realm" id="realmTag">可见界</span>
+        <span class="stage-sentence" id="stageSentence">受缚者唯见火光投于岩壁的器具之影，并把岩壁回声误作影子的言语。</span>
+      </div>
+      <div class="dock-right-controls">
+        <span class="hint-micro" id="hintMicro">拖曳篝火实时变影 · 快捷键 1–6 / V / 空格</span>
+        <button class="play-btn" id="btnPlay">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">自动演进</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="timeline-wrap">
+      <div class="timeline-track-area">
+        <div class="timeline-bg"></div>
+        <div class="timeline-fill" id="timelineFill" style="width: 4%;"></div>
+        <input id="journeyRange" type="range" min="0" max="1" step="0.001" value="0.04" aria-label="认知演进阶段">
+      </div>
+      <div class="stage-nodes" id="stageNodes">
+        <button class="stage-node active" data-stage="0">
+          <span class="node-title">一 · 洞底受缚</span>
+          <span class="node-sub">影像 εἰκασία</span>
+        </button>
+        <button class="stage-node" data-stage="1">
+          <span class="node-title">二 · 解缚转身</span>
+          <span class="node-sub">信念 πίστις</span>
+        </button>
+        <button class="stage-node" data-stage="2">
+          <span class="node-title">三 · 陡坡攀升</span>
+          <span class="node-sub">强光致盲</span>
+        </button>
+        <button class="stage-node" data-stage="3">
+          <span class="node-title">四 · 水影星月</span>
+          <span class="node-sub">推论 διάνοια</span>
+        </button>
+        <button class="stage-node" data-stage="4">
+          <span class="node-title">五 · 直视太阳</span>
+          <span class="node-sub">理性 νόησις</span>
+        </button>
+        <button class="stage-node" data-stage="5">
+          <span class="node-title">六 · 重返洞穴</span>
+          <span class="node-sub">暗盲 κατάβασις</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hover-tip" id="hoverTip">
+  <div class="tip-head" id="tipHead"></div>
+  <div class="tip-body" id="tipBody"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  // 逻辑舞台坐标系 1600×900（自适应全屏溢出绘制，无黑边）
+  const WORLD_W = 1600;
+  const WORLD_H = 900;
+
+  // 洞穴 3D 斜二测投影参数：X 沿洞穴纵深向右，Y 竖直向上，Z 沿岩壁与矮墙向内（0=前剖面，1=后深处）
+  const CAVE_OX = 74;
+  const CAVE_OY = 730;
+  const DZ_X = 112;
+  const DZ_Y = 70;
+  const WALL_H = 344;
+  const ARTIFACT_X = 348;
+  const PARAPET_X = 315;
+  const PRISONER_X = 198;
+  const ARTIFACT_Z_SCALE = 0.00245;
+
+  function projectCave(x, y, z) {
+    return {
+      x: CAVE_OX + x + DZ_X * z,
+      y: CAVE_OY - y - DZ_Y * z
+    };
+  }
+
+  // 确定性伪随机数（避免每帧闪噪）
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rand = mulberry32(514517);
+
+  // 六幕完整结构（严格忠实《理想国》514a–517c）
+  const STAGES = [
+    {
+      uAnchor: 0.05,
+      uStart: 0.00,
+      uEnd: 0.165,
+      label: '影像',
+      greek: 'εἰκασία',
+      realm: '可见界 · 洞底',
+      visibleRealm: true,
+      sentence: '受缚者唯见火光投于岩壁的器具之影，并把岩壁回声误作影子的言语。'
+    },
+    {
+      uAnchor: 0.25,
+      uStart: 0.165,
+      uEnd: 0.34,
+      label: '信念',
+      greek: 'πίστις',
+      realm: '可见界 · 矮墙与火',
+      visibleRealm: true,
+      sentence: '初脱锁链转身望火，强光刺目难辨木石器具，反觉昔日投影更为真实。'
+    },
+    {
+      uAnchor: 0.43,
+      uStart: 0.34,
+      uEnd: 0.525,
+      label: '攀升',
+      greek: 'ἀνάβασις',
+      realm: '过渡 · 陡峭坡道',
+      visibleRealm: true,
+      sentence: '被牵引强行攀越崎岖陡坡出离洞口，日光倾泻令双目剧痛、一时全盲。'
+    },
+    {
+      uAnchor: 0.62,
+      uStart: 0.525,
+      uEnd: 0.71,
+      label: '推论',
+      greek: 'διάνοια',
+      realm: '可知界 · 渐次适应',
+      visibleRealm: false,
+      sentence: '视觉渐次习常：先辨地上阴影与水中倒影，再观自然万物及夜空星月。'
+    },
+    {
+      uAnchor: 0.80,
+      uStart: 0.71,
+      uEnd: 0.875,
+      label: '理性',
+      greek: 'νόησις',
+      realm: '可知界 · 善的理念',
+      visibleRealm: false,
+      sentence: '终能直视太阳本身于其本位，洞悉它乃可见界一切光影与秩序之本源。'
+    },
+    {
+      uAnchor: 0.96,
+      uStart: 0.875,
+      uEnd: 1.001,
+      label: '重返',
+      greek: 'κατάβασις',
+      realm: '可见界 · 返洞暗盲',
+      visibleRealm: true,
+      sentence: '自光明骤返幽暗，双目复陷昏盲；辩影失利反遭洞中旧伴讥笑与敌视。'
+    }
+  ];
+
+  // 五种经典木石雕刻器具（对应洞外自然万物与器物）
+  const ARTIFACT_TYPES = [
+    { id: 'stag', name: '木雕跃鹿', speaking: true, h: 66, baseY: 132 },
+    { id: 'amphora', name: '双耳陶瓶', speaking: false, h: 58, baseY: 132 },
+    { id: 'statue', name: '石刻人像', speaking: true, h: 72, baseY: 130 },
+    { id: 'owl', name: '雅典娜鸮', speaking: false, h: 56, baseY: 134 },
+    { id: 'olive', name: '橄榄枝冠', speaking: true, h: 64, baseY: 132 }
+  ];
+
+  // 主状态（两视角共享同一物理、光学与双目适应状态）
+  const state = {
+    viewMode: 'cross',     // 'cross' | 'first'
+    viewBlend: 0,          // 0 = 全览剖面, 1 = 亲历视角
+    u: 0.04,               // 认知演进连续进度 [0, 1]
+    stageIdx: 0,
+    playing: false,
+    showRays: true,
+    showEcho: true,
+    fireX: 555,            // [435, 645]
+    fireY: 175,            // [115, 248]
+    fireZ: 0.50,
+    fireLum: 0.85,         // [0.2, 1.35]
+    paradeSpeed: 1.0,      // [0, 2.2]
+    paradePhase: 0.12,
+    eyeAdapt: 0.11,        // 瞳孔/视觉适应度 [0.05, 1.0]
+    targetLum: 0.11,       // 当前视角所面光强 [0.05, 1.0]
+    time: 0,
+    draggingFire: false,
+    draggingArtifact: null,
+    dragStartZ: 0,
+    hasDraggedFire: false,
+    mouseScreenX: 0,
+    mouseScreenY: 0,
+    mouseNormX: 0,         // [-1, 1]
+    mouseNormY: 0,         // [-1, 1]
+    chainTension: 0,
+    hoverTarget: null,
+    echoes: [],
+    nextEchoTimer: 1.2
+  };
+
+  // 预生成星辰、岩壁肌理、微尘与火星粒子
+  const stars = Array.from({ length: 165 }, () => ({
+    x: 840 + rand() * 820,
+    y: 12 + rand() * 340,
+    r: 0.6 + Math.pow(rand(), 2.2) * 1.9,
+    phase: rand() * Math.PI * 2,
+    speed: 0.6 + rand() * 1.8,
+    tint: rand() > 0.72 ? '#ffe9c4' : (rand() > 0.4 ? '#dceaff' : '#ffffff')
+  }));
+
+  const wallSpeckles = Array.from({ length: 190 }, () => ({
+    z: rand(),
+    y: rand() * WALL_H,
+    r: 1 + rand() * 4.5,
+    alpha: 0.025 + rand() * 0.06,
+    light: rand() > 0.5
+  }));
+
+  const dustMotes = Array.from({ length: 68 }, () => ({
+    x: 100 + rand() * 1400,
+    y: 180 + rand() * 540,
+    r: 0.7 + rand() * 1.8,
+    vx: -4 + rand() * 10,
+    vy: -7 + rand() * 6,
+    phase: rand() * Math.PI * 2
+  }));
+
+  const embers = Array.from({ length: 34 }, () => ({
+    ox: (rand() - 0.5) * 26,
+    oy: rand() * 95,
+    speed: 22 + rand() * 38,
+    sway: 6 + rand() * 14,
+    phase: rand() * Math.PI * 2,
+    size: 1.0 + rand() * 2.1
+  }));
+
+  const rockStrata = Array.from({ length: 14 }, (_, i) => {
+    const baseY = 38 + i * 26;
+    const pts = [];
+    for (let x = -120; x <= 1040; x += 72) {
+      pts.push({
+        x,
+        y: baseY + Math.sin(x * 0.006 + i * 1.3) * 14 + (rand() - 0.5) * 9
+      });
+    }
+    return pts;
+  });
+
+  // 视口与逻辑坐标映射
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  function resize() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    scale = Math.min(vw / WORLD_W, vh / WORLD_H);
+    offsetX = (vw - WORLD_W * scale) * 0.5;
+    offsetY = (vh - WORLD_H * scale) * 0.5;
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - offsetX) / scale,
+      y: (sy - offsetY) / scale
+    };
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  // DOM 绑定
+  const dom = {
+    eyeIris: document.getElementById('eyeIris'),
+    eyePupil: document.getElementById('eyePupil'),
+    eyeStateText: document.getElementById('eyeStateText'),
+    eyeBarAdapt: document.getElementById('eyeBarAdapt'),
+    eyeBarTarget: document.getElementById('eyeBarTarget'),
+    opticsPanel: document.getElementById('opticsPanel'),
+    opticsToggle: document.getElementById('opticsToggle'),
+    ctrlFireX: document.getElementById('ctrlFireX'),
+    ctrlFireY: document.getElementById('ctrlFireY'),
+    ctrlFireLum: document.getElementById('ctrlFireLum'),
+    ctrlSpeed: document.getElementById('ctrlSpeed'),
+    valFireX: document.getElementById('valFireX'),
+    valFireY: document.getElementById('valFireY'),
+    valFireLum: document.getElementById('valFireLum'),
+    valSpeed: document.getElementById('valSpeed'),
+    btnViewCross: document.getElementById('btnViewCross'),
+    btnViewFirst: document.getElementById('btnViewFirst'),
+    btnRays: document.getElementById('btnRays'),
+    btnEcho: document.getElementById('btnEcho'),
+    btnReset: document.getElementById('btnReset'),
+    btnPlay: document.getElementById('btnPlay'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    journeyRange: document.getElementById('journeyRange'),
+    timelineFill: document.getElementById('timelineFill'),
+    stageLabel: document.getElementById('stageLabel'),
+    stageGreek: document.getElementById('stageGreek'),
+    realmTag: document.getElementById('realmTag'),
+    stageSentence: document.getElementById('stageSentence'),
+    stageNodes: Array.from(document.querySelectorAll('.stage-node')),
+    hintMicro: document.getElementById('hintMicro'),
+    hoverTip: document.getElementById('hoverTip'),
+    tipHead: document.getElementById('tipHead'),
+    tipBody: document.getElementById('tipBody')
+  };
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function getShadowMagnification() {
+    return state.fireX / (state.fireX - ARTIFACT_X);
+  }
+
+  function syncOpticsReadouts() {
+    dom.ctrlFireX.value = Math.round(state.fireX);
+    dom.ctrlFireY.value = Math.round(state.fireY);
+    dom.ctrlFireLum.value = state.fireLum.toFixed(2);
+    dom.ctrlSpeed.value = state.paradeSpeed.toFixed(2);
+
+    const mag = getShadowMagnification();
+    dom.valFireX.textContent = `投影 ${mag.toFixed(1)}×`;
+    dom.valFireY.textContent = state.fireY > 205 ? '高位' : (state.fireY < 150 ? '低位' : '中位');
+    dom.valFireLum.textContent = `${Math.round(state.fireLum * 100)}%`;
+    dom.valSpeed.textContent = state.paradeSpeed === 0 ? '静止' : `${state.paradeSpeed.toFixed(1)}×`;
+  }
+
+  function getStageIndex(u) {
+    for (let i = 0; i < STAGES.length; i++) {
+      if (u >= STAGES[i].uStart && u < STAGES[i].uEnd) return i;
+    }
+    return STAGES.length - 1;
+  }
+
+  function syncStageUI() {
+    const idx = getStageIndex(state.u);
+    state.stageIdx = idx;
+    const st = STAGES[idx];
+
+    dom.journeyRange.value = state.u.toFixed(3);
+    dom.timelineFill.style.width = `${(state.u * 100).toFixed(2)}%`;
+    dom.stageLabel.textContent = st.label;
+    dom.stageGreek.textContent = st.greek;
+    dom.realmTag.textContent = st.realm;
+    dom.realmTag.classList.toggle('visible-realm', st.visibleRealm);
+    dom.stageSentence.textContent = st.sentence;
+
+    dom.stageNodes.forEach((btn, i) => {
+      btn.classList.toggle('active', i === idx);
+    });
+  }
+
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    dom.btnViewCross.classList.toggle('active', mode === 'cross');
+    dom.btnViewFirst.classList.toggle('active', mode === 'first');
+    dom.hintMicro.textContent = mode === 'cross'
+      ? '拖曳篝火实时变影 · 点击器物触发回声 · 1–6 / V / 空格'
+      : '移动光标环顾视野 · 点击岩壁触发回声 · 调节左侧火源观影变';
+    if (mode === 'first') hideHoverTip();
+  }
+
+  function setPlaying(flag) {
+    state.playing = flag;
+    dom.playIcon.textContent = flag ? '❚❚' : '▶';
+    dom.playLabel.textContent = flag ? '暂停演进' : '自动演进';
+  }
+
+  function jumpToStage(idx) {
+    const prevIdx = state.stageIdx;
+    state.u = STAGES[idx].uAnchor;
+    // 若已在第 6 幕再次点击重返，重新触发自日光骤返幽暗的暗盲体验
+    if (idx === 5 && prevIdx === 5 && state.eyeAdapt < 0.45) {
+      state.eyeAdapt = 0.94;
+    }
+    // 若已在第 3 幕再次点击，重新触发出洞强光致盲体验
+    if (idx === 2 && prevIdx === 2 && state.eyeAdapt > 0.65) {
+      state.eyeAdapt = 0.16;
+    }
+    syncStageUI();
+  }
+
+  // 事件监听
+  dom.opticsToggle.addEventListener('click', () => {
+    dom.opticsPanel.classList.toggle('collapsed');
+  });
+
+  dom.ctrlFireX.addEventListener('input', (e) => {
+    state.fireX = parseFloat(e.target.value);
+    state.hasDraggedFire = true;
+    syncOpticsReadouts();
+  });
+
+  dom.ctrlFireY.addEventListener('input', (e) => {
+    state.fireY = parseFloat(e.target.value);
+    state.hasDraggedFire = true;
+    syncOpticsReadouts();
+  });
+
+  dom.ctrlFireLum.addEventListener('input', (e) => {
+    state.fireLum = parseFloat(e.target.value);
+    syncOpticsReadouts();
+  });
+
+  dom.ctrlSpeed.addEventListener('input', (e) => {
+    state.paradeSpeed = parseFloat(e.target.value);
+    syncOpticsReadouts();
+  });
+
+  dom.btnViewCross.addEventListener('click', () => setViewMode('cross'));
+  dom.btnViewFirst.addEventListener('click', () => setViewMode('first'));
+
+  dom.btnRays.addEventListener('click', () => {
+    state.showRays = !state.showRays;
+    dom.btnRays.classList.toggle('active', state.showRays);
+  });
+
+  dom.btnEcho.addEventListener('click', () => {
+    state.showEcho = !state.showEcho;
+    dom.btnEcho.classList.toggle('active', state.showEcho);
+  });
+
+  dom.btnReset.addEventListener('click', () => {
+    state.fireX = 555;
+    state.fireY = 175;
+    state.fireLum = 0.85;
+    state.paradeSpeed = 1.0;
+    state.u = 0.04;
+    state.eyeAdapt = 0.11;
+    state.showRays = true;
+    state.showEcho = true;
+    setPlaying(false);
+    dom.btnRays.classList.add('active');
+    dom.btnEcho.classList.add('active');
+    syncOpticsReadouts();
+    syncStageUI();
+  });
+
+  dom.btnPlay.addEventListener('click', () => {
+    if (!state.playing && state.u >= 0.995) {
+      state.u = 0.0;
+      state.eyeAdapt = 0.11;
+    }
+    setPlaying(!state.playing);
+  });
+
+  dom.journeyRange.addEventListener('input', (e) => {
+    setPlaying(false);
+    state.u = parseFloat(e.target.value);
+    syncStageUI();
+  });
+
+  dom.stageNodes.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setPlaying(false);
+      jumpToStage(parseInt(btn.dataset.stage, 10));
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.code === 'Space') e.target.blur();
+      else return;
+    }
+    if (e.key >= '1' && e.key <= '6') {
+      setPlaying(false);
+      jumpToStage(parseInt(e.key, 10) - 1);
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      dom.btnPlay.click();
+    } else if (e.key === 'v' || e.key === 'V') {
+      setViewMode(state.viewMode === 'cross' ? 'first' : 'cross');
+    } else if (e.key === 'r' || e.key === 'R') {
+      dom.btnRays.click();
+    }
+  });
+
+  // 器具列表实时位置计算（沿矮墙 Z 轴循环行进）
+  function getActiveArtifacts() {
+    const list = [];
+    const count = ARTIFACT_TYPES.length;
+    for (let i = 0; i < count; i++) {
+      const base = ARTIFACT_TYPES[i];
+      // z 在 [-0.15, 1.15] 循环，确保平滑出入洞壁视域
+      const raw = (state.paradePhase + i / count) % 1;
+      const z = -0.14 + raw * 1.28;
+      list.push({
+        index: i,
+        id: base.id,
+        name: base.name,
+        speaking: base.speaking,
+        h: base.h,
+        x: ARTIFACT_X,
+        y: base.baseY,
+        z
+      });
+    }
+    return list;
+  }
+
+  // 精确三维点光源投射到 X=0 岩壁平面
+  function projectShadowOnWall(art, jitterX, jitterY) {
+    const fx = state.fireX + jitterX;
+    const fy = state.fireY + jitterY;
+    const fz = state.fireZ;
+    const t = fx / Math.max(45, fx - art.x);
+    const ywBase = fy + t * (art.y - fy);
+    const zw = fz + t * (art.z - fz);
+    const ywTop = fy + t * (art.y + art.h - fy);
+    return { t, ywBase, ywTop, zw };
+  }
+
+  // 触发一次持器者发声与岩壁回声
+  function triggerEcho(art) {
+    if (!art) return;
+    const proj = projectShadowOnWall(art, 0, 0);
+    if (proj.zw < -0.08 || proj.zw > 1.08) return;
+    state.echoes.push({
+      artIndex: art.index,
+      artName: art.name,
+      srcX: art.x,
+      srcY: art.y - 26,
+      srcZ: art.z,
+      bornAt: state.time
+    });
+    if (state.echoes.length > 6) state.echoes.shift();
+  }
+
+  // 悬停提示控制
+  function showHoverTip(sx, sy, head, body) {
+    dom.tipHead.textContent = head;
+    dom.tipBody.textContent = body;
+    dom.hoverTip.style.left = `${clamp(sx, 145, vw - 145)}px`;
+    dom.hoverTip.style.top = `${clamp(sy, 72, vh - 120)}px`;
+    dom.hoverTip.classList.add('visible');
+  }
+
+  function hideHoverTip() {
+    dom.hoverTip.classList.remove('visible');
+  }
+
+  // 画布交互：拖曳篝火、点击器具触发回声、悬停地标说明
+  function getFireWorldPos() {
+    return projectCave(state.fireX, state.fireY, state.fireZ);
+  }
+
+  function hitTestLandmarks(wx, wy) {
+    const fireP = getFireWorldPos();
+    if (Math.hypot(wx - fireP.x, wy - fireP.y) < 42) {
+      return {
+        type: 'fire',
+        head: '篝火 · πῦρ（可拖曳）',
+        body: '高于并位于受缚者身后的可见光源；拖曳它可实时改变岩壁投影的大小与倾角。'
+      };
+    }
+
+    // 检测当前行进的器具
+    const arts = getActiveArtifacts();
+    for (const a of arts) {
+      if (a.z < 0.04 || a.z > 0.96) continue;
+      const p = projectCave(a.x, a.y + a.h * 0.5, a.z);
+      if (Math.hypot(wx - p.x, wy - p.y) < 32) {
+        return {
+          type: 'artifact',
+          artifact: a,
+          head: `${a.name} · σκεύη（点击发声）`,
+          body: '持器者在矮墙后高举的木石器物，是洞外自然万物的摹本，亦是洞壁投影之源。'
+        };
+      }
+    }
+
+    // 静态关键地标
+    if (wx > 70 && wx < 220 && wy > 320 && wy < 730) {
+      return {
+        type: 'wall',
+        head: '投影岩壁 · 影像（εἰκασία）',
+        body: '受缚者自幼凝视的唯一界面：火光将器具之影投射其上，回声亦仿佛自影中传出。'
+      };
+    }
+    if (wx > 270 && wx < 420 && wy > 610 && wy < 735) {
+      return {
+        type: 'prisoners',
+        head: '受缚者 · δεσμῶται',
+        body: '头颈与双腿皆受枷锁束缚，只能直视前方岩壁，无从回首察看背后的火与器物。'
+      };
+    }
+    if (wx > 410 && wx < 540 && wy > 515 && wy < 685) {
+      return {
+        type: 'parapet',
+        head: '矮墙 · τειχίον',
+        body: '形如木偶戏艺人身前的隔屏：隐去持器者身躯，只留高举过墙的器物投下暗影。'
+      };
+    }
+    if (wx > 745 && wx < 1020 && wy > 310 && wy < 595) {
+      return {
+        type: 'ascent',
+        head: '陡峭坡道 · ἀνάβασις',
+        body: '崎岖陡峭的攀升之路；被强行引向洞口日光的过程伴随着剧痛与眩晕。'
+      };
+    }
+    if (wx > 1070 && wx < 1335 && wy > 368 && wy < 462) {
+      return {
+        type: 'water',
+        head: '水中倒影 · 推论（διάνοια）',
+        body: '初出洞口难以直视烈日，必先借地上阴影与水中倒影缓冲视觉，再观万物本身。'
+      };
+    }
+    if (wx > 1320 && wx < 1530 && wy > 255 && wy < 405) {
+      return {
+        type: 'reals',
+        head: '洞外实物 · αὐτά',
+        body: '真实生长的草木与生灵，洞内矮墙上的木石器物不过是对它们的仿造。'
+      };
+    }
+    if (Math.hypot(wx - 1435, wy - 146) < 72) {
+      return {
+        type: 'sun',
+        head: '太阳 · 善的理念（ἡ τοῦ ἀγαθοῦ ἰδέα）',
+        body: '最后方能直视的本源之光：它既支配可见界的四季与光影，亦喻示可知界真理之源。'
+      };
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const w = screenToWorld(e.clientX, e.clientY);
+    if (state.viewMode === 'first') {
+      // 亲历视角点击岩壁触发最近器具回声
+      const arts = getActiveArtifacts().filter(a => a.z > 0.25 && a.z < 0.78);
+      if (arts.length) {
+        arts.sort((a, b) => Math.abs(a.z - 0.5) - Math.abs(b.z - 0.5));
+        triggerEcho(arts[0]);
+      }
+      return;
+    }
+
+    const hit = hitTestLandmarks(w.x, w.y);
+    if (hit && hit.type === 'fire') {
+      state.draggingFire = true;
+      state.hasDraggedFire = true;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+      hideHoverTip();
+      return;
+    }
+    if (hit && hit.type === 'artifact') {
+      triggerEcho(hit.artifact);
+      return;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    state.mouseScreenX = e.clientX;
+    state.mouseScreenY = e.clientY;
+    state.mouseNormX = (e.clientX / Math.max(1, vw)) * 2 - 1;
+    state.mouseNormY = (e.clientY / Math.max(1, vh)) * 2 - 1;
+
+    if (state.viewMode === 'first') {
+      canvas.style.cursor = state.stageIdx === 0 || state.stageIdx === 5 ? 'pointer' : 'default';
+      return;
+    }
+
+    const w = screenToWorld(e.clientX, e.clientY);
+    if (state.draggingFire) {
+      const newFx = clamp(w.x - CAVE_OX - DZ_X * state.fireZ, 435, 645);
+      const newFy = clamp(CAVE_OY - DZ_Y * state.fireZ - w.y, 115, 248);
+      state.fireX = newFx;
+      state.fireY = newFy;
+      syncOpticsReadouts();
+      return;
+    }
+
+    const hit = hitTestLandmarks(w.x, w.y);
+    state.hoverTarget = hit;
+    if (hit) {
+      canvas.style.cursor = hit.type === 'fire' ? 'grab' : (hit.type === 'artifact' ? 'pointer' : 'default');
+      showHoverTip(e.clientX, e.clientY, hit.head, hit.body);
+    } else {
+      canvas.style.cursor = 'default';
+      hideHoverTip();
+    }
+  });
+
+  function stopDrag(e) {
+    if (state.draggingFire) {
+      state.draggingFire = false;
+      canvas.style.cursor = 'default';
+      if (e && e.pointerId !== undefined) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', stopDrag);
+  canvas.addEventListener('pointercancel', stopDrag);
+  canvas.addEventListener('pointerleave', () => {
+    if (!state.draggingFire) {
+      state.hoverTarget = null;
+      hideHoverTip();
+    }
+  });
+
+  // =========================================================================
+  // 精致矢量剪影绘制：木石器具与自然万物（局部坐标系：原点在底部中心，y 负向上）
+  // =========================================================================
+  function drawArtifactSilhouette(c, id, h) {
+    const s = h / 64;
+    c.save();
+    c.scale(s, s);
+    c.beginPath();
+
+    if (id === 'amphora') {
+      // 古希腊双耳双足陶瓶
+      c.moveTo(-10, 0);
+      c.lineTo(10, 0);
+      c.lineTo(6, -5);
+      c.bezierCurveTo(18, -14, 21, -33, 10, -45);
+      c.lineTo(9, -54);
+      c.lineTo(13, -58);
+      c.lineTo(-13, -58);
+      c.lineTo(-9, -54);
+      c.lineTo(-10, -45);
+      c.bezierCurveTo(-21, -33, -18, -14, -6, -5);
+      c.closePath();
+      c.fill();
+      // 精致双耳
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.moveTo(9, -51);
+      c.bezierCurveTo(22, -52, 23, -36, 14, -32);
+      c.moveTo(-9, -51);
+      c.bezierCurveTo(-22, -52, -23, -36, -14, -32);
+      c.stroke();
+    } else if (id === 'statue') {
+      // 古希腊立人雕像（长袍与举手姿态）
+      c.moveTo(-9, 0);
+      c.lineTo(10, 0);
+      c.lineTo(8, -18);
+      c.bezierCurveTo(13, -28, 13, -40, 10, -47);
+      // 举起的右臂
+      c.lineTo(22, -56);
+      c.lineTo(19, -60);
+      c.lineTo(7, -51);
+      // 头部
+      c.lineTo(5, -54);
+      c.arc(0, -59, 6.2, 0.25 * Math.PI, -1.25 * Math.PI, true);
+      c.lineTo(-7, -51);
+      // 左肩披风垂落
+      c.bezierCurveTo(-15, -45, -16, -24, -10, -14);
+      c.closePath();
+      c.fill();
+    } else if (id === 'stag') {
+      // 昂首跃鹿（修长鹿角极易在洞壁投下惊人剪影）
+      // 躯干与四肢
+      c.moveTo(-18, 0);
+      c.lineTo(-14, 0);
+      c.lineTo(-11, -18);
+      c.lineTo(-6, -20);
+      c.lineTo(-4, -2);
+      c.lineTo(0, -2);
+      c.lineTo(0, -21);
+      c.lineTo(10, -22);
+      c.lineTo(14, 0);
+      c.lineTo(18, 0);
+      c.lineTo(16, -22);
+      c.bezierCurveTo(21, -27, 22, -35, 16, -38);
+      // 脖颈与头
+      c.lineTo(21, -50);
+      c.lineTo(29, -49);
+      c.lineTo(28, -45);
+      c.lineTo(20, -44);
+      c.lineTo(14, -33);
+      c.bezierCurveTo(4, -36, -8, -35, -17, -30);
+      c.lineTo(-22, -33);
+      c.lineTo(-20, -26);
+      c.closePath();
+      c.fill();
+      // 分叉鹿角
+      c.lineWidth = 2.4;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(19, -51);
+      c.lineTo(14, -64);
+      c.moveTo(16, -57);
+      c.lineTo(23, -63);
+      c.moveTo(15, -60);
+      c.lineTo(8, -62);
+      c.stroke();
+    } else if (id === 'owl') {
+      // 雅典娜猫头鹰（展翼栖枝）
+      c.moveTo(-4, 0);
+      c.lineTo(4, 0);
+      c.lineTo(6, -12);
+      // 右翼微张
+      c.bezierCurveTo(18, -17, 25, -29, 20, -40);
+      c.bezierCurveTo(14, -40, 11, -43, 9, -48);
+      // 头与耳羽
+      c.lineTo(10, -56);
+      c.lineTo(4, -52);
+      c.lineTo(-4, -52);
+      c.lineTo(-10, -56);
+      c.lineTo(-9, -48);
+      // 左翼
+      c.bezierCurveTo(-11, -43, -14, -40, -20, -40);
+      c.bezierCurveTo(-25, -29, -18, -17, -6, -12);
+      c.closePath();
+      c.fill();
+    } else {
+      // 橄榄枝冠树影
+      c.moveTo(-4, 0);
+      c.lineTo(4, 0);
+      c.bezierCurveTo(3, -18, 6, -30, 14, -42);
+      c.lineTo(10, -44);
+      c.bezierCurveTo(3, -34, 1, -26, 0, -26);
+      c.bezierCurveTo(-2, -36, -7, -46, -14, -50);
+      c.lineTo(-17, -47);
+      c.bezierCurveTo(-8, -38, -4, -24, -4, 0);
+      c.closePath();
+      c.fill();
+      // 叶片簇
+      const leaves = [
+        [0, -54, 11, 6, 0.1],
+        [-14, -46, 10, 5.5, -0.5],
+        [14, -42, 10, 5.5, 0.45],
+        [-8, -34, 9, 5, -0.3],
+        [9, -30, 9, 5, 0.35],
+        [0, -42, 12, 6, 0]
+      ];
+      for (const [lx, ly, rx, ry, rot] of leaves) {
+        c.beginPath();
+        c.ellipse(lx, ly, rx, ry, rot, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    c.restore();
+  }
+
+  // =========================================================================
+  // 主角灵魂轨迹计算（覆盖全六幕空间路径、朝向与光照强度）
+  // =========================================================================
+  function getSoulPose(u) {
+    // 关键路径点（世界 2D 坐标 sx, sy）
+    const seatP = projectCave(PRISONER_X, 0, 0.50);         // (328, 695)
+    const turnP = projectCave(248, 4, 0.50);                // (378, 691)
+    const walkBase = { x: 755, y: 582 };                    // 陡坡底
+    const mouthP = { x: 992, y: 354 };                      // 洞口边缘
+    const waterP = { x: 1122, y: 382 };                     // 水池边
+    const summitP = { x: 1295, y: 364 };                    // 东坡向日处
+    const returnStand = projectCave(232, 0, 0.42);          // 返洞后立于旧伴身旁
+
+    let x = seatP.x, y = seatP.y;
+    let posture = 'seated'; // 'seated' | 'turn' | 'climb' | 'lookWater' | 'lookSun' | 'return'
+    let facing = -1;        // -1 向左(洞壁), +1 向右(火/洞口/太阳)
+    let targetLum = 0.08 + state.fireLum * 0.06;
+    let sunAltitudeBlend = 0.55; // 控制洞外天空明暗（第4幕星月清澄，第5幕朝阳盛明）
+
+    if (u < 0.165) {
+      // 第一幕：洞底受缚
+      x = seatP.x;
+      y = seatP.y;
+      posture = 'seated';
+      facing = -1;
+      targetLum = 0.06 + state.fireLum * 0.07;
+      sunAltitudeBlend = 0.58;
+    } else if (u < 0.34) {
+      // 第二幕：解缚转身望火
+      const t = smoothstep(0.165, 0.34, u);
+      x = lerp(seatP.x, turnP.x + 28, t);
+      y = lerp(seatP.y, turnP.y, t);
+      posture = 'turn';
+      facing = 1;
+      targetLum = lerp(0.14, 0.34 + state.fireLum * 0.38, smoothstep(0.17, 0.27, u));
+      sunAltitudeBlend = 0.62;
+    } else if (u < 0.525) {
+      // 第三幕：陡峭攀升出洞口
+      const t = (u - 0.34) / (0.525 - 0.34);
+      if (t < 0.32) {
+        const k = smoothstep(0, 0.32, t);
+        x = lerp(turnP.x + 28, walkBase.x, k);
+        y = lerp(turnP.y, walkBase.y, k);
+      } else {
+        const k = smoothstep(0.32, 1.0, t);
+        x = lerp(walkBase.x, mouthP.x, k);
+        y = lerp(walkBase.y, mouthP.y, k);
+      }
+      posture = 'climb';
+      facing = 1;
+      targetLum = lerp(0.55, 0.98, smoothstep(0.25, 0.88, t));
+      sunAltitudeBlend = lerp(0.65, 0.85, t);
+    } else if (u < 0.71) {
+      // 第四幕：洞外水影、实物与夜空星月
+      const t = (u - 0.525) / (0.71 - 0.525);
+      x = lerp(mouthP.x, waterP.x + 56, smoothstep(0, 1, t));
+      y = lerp(mouthP.y, waterP.y, smoothstep(0, 0.65, t));
+      posture = 'lookWater';
+      facing = 1;
+      // 柔和的暮色/星月适应光强
+      targetLum = lerp(0.86, 0.54, smoothstep(0.0, 0.45, t)) + 0.14 * smoothstep(0.65, 1.0, t);
+      // 在第4幕呈现深邃澄净的星月夜空，随后向第5幕破晓升温
+      sunAltitudeBlend = lerp(0.72, 0.14, smoothstep(0.0, 0.38, t)) + 0.48 * smoothstep(0.72, 1.0, t);
+    } else if (u < 0.875) {
+      // 第五幕：直视太阳本身（善的理念）
+      const t = (u - 0.71) / (0.875 - 0.71);
+      x = lerp(waterP.x + 56, summitP.x, smoothstep(0, 0.75, t));
+      y = lerp(waterP.y, summitP.y, smoothstep(0, 0.75, t));
+      posture = 'lookSun';
+      facing = 1;
+      targetLum = lerp(0.74, 1.0, smoothstep(0, 0.45, t));
+      sunAltitudeBlend = lerp(0.62, 1.0, smoothstep(0, 0.4, t));
+    } else {
+      // 第六幕：重返洞穴（骤然坠回幽暗）
+      const t = (u - 0.875) / (1.0 - 0.875);
+      if (t < 0.42) {
+        const k = smoothstep(0, 0.42, t);
+        x = lerp(summitP.x, mouthP.x, k);
+        y = lerp(summitP.y, mouthP.y, k);
+      } else {
+        const k = smoothstep(0.42, 0.92, t);
+        x = lerp(mouthP.x, returnStand.x, k);
+        y = lerp(mouthP.y, returnStand.y, k);
+      }
+      posture = 'return';
+      facing = -1;
+      targetLum = lerp(0.92, 0.08 + state.fireLum * 0.06, smoothstep(0.32, 0.74, t));
+      sunAltitudeBlend = lerp(0.95, 0.65, smoothstep(0, 0.6, t));
+    }
+
+    return {
+      x, y, posture, facing,
+      targetLum: clamp(targetLum, 0.06, 1.0),
+      sunAltitudeBlend: clamp(sunAltitudeBlend, 0.08, 1.0)
+    };
+  }
+
+  // =========================================================================
+  // 洞壁多边形路径（用于精确裁剪三维投射影子）
+  // =========================================================================
+  function defineWallClipPath(c) {
+    const p0 = projectCave(0, 0, 0);
+    const p1 = projectCave(0, 0, 1);
+    const p2 = projectCave(0, WALL_H, 1);
+    const p3 = projectCave(0, WALL_H, 0);
+    c.beginPath();
+    c.moveTo(p0.x - 4, p0.y + 4);
+    c.lineTo(p1.x + 2, p1.y + 2);
+    c.lineTo(p2.x + 2, p2.y - 6);
+    c.lineTo(p3.x - 4, p3.y - 4);
+    c.closePath();
+  }
+
+  // =========================================================================
+  // 渲染：全览剖面视角（Cross-Section View）
+  // =========================================================================
+  function renderCrossSection(soul, flickerX, flickerY, flickerLum) {
+    const skyLight = soul.sunAltitudeBlend;
+    const sunX = 1435;
+    const sunY = 146;
+
+    // --- 1. 洞外天穹背景（全屏延伸无黑边） ---
+    const skyGrad = ctx.createLinearGradient(900, -120, 1520, 560);
+    const rTop = Math.round(lerp(7, 22, skyLight));
+    const gTop = Math.round(lerp(13, 32, skyLight));
+    const bTop = Math.round(lerp(28, 54, skyLight));
+    const rMid = Math.round(lerp(16, 56, skyLight));
+    const gMid = Math.round(lerp(28, 66, skyLight));
+    const bMid = Math.round(lerp(56, 86, skyLight));
+    const rHor = Math.round(lerp(25, 118, skyLight));
+    const gHor = Math.round(lerp(42, 95, skyLight));
+    const bHor = Math.round(lerp(74, 72, skyLight));
+
+    skyGrad.addColorStop(0, `rgb(${rTop},${gTop},${bTop})`);
+    skyGrad.addColorStop(0.56, `rgb(${rMid},${gMid},${bMid})`);
+    skyGrad.addColorStop(1, `rgb(${rHor},${gHor},${bHor})`);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(-500, -300, WORLD_W + 1000, WORLD_H + 600);
+
+    // 璀璨星辰与弯月（第4幕星月推论阶段最澄澈，其余时刻隐约可见）
+    const nightVis = clamp(1.12 - skyLight * 0.92, 0.14, 1.0);
+    ctx.save();
+    for (const st of stars) {
+      const tw = 0.55 + 0.45 * Math.sin(state.time * st.speed + st.phase);
+      ctx.globalAlpha = nightVis * tw * 0.88;
+      ctx.fillStyle = st.tint;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 细微星座连线（第4幕显影，呼应数学天文学/推论）
+    if (nightVis > 0.35) {
+      ctx.strokeStyle = `rgba(176, 212, 255, ${(nightVis - 0.35) * 0.28})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(1065, 115); ctx.lineTo(1118, 92); ctx.lineTo(1165, 124); ctx.lineTo(1218, 102);
+      ctx.moveTo(1118, 92); ctx.lineTo(1142, 166);
+      ctx.stroke();
+
+      // 银色新月（ἄστρα καὶ σελήνη）
+      const moonX = 1196, moonY = 128;
+      ctx.globalAlpha = nightVis * 0.95;
+      const moonHalo = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 52);
+      moonHalo.addColorStop(0, 'rgba(218, 236, 255, 0.36)');
+      moonHalo.addColorStop(1, 'rgba(218, 236, 255, 0)');
+      ctx.fillStyle = moonHalo;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 52, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e7f1ff';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgb(${rTop + 5},${gTop + 8},${bTop + 14})`;
+      ctx.beginPath();
+      ctx.arc(moonX + 6.5, moonY - 3.5, 13.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // --- 2. 太阳 · 善的理念（ἡ τοῦ ἀγαθοῦ ἰδέα） ---
+    const sunPower = lerp(0.32, 1.0, skyLight);
+    ctx.save();
+    // 宏大日冕光晕
+    const sunHalo = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 310);
+    sunHalo.addColorStop(0, `rgba(255, 248, 220, ${0.88 * sunPower})`);
+    sunHalo.addColorStop(0.18, `rgba(255, 212, 122, ${0.42 * sunPower})`);
+    sunHalo.addColorStop(0.52, `rgba(235, 162, 72, ${0.14 * sunPower})`);
+    sunHalo.addColorStop(1, 'rgba(235, 162, 72, 0)');
+    ctx.fillStyle = sunHalo;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 310, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 精微几何日轮与旋转光丝（第5幕直视太阳时愈加庄严澄明）
+    const ringAlpha = 0.14 + 0.32 * smoothstep(0.68, 0.82, state.u);
+    ctx.strokeStyle = `rgba(255, 230, 168, ${ringAlpha * sunPower})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([3, 7]);
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 64, state.time * 0.08, state.time * 0.08 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 放射光芒
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    ctx.rotate(state.time * 0.04);
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const len = (i % 2 === 0 ? 92 : 64) * (0.85 + 0.15 * Math.sin(state.time * 1.4 + i));
+      ctx.strokeStyle = `rgba(255, 232, 170, ${(i % 2 === 0 ? 0.26 : 0.14) * sunPower})`;
+      ctx.lineWidth = i % 2 === 0 ? 1.4 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * 28, Math.sin(ang) * 28);
+      ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 太阳本体
+    const sunCore = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 27);
+    sunCore.addColorStop(0, '#fffef6');
+    sunCore.addColorStop(0.65, `rgba(255, 236, 174, ${0.95 * sunPower + 0.05})`);
+    sunCore.addColorStop(1, `rgba(255, 198, 102, ${0.2 * sunPower})`);
+    ctx.fillStyle = sunCore;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 27, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 倾泻入洞口的体积日光束
+    const beamGrad = ctx.createLinearGradient(sunX - 180, sunY + 40, 815, 520);
+    beamGrad.addColorStop(0, `rgba(255, 234, 178, ${0.15 * sunPower})`);
+    beamGrad.addColorStop(0.55, `rgba(248, 215, 146, ${0.08 * sunPower})`);
+    beamGrad.addColorStop(1, 'rgba(248, 215, 146, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(sunX - 40, sunY + 22);
+    ctx.lineTo(1008, 304);
+    ctx.lineTo(800, 520);
+    ctx.lineTo(885, 560);
+    ctx.lineTo(1080, 392);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // --- 3. 洞外原野、水面镜池与真实万物 ---
+    drawOutsideWorld(skyLight, sunX, sunY, sunPower);
+
+    // --- 4. 地下山体剖面与洞穴岩壁结构 ---
+    drawMountainAndCaveShell(sunPower, flickerLum);
+
+    // --- 5. 左壁投影岩壁 + 实时三维投影影子 + 回声波 ---
+    const activeArts = getActiveArtifacts();
+    drawShadowWallAndProjections(activeArts, flickerX, flickerY, flickerLum);
+
+    // --- 6. 持器者、木石器具与矮墙（按 Z 深度从里向外绘制） ---
+    drawWalkwayAndParapet(activeArts, flickerLum);
+
+    // --- 7. 洞内篝火（可拖曳交互光源） ---
+    drawCaveFire(flickerX, flickerY, flickerLum);
+
+    // --- 8. 受缚者群像与主角灵魂 ---
+    drawPrisonersAndSoul(soul, flickerLum);
+
+    // --- 9. 可选光路与存在层级对应线 ---
+    if (state.showRays) {
+      drawOpticalAndOntologicalOverlay(activeArts, flickerX, flickerY, sunX, sunY, skyLight);
+    }
+
+    // --- 10. 飘散微尘与克制的世界空间地标铭牌 ---
+    drawDustAndWorldLabels(soul, skyLight);
+  }
+
+  function drawOutsideWorld(skyLight, sunX, sunY, sunPower) {
+    // 远山剪影
+    ctx.save();
+    ctx.fillStyle = `rgba(${Math.round(lerp(18, 34, skyLight))}, ${Math.round(lerp(27, 41, skyLight))}, ${Math.round(lerp(48, 56, skyLight))}, 0.85)`;
+    ctx.beginPath();
+    ctx.moveTo(950, 410);
+    ctx.quadraticCurveTo(1160, 298, 1340, 336);
+    ctx.quadraticCurveTo(1485, 295, 1750, 348);
+    ctx.lineTo(1750, 520);
+    ctx.lineTo(950, 520);
+    ctx.closePath();
+    ctx.fill();
+
+    // 主草坡地貌（左自洞口 980，中凹为水池 1085..1315，右升为实物高坡 1315..1650）
+    const groundGrad = ctx.createLinearGradient(1000, 340, 1550, 520);
+    groundGrad.addColorStop(0, '#171c28');
+    groundGrad.addColorStop(0.5, '#1d222c');
+    groundGrad.addColorStop(1, '#12151e');
+    ctx.fillStyle = groundGrad;
+    ctx.beginPath();
+    ctx.moveTo(960, 355);
+    ctx.quadraticCurveTo(1045, 368, 1088, 396);
+    ctx.lineTo(1322, 396);
+    ctx.quadraticCurveTo(1375, 366, 1495, 352);
+    ctx.lineTo(1800, 344);
+    ctx.lineTo(1800, 960);
+    ctx.lineTo(920, 960);
+    ctx.closePath();
+    ctx.fill();
+
+    // 向阳坡面微弱金边
+    ctx.strokeStyle = `rgba(246, 212, 142, ${0.18 + 0.25 * sunPower})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(1322, 396);
+    ctx.quadraticCurveTo(1375, 366, 1495, 352);
+    ctx.lineTo(1700, 346);
+    ctx.stroke();
+
+    // 真实地面阴影（由右上太阳向左下方投射到草地）
+    ctx.save();
+    ctx.fillStyle = `rgba(4, 6, 12, ${0.42 + 0.28 * sunPower})`;
+    ctx.beginPath();
+    ctx.ellipse(1346, 384, 48, 6.5, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(1426, 368, 32, 5, -0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 镜面水池（ἐν τοῖς ὕδασι）
+    const poolX = 1088, poolW = 234, poolY = 396, poolH = 44;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(poolX + poolW * 0.5, poolY + 12, poolW * 0.51, 24, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    const waterGrad = ctx.createLinearGradient(poolX, poolY - 12, poolX, poolY + poolH);
+    waterGrad.addColorStop(0, `rgb(${Math.round(lerp(13, 30, skyLight))}, ${Math.round(lerp(24, 42, skyLight))}, ${Math.round(lerp(46, 62, skyLight))})`);
+    waterGrad.addColorStop(1, '#090e1a');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(poolX - 10, poolY - 15, poolW + 20, poolH + 20);
+
+    // 水中倒影：太阳 / 新月 / 真实树木与鹿的轻晃镜像
+    const reflWave = Math.sin(state.time * 2.1) * 1.6;
+    // 太阳水影
+    const sunRefl = ctx.createRadialGradient(1262 + reflWave, poolY + 14, 2, 1262, poolY + 14, 44);
+    sunRefl.addColorStop(0, `rgba(255, 232, 168, ${0.52 * sunPower})`);
+    sunRefl.addColorStop(1, 'rgba(255, 210, 120, 0)');
+    ctx.fillStyle = sunRefl;
+    ctx.fillRect(1180, poolY - 8, 160, 44);
+
+    // 新月与星辰水影（第4幕格外清晰）
+    if (skyLight < 0.65) {
+      ctx.fillStyle = `rgba(220, 236, 255, ${(0.72 - skyLight) * 0.9})`;
+      ctx.beginPath();
+      ctx.ellipse(1196 + reflWave * 0.8, poolY + 13, 9, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 树木与鹿的倒影剪影
+    ctx.save();
+    ctx.translate(1285 + reflWave * 0.6, poolY + 2);
+    ctx.scale(0.82, -0.34);
+    ctx.fillStyle = 'rgba(8, 12, 22, 0.56)';
+    drawRealOliveTree(ctx, 0, 0, state.time, false, sunPower);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(1228 - reflWave * 0.5, poolY + 5);
+    ctx.scale(-0.78, -0.34);
+    ctx.fillStyle = 'rgba(10, 14, 24, 0.52)';
+    ctx.strokeStyle = 'rgba(10, 14, 24, 0.52)';
+    drawArtifactSilhouette(ctx, 'stag', 52);
+    ctx.restore();
+
+    // 水面涟漪高光
+    ctx.strokeStyle = `rgba(218, 234, 255, ${0.14 + 0.12 * Math.sin(state.time * 1.5)})`;
+    ctx.lineWidth = 0.9;
+    for (let i = 0; i < 6; i++) {
+      const ry = poolY + 3 + i * 5.2;
+      const rx = poolX + 26 + ((i * 39 + state.time * 12) % 165);
+      const rw = 16 + (i % 3) * 14;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + rw, ry);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 水池边缘微光
+    ctx.strokeStyle = `rgba(176, 206, 244, ${0.22 + 0.18 * (1 - skyLight * 0.4)})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(poolX + poolW * 0.5, poolY + 12, poolW * 0.51, 24, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 真实自然万物（αὐτά）：摇曳的橄榄树、真实奔鹿与立人
+    drawRealOliveTree(ctx, 1468, 357, state.time, true, sunPower);
+
+    // 真实生灵（跃鹿）
+    ctx.save();
+    ctx.translate(1386, 369);
+    ctx.scale(-1, 1);
+    ctx.fillStyle = '#1b202b';
+    ctx.strokeStyle = '#1b202b';
+    drawArtifactSilhouette(ctx, 'stag', 56);
+    // 太阳金边背光
+    ctx.save();
+    ctx.translate(-1.5, -1);
+    ctx.globalAlpha = 0.45 * sunPower + 0.15;
+    ctx.fillStyle = '#f5d28c';
+    ctx.strokeStyle = '#f5d28c';
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.restore();
+    ctx.restore();
+    // 简洁向日轮廓高光
+    ctx.strokeStyle = `rgba(252, 224, 162, ${0.25 + 0.35 * sunPower})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(1366, 340);
+    ctx.quadraticCurveTo(1382, 333, 1400, 339);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawRealOliveTree(c, x, y, t, withRim, sunPower) {
+    const sway = Math.sin(t * 1.15) * 3.2;
+    c.save();
+    c.translate(x, y);
+
+    // 树干与主枝
+    c.fillStyle = '#191d27';
+    c.beginPath();
+    c.moveTo(-8, 0);
+    c.quadraticCurveTo(-5, -34, -2 + sway * 0.25, -62);
+    c.lineTo(-22 + sway * 0.45, -88);
+    c.lineTo(-16 + sway * 0.45, -91);
+    c.lineTo(1 + sway * 0.3, -68);
+    c.lineTo(20 + sway * 0.5, -90);
+    c.lineTo(25 + sway * 0.5, -86);
+    c.lineTo(6 + sway * 0.25, -58);
+    c.quadraticCurveTo(7, -28, 9, 0);
+    c.closePath();
+    c.fill();
+
+    // 树冠簇
+    const puffs = [
+      [-24 + sway * 0.6, -92, 24, 15],
+      [2 + sway * 0.75, -108, 28, 17],
+      [24 + sway * 0.65, -90, 23, 15],
+      [-4 + sway * 0.55, -86, 26, 15]
+    ];
+    for (const [px, py, rx, ry] of puffs) {
+      c.fillStyle = '#18212b';
+      c.beginPath();
+      c.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
+      c.fill();
+      if (withRim) {
+        c.strokeStyle = `rgba(246, 212, 138, ${0.18 + 0.34 * sunPower})`;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.arc(px, py, rx * 0.82, -Math.PI * 0.85, -Math.PI * 0.15);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  function drawMountainAndCaveShell(sunPower, flickerLum) {
+    // 大地暗岩实体（覆盖左侧整片山体并自然开凿出洞穴与陡峭坡道）
+    ctx.save();
+    ctx.fillStyle = '#090b12';
+    ctx.beginPath();
+    ctx.moveTo(-500, -300);
+    ctx.lineTo(1042, -300);
+    // 洞口上方崖壁轮廓
+    ctx.lineTo(1038, 130);
+    ctx.quadraticCurveTo(1022, 245, 982, 292);
+    // 陡坡顶壁向下延伸入洞穴
+    ctx.lineTo(820, 442);
+    ctx.quadraticCurveTo(750, 465, 695, 360);
+    // 洞穴穹顶向左侧延伸至岩壁顶部
+    ctx.quadraticCurveTo(500, 250, 224, 294);
+    ctx.lineTo(68, 376);
+    ctx.lineTo(68, 738);
+    // 洞底地面一路向右升至矮墙平台与篝火台，再沿陡坡升至洞口
+    ctx.lineTo(426, 738);
+    ctx.lineTo(476, 682);
+    ctx.lineTo(646, 646);
+    ctx.lineTo(772, 594);
+    // 陡峭崎岖的攀升坡道（τραχεῖαν καὶ ἀνάντη）
+    ctx.lineTo(806, 558);
+    ctx.lineTo(834, 536);
+    ctx.lineTo(868, 495);
+    ctx.lineTo(902, 468);
+    ctx.lineTo(938, 424);
+    ctx.lineTo(972, 392);
+    ctx.lineTo(1012, 360);
+    // 洞口右侧山基下垂覆盖底部
+    ctx.lineTo(1088, 396);
+    ctx.lineTo(1800, 396);
+    ctx.lineTo(1800, 1200);
+    ctx.lineTo(-500, 1200);
+    ctx.closePath();
+    ctx.fill();
+
+    // 上层地层微光纹理（增加地质厚重感，绝不喧宾夺主）
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-200, -100);
+    ctx.lineTo(1030, -100);
+    ctx.lineTo(982, 292);
+    ctx.lineTo(820, 442);
+    ctx.quadraticCurveTo(750, 465, 695, 360);
+    ctx.quadraticCurveTo(500, 250, 224, 294);
+    ctx.lineTo(68, 376);
+    ctx.lineTo(-200, 376);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.strokeStyle = 'rgba(136, 152, 184, 0.055)';
+    ctx.lineWidth = 1.2;
+    for (const line of rockStrata) {
+      ctx.beginPath();
+      line.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 洞穴内部空间填充（幽暗基底 + 篝火暖漫射 + 洞口微弱天光）
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(68, 376);
+    ctx.lineTo(224, 294);
+    ctx.quadraticCurveTo(500, 250, 695, 360);
+    ctx.quadraticCurveTo(750, 465, 820, 442);
+    ctx.lineTo(982, 292);
+    ctx.lineTo(1012, 360);
+    ctx.lineTo(972, 392);
+    ctx.lineTo(938, 424);
+    ctx.lineTo(902, 468);
+    ctx.lineTo(868, 495);
+    ctx.lineTo(834, 536);
+    ctx.lineTo(806, 558);
+    ctx.lineTo(772, 594);
+    ctx.lineTo(646, 646);
+    ctx.lineTo(476, 682);
+    ctx.lineTo(426, 738);
+    ctx.lineTo(68, 738);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.fillStyle = '#0c0d14';
+    ctx.fillRect(50, 240, 990, 520);
+
+    // 篝火在洞顶与洞底的暖光晕染
+    const fp = getFireWorldPos();
+    const glowR = 460 * (0.72 + 0.35 * flickerLum);
+    const cavFire = ctx.createRadialGradient(fp.x, fp.y, 12, fp.x, fp.y, glowR);
+    cavFire.addColorStop(0, `rgba(255, 166, 74, ${0.34 * flickerLum})`);
+    cavFire.addColorStop(0.35, `rgba(218, 108, 38, ${0.16 * flickerLum})`);
+    cavFire.addColorStop(0.75, `rgba(130, 62, 26, ${0.05 * flickerLum})`);
+    cavFire.addColorStop(1, 'rgba(12, 13, 20, 0)');
+    ctx.fillStyle = cavFire;
+    ctx.fillRect(50, 240, 990, 520);
+
+    // 洞口溢入陡坡的冷暖混合天光
+    const mouthGlow = ctx.createRadialGradient(996, 332, 10, 960, 380, 270);
+    mouthGlow.addColorStop(0, `rgba(255, 236, 186, ${0.42 * sunPower})`);
+    mouthGlow.addColorStop(0.45, `rgba(180, 198, 224, ${0.14 * sunPower})`);
+    mouthGlow.addColorStop(1, 'rgba(12, 13, 20, 0)');
+    ctx.fillStyle = mouthGlow;
+    ctx.fillRect(680, 260, 360, 350);
+
+    // 洞底石阶微光轮廓
+    const f0 = projectCave(0, 0, 0);
+    const f1 = projectCave(0, 0, 1);
+    const f2 = projectCave(315, 0, 1);
+    const f3 = projectCave(315, 0, 0);
+    ctx.fillStyle = 'rgba(26, 24, 30, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(f0.x, f0.y);
+    ctx.lineTo(f1.x, f1.y);
+    ctx.lineTo(f2.x, f2.y);
+    ctx.lineTo(f3.x, f3.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 陡峭坡道石阶高光
+    ctx.strokeStyle = `rgba(232, 208, 166, ${0.18 + 0.22 * sunPower})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(772, 594);
+    ctx.lineTo(806, 558);
+    ctx.lineTo(834, 536);
+    ctx.lineTo(868, 495);
+    ctx.lineTo(902, 468);
+    ctx.lineTo(938, 424);
+    ctx.lineTo(972, 392);
+    ctx.lineTo(1012, 360);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // 洞穴剖面精致描边
+    ctx.strokeStyle = 'rgba(220, 196, 162, 0.14)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(68, 376);
+    ctx.lineTo(224, 294);
+    ctx.quadraticCurveTo(500, 250, 695, 360);
+    ctx.quadraticCurveTo(750, 465, 820, 442);
+    ctx.lineTo(982, 292);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShadowWallAndProjections(arts, flickerX, flickerY, flickerLum) {
+    ctx.save();
+    defineWallClipPath(ctx);
+    ctx.clip();
+
+    const p0 = projectCave(0, 0, 0);
+    const p2 = projectCave(0, WALL_H, 1);
+
+    // 岩壁受光面：由篝火距离与明度实时决定亮度与光心
+    const distNorm = clamp((state.fireX - 420) / 240, 0, 1);
+    const wallBright = flickerLum * lerp(1.18, 0.72, distNorm);
+    const wallCenter = projectCave(0, state.fireY * 0.92, state.fireZ);
+
+    const wallGrad = ctx.createRadialGradient(
+      wallCenter.x, wallCenter.y, 12,
+      wallCenter.x, wallCenter.y, 260
+    );
+    wallGrad.addColorStop(0, `rgba(${Math.round(132 * wallBright)}, ${Math.round(86 * wallBright)}, ${Math.round(52 * wallBright)}, 0.96)`);
+    wallGrad.addColorStop(0.55, `rgba(${Math.round(68 * wallBright)}, ${Math.round(45 * wallBright)}, ${Math.round(33 * wallBright)}, 0.96)`);
+    wallGrad.addColorStop(1, 'rgba(18, 16, 22, 0.98)');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(p0.x - 10, p2.y - 10, 200, 460);
+
+    // 岩壁石粒肌理
+    for (const sp of wallSpeckles) {
+      const pt = projectCave(0, sp.y, sp.z);
+      ctx.fillStyle = sp.light
+        ? `rgba(255, 204, 148, ${sp.alpha * wallBright})`
+        : `rgba(4, 5, 10, ${sp.alpha * 1.4})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 矮墙边缘投射到岩壁下方的水平暗带（正如木偶戏隔屏之影）
+    const tParapet = state.fireX / Math.max(40, state.fireX - PARAPET_X);
+    const yParapetShadow = clamp(state.fireY + tParapet * (124 - state.fireY), -40, WALL_H);
+    const ps0 = projectCave(0, 0, 0);
+    const ps1 = projectCave(0, 0, 1);
+    const ps2 = projectCave(0, yParapetShadow, 1);
+    const ps3 = projectCave(0, yParapetShadow, 0);
+    ctx.fillStyle = 'rgba(6, 6, 11, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(ps0.x - 4, ps0.y + 4);
+    ctx.lineTo(ps1.x + 4, ps1.y + 4);
+    ctx.lineTo(ps2.x + 4, ps2.y);
+    ctx.lineTo(ps3.x - 4, ps3.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 精确三维透视投射每一个高举过墙的器具之影（半影 + 本影）
+    for (const art of arts) {
+      const proj = projectShadowOnWall(art, flickerX, flickerY);
+      if (proj.zw < -0.35 || proj.zw > 1.35) continue;
+
+      const basePt = projectCave(0, proj.ywBase, proj.zw);
+      const a = DZ_X * proj.t * ARTIFACT_Z_SCALE;
+      const b = -DZ_Y * proj.t * ARTIFACT_Z_SCALE;
+      const d = proj.t;
+
+      // 柔和半影（受火源晃动微微发散）
+      ctx.save();
+      ctx.transform(a * 1.06, b * 1.06, 0, d * 1.04, basePt.x + flickerX * 0.14, basePt.y + 2);
+      ctx.fillStyle = 'rgba(10, 7, 12, 0.34)';
+      ctx.strokeStyle = 'rgba(10, 7, 12, 0.34)';
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+
+      // 深邃本影
+      ctx.save();
+      ctx.transform(a, b, 0, d, basePt.x, basePt.y);
+      ctx.fillStyle = 'rgba(4, 5, 10, 0.88)';
+      ctx.strokeStyle = 'rgba(4, 5, 10, 0.88)';
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+    }
+
+    // 岩壁回声波纹（ἠχώ：声波抵达岩壁后以影子为中心荡开）
+    if (state.showEcho) {
+      for (const ec of state.echoes) {
+        const age = state.time - ec.bornAt;
+        if (age < 0.55 || age > 2.6) continue;
+        const k = (age - 0.55) / 2.05;
+        const art = arts[ec.artIndex];
+        if (!art) continue;
+        const proj = projectShadowOnWall(art, 0, 0);
+        const center = projectCave(0, (proj.ywBase + proj.ywTop) * 0.52, proj.zw);
+        for (let ring = 0; ring < 2; ring++) {
+          const rk = clamp(k - ring * 0.18, 0, 1);
+          if (rk <= 0 || rk >= 1) continue;
+          const r = 10 + rk * 72;
+          ctx.strokeStyle = `rgba(255, 198, 120, ${(1 - rk) * 0.62})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(center.x, center.y, r * 0.55, r, -0.45, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // 岩壁立体外缘微光边
+    ctx.strokeStyle = 'rgba(232, 184, 128, 0.22)';
+    ctx.lineWidth = 1.2;
+    defineWallClipPath(ctx);
+    ctx.stroke();
+  }
+
+  function drawWalkwayAndParapet(arts, flickerLum) {
+    // 走道高台石基
+    const w0 = projectCave(PARAPET_X, 34, 0.02);
+    const w1 = projectCave(PARAPET_X, 34, 0.98);
+    const w2 = projectCave(430, 34, 0.98);
+    const w3 = projectCave(430, 34, 0.02);
+    ctx.fillStyle = '#17161e';
+    ctx.beginPath();
+    ctx.moveTo(w0.x, w0.y);
+    ctx.lineTo(w1.x, w1.y);
+    ctx.lineTo(w2.x, w2.y);
+    ctx.lineTo(w3.x, w3.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 按 Z 从深到浅绘制持器者与高举器具
+    const sorted = arts.slice().sort((a, b) => b.z - a.z);
+    for (const art of sorted) {
+      if (art.z < 0.02 || art.z > 0.98) continue;
+      const foot = projectCave(art.x + 8, 38, art.z);
+      const artBase = projectCave(art.x, art.y, art.z);
+      const isHovered = state.hoverTarget && state.hoverTarget.type === 'artifact' && state.hoverTarget.artifact.index === art.index;
+
+      // 持器者身躯（隐藏在矮墙之后，仅微露背光轮廓）
+      ctx.save();
+      ctx.fillStyle = '#15141c';
+      ctx.strokeStyle = `rgba(255, 168, 86, ${0.22 * flickerLum})`;
+      ctx.lineWidth = 1;
+      // 头部与躯干
+      ctx.beginPath();
+      ctx.arc(foot.x, foot.y - 68, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(foot.x - 9, foot.y);
+      ctx.lineTo(foot.x - 7, foot.y - 56);
+      ctx.lineTo(foot.x + 8, foot.y - 56);
+      ctx.lineTo(foot.x + 10, foot.y);
+      ctx.closePath();
+      ctx.fill();
+      // 高举木杆的手臂与长杆
+      ctx.strokeStyle = 'rgba(205, 164, 118, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(foot.x - 4, foot.y - 48);
+      ctx.lineTo(artBase.x, artBase.y + 4);
+      ctx.stroke();
+
+      // 雕刻器物本体（与墙面保持一致斜二测对齐，右缘受火光暖照）
+      const a = DZ_X * ARTIFACT_Z_SCALE;
+      const b = -DZ_Y * ARTIFACT_Z_SCALE;
+      ctx.save();
+      ctx.transform(a, b, 0, 1, artBase.x, artBase.y);
+      ctx.fillStyle = isHovered ? '#4e3f32' : '#2b2421';
+      ctx.strokeStyle = isHovered ? '#f6d799' : `rgba(255, 178, 98, ${0.42 * flickerLum})`;
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      // 右缘火光勾边
+      ctx.translate(1.8, -0.5);
+      ctx.globalAlpha = 0.35 * flickerLum;
+      ctx.fillStyle = '#ffbe70';
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.restore();
+
+      if (isHovered) {
+        ctx.strokeStyle = 'rgba(246, 215, 153, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(artBase.x, artBase.y - art.h * 0.45, 28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // 声波从持器者向左传向投影岩壁的弧线
+    if (state.showEcho) {
+      for (const ec of state.echoes) {
+        const age = state.time - ec.bornAt;
+        if (age < 0 || age > 0.85) continue;
+        const k = clamp(age / 0.62, 0, 1);
+        const curX = lerp(ec.srcX, 16, k);
+        const pt = projectCave(curX, ec.srcY + 42 * Math.sin(k * Math.PI * 0.4), ec.srcZ);
+        ctx.strokeStyle = `rgba(255, 198, 120, ${(1 - k * 0.6) * 0.7})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 10 + k * 24, Math.PI * 0.68, Math.PI * 1.32);
+        ctx.stroke();
+      }
+    }
+
+    // 矮墙（τειχίον）：绘于持器者之前，严密遮住其身躯、仅露过墙之器物
+    const pBot0 = projectCave(PARAPET_X, 24, 0.02);
+    const pBot1 = projectCave(PARAPET_X, 24, 0.98);
+    const pTop1 = projectCave(PARAPET_X, 124, 0.98);
+    const pTop0 = projectCave(PARAPET_X, 124, 0.02);
+
+    const wallFill = ctx.createLinearGradient(pBot0.x, pTop1.y, pBot1.x, pBot0.y);
+    wallFill.addColorStop(0, '#2a2426');
+    wallFill.addColorStop(1, '#16141a');
+    ctx.fillStyle = wallFill;
+    ctx.beginPath();
+    ctx.moveTo(pBot0.x, pBot0.y);
+    ctx.lineTo(pBot1.x, pBot1.y);
+    ctx.lineTo(pTop1.x, pTop1.y);
+    ctx.lineTo(pTop0.x, pTop0.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 矮墙顶沿石檐受火光暖照
+    ctx.strokeStyle = `rgba(255, 184, 106, ${0.42 * flickerLum})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(pTop0.x, pTop0.y);
+    ctx.lineTo(pTop1.x, pTop1.y);
+    ctx.stroke();
+
+    // 石砌缝隙线
+    ctx.strokeStyle = 'rgba(255, 224, 186, 0.07)';
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 3; r++) {
+      const yR = 24 + r * 25;
+      const a = projectCave(PARAPET_X, yR, 0.02);
+      const b = projectCave(PARAPET_X, yR, 0.98);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+  }
+
+  function drawCaveFire(flickerX, flickerY, flickerLum) {
+    const fp = getFireWorldPos();
+    const isHot = state.draggingFire || (state.hoverTarget && state.hoverTarget.type === 'fire');
+
+    ctx.save();
+    // 抬高石火盆底座
+    ctx.fillStyle = '#1f1b20';
+    ctx.beginPath();
+    ctx.moveTo(fp.x - 28, fp.y + 24);
+    ctx.lineTo(fp.x + 28, fp.y + 24);
+    ctx.lineTo(fp.x + 20, fp.y + 6);
+    ctx.lineTo(fp.x - 20, fp.y + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255, 166, 78, ${0.38 * flickerLum})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 火坛下方石柱承托（清晰呈现火源高度变化）
+    const floorY = 640 - (state.fireX - 435) * 0.22;
+    ctx.fillStyle = 'rgba(22, 19, 24, 0.88)';
+    ctx.beginPath();
+    ctx.moveTo(fp.x - 16, fp.y + 24);
+    ctx.lineTo(fp.x + 16, fp.y + 24);
+    ctx.lineTo(fp.x + 24, Math.max(fp.y + 28, floorY));
+    ctx.lineTo(fp.x - 24, Math.max(fp.y + 28, floorY));
+    ctx.closePath();
+    ctx.fill();
+
+    // 外层热辉
+    const glow = ctx.createRadialGradient(fp.x, fp.y - 12, 4, fp.x, fp.y - 12, 95 * (0.7 + 0.35 * flickerLum));
+    glow.addColorStop(0, `rgba(255, 212, 126, ${0.65 * flickerLum})`);
+    glow.addColorStop(0.35, `rgba(255, 128, 38, ${0.3 * flickerLum})`);
+    glow.addColorStop(1, 'rgba(255, 90, 20, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(fp.x, fp.y - 12, 95 * (0.7 + 0.35 * flickerLum), 0, Math.PI * 2);
+    ctx.fill();
+
+    // 多层灵动火舌
+    const flameH = (32 + 24 * flickerLum);
+    const sway = Math.sin(state.time * 7.5) * 4.5 + flickerX * 0.35;
+
+    // 外焰
+    ctx.fillStyle = 'rgba(235, 92, 24, 0.88)';
+    ctx.beginPath();
+    ctx.moveTo(fp.x - 17, fp.y + 6);
+    ctx.bezierCurveTo(fp.x - 22, fp.y - flameH * 0.45, fp.x - 6 + sway, fp.y - flameH * 0.85, fp.x + sway, fp.y - flameH);
+    ctx.bezierCurveTo(fp.x + 12 + sway * 0.6, fp.y - flameH * 0.72, fp.x + 22, fp.y - flameH * 0.38, fp.x + 17, fp.y + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // 中焰
+    ctx.fillStyle = 'rgba(255, 174, 62, 0.94)';
+    ctx.beginPath();
+    ctx.moveTo(fp.x - 11, fp.y + 5);
+    ctx.bezierCurveTo(fp.x - 14, fp.y - flameH * 0.35, fp.x - 3 + sway * 0.7, fp.y - flameH * 0.68, fp.x + sway * 0.6, fp.y - flameH * 0.76);
+    ctx.bezierCurveTo(fp.x + 9 + sway * 0.4, fp.y - flameH * 0.55, fp.x + 14, fp.y - flameH * 0.3, fp.x + 11, fp.y + 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // 白炽焰心
+    ctx.fillStyle = '#fff5d1';
+    ctx.beginPath();
+    ctx.ellipse(fp.x + sway * 0.25, fp.y - flameH * 0.22, 6.2, flameH * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 飘升火星
+    for (const em of embers) {
+      const cycle = ((state.time * em.speed + em.oy) % 98) / 98;
+      const ex = fp.x + em.ox * (1 - cycle * 0.3) + Math.sin(state.time * 3 + em.phase) * em.sway * cycle;
+      const ey = fp.y - 6 - cycle * (76 + 34 * flickerLum);
+      ctx.fillStyle = `rgba(255, 206, 114, ${(1 - cycle) * 0.85 * flickerLum})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, em.size * (1 - cycle * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 微妙的可拖曳光环（交互提示）
+    ctx.strokeStyle = isHot ? 'rgba(255, 226, 158, 0.82)' : 'rgba(255, 198, 114, 0.26)';
+    ctx.lineWidth = isHot ? 1.5 : 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(fp.x, fp.y - 8, isHot ? 36 : 31 + Math.sin(state.time * 2.5) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (!state.hasDraggedFire && state.stageIdx <= 1) {
+      ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(246, 212, 148, 0.72)';
+      ctx.textAlign = 'center';
+      ctx.fillText('可拖曳火源', fp.x, fp.y + 42);
+    }
+    ctx.restore();
+  }
+
+  function drawSeatedPrisoner(x, y, isEmptySeat, flickerLum, showMocking) {
+    ctx.save();
+    // 石凳与锁链桩
+    ctx.fillStyle = '#1b1a22';
+    ctx.fillRect(x - 14, y - 22, 26, 22);
+    ctx.strokeStyle = 'rgba(190, 178, 166, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - 14, y - 22, 26, 22);
+
+    if (isEmptySeat) {
+      // 挣断后垂落的空铁链
+      ctx.strokeStyle = 'rgba(182, 166, 148, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y - 18);
+      ctx.quadraticCurveTo(x + 14, y - 6, x + 10, y);
+      ctx.moveTo(x - 10, y - 4);
+      ctx.lineTo(x - 18, y);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // 朝向左侧岩壁的微弱凝视视线锥
+    const gaze = ctx.createLinearGradient(x - 12, y - 54, x - 140, y - 72);
+    gaze.addColorStop(0, `rgba(240, 206, 152, ${0.12 * flickerLum})`);
+    gaze.addColorStop(1, 'rgba(240, 206, 152, 0)');
+    ctx.fillStyle = gaze;
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y - 54);
+    ctx.lineTo(x - 135, y - 102);
+    ctx.lineTo(x - 135, y - 24);
+    ctx.closePath();
+    ctx.fill();
+
+    // 受缚者坐姿剪影（面朝左 -X）
+    ctx.fillStyle = '#13141c';
+    ctx.strokeStyle = `rgba(245, 174, 102, ${0.28 * flickerLum})`;
+    ctx.lineWidth = 1.1;
+    // 躯干与双腿
+    ctx.beginPath();
+    ctx.moveTo(x - 16, y);
+    ctx.lineTo(x - 18, y - 22);
+    ctx.lineTo(x - 4, y - 26);
+    ctx.lineTo(x - 5, y - 48);
+    ctx.quadraticCurveTo(x + 6, y - 50, x + 8, y - 34);
+    ctx.lineTo(x + 6, y - 16);
+    ctx.lineTo(x - 10, y - 16);
+    ctx.lineTo(x - 11, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 头颅
+    ctx.beginPath();
+    ctx.arc(x - 1, y - 56, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 颈枷与脚镣（忠实 514a：legs and necks）
+    ctx.strokeStyle = 'rgba(186, 168, 154, 0.56)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y - 50);
+    ctx.lineTo(x + 14, y - 44);
+    ctx.lineTo(x + 14, y - 18);
+    ctx.moveTo(x - 14, y - 4);
+    ctx.lineTo(x - 2, y - 2);
+    ctx.stroke();
+
+    // 第6幕重返时，洞中旧伴的讥笑微语标签
+    if (showMocking) {
+      ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(232, 186, 140, 0.72)';
+      ctx.textAlign = 'center';
+      ctx.fillText('“他双目已毁”', x - 8, y - 74);
+    }
+
+    ctx.restore();
+  }
+
+  function drawPrisonersAndSoul(soul, flickerLum) {
+    const seats = [0.80, 0.50, 0.20];
+    seats.forEach((z, idx) => {
+      const pt = projectCave(PRISONER_X, 0, z);
+      const isMiddle = idx === 1;
+      const middleEmpty = isMiddle && state.u >= 0.165;
+      const showMock = state.stageIdx === 5 && idx === 0;
+      drawSeatedPrisoner(pt.x, pt.y, middleEmpty, flickerLum, showMock);
+    });
+
+    // 主角灵魂光环与剪影（贯穿六幕，成为视线的叙事锚点）
+    const sx = soul.x;
+    const sy = soul.y;
+    const blindDelta = state.targetLum - state.eyeAdapt;
+
+    ctx.save();
+    // 视觉状态环：强光眩盲时为炽白金晕，暗盲时为幽暗紫灰晕，稳态时为澄明微金晕
+    let auraColor = 'rgba(246, 214, 146, 0.26)';
+    let auraR = 30;
+    if (blindDelta > 0.12) {
+      auraColor = `rgba(255, 246, 212, ${clamp(0.25 + blindDelta * 0.7, 0, 0.75)})`;
+      auraR = 36 + Math.sin(state.time * 6) * 5;
+    } else if (blindDelta < -0.12) {
+      auraColor = `rgba(116, 134, 178, ${clamp(0.22 + (-blindDelta) * 0.55, 0, 0.62)})`;
+      auraR = 34;
+    }
+    const aura = ctx.createRadialGradient(sx, sy - 34, 4, sx, sy - 34, auraR);
+    aura.addColorStop(0, auraColor);
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(sx, sy - 34, auraR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (soul.posture === 'seated') {
+      // 坐于锁链中的主角轮廓微光高亮
+      ctx.strokeStyle = 'rgba(246, 216, 152, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sx - 1, sy - 56, 7.6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // 站立/转身/攀升/观水/望日/返洞的灵魂立姿
+      ctx.translate(sx, sy);
+      const tilt = soul.posture === 'climb' ? 0.16 : (soul.posture === 'lookWater' ? 0.12 : (soul.posture === 'lookSun' ? -0.1 : 0));
+      ctx.fillStyle = '#181924';
+      ctx.strokeStyle = '#f5d48e';
+      ctx.lineWidth = 1.6;
+
+      // 身躯长袍剪影
+      ctx.beginPath();
+      ctx.moveTo(-7, 0);
+      ctx.lineTo(-5 + tilt * 24, -46);
+      ctx.lineTo(7 + tilt * 24, -46);
+      ctx.lineTo(9, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 头部
+      const hx = 1 + tilt * 30;
+      const hy = -54;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 细微肢体语言：眩目抬手遮眼 / 望日昂首 / 返洞凝望
+      if ((soul.posture === 'turn' || soul.posture === 'climb') && blindDelta > 0.08) {
+        ctx.beginPath();
+        ctx.moveTo(hx + 2, hy + 10);
+        ctx.lineTo(hx + 11 * soul.facing, hy - 1);
+        ctx.stroke();
+      }
+
+      // 细微视线方向锥
+      const gazeAngle = soul.posture === 'lookSun'
+        ? -0.72
+        : (soul.posture === 'lookWater' ? 0.34 : (soul.facing > 0 ? -0.22 : Math.PI + 0.08));
+      const gazeLen = soul.posture === 'lookSun' ? 92 : 68;
+      const gx = hx + Math.cos(gazeAngle) * gazeLen;
+      const gy = hy + Math.sin(gazeAngle) * gazeLen;
+      const gGrad = ctx.createLinearGradient(hx, hy, gx, gy);
+      gGrad.addColorStop(0, 'rgba(255, 228, 162, 0.32)');
+      gGrad.addColorStop(1, 'rgba(255, 228, 162, 0)');
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx + Math.cos(gazeAngle - 0.18) * gazeLen, hy + Math.sin(gazeAngle - 0.18) * gazeLen);
+      ctx.lineTo(hx + Math.cos(gazeAngle + 0.18) * gazeLen, hy + Math.sin(gazeAngle + 0.18) * gazeLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawOpticalAndOntologicalOverlay(arts, flickerX, flickerY, sunX, sunY, skyLight) {
+    const fp = getFireWorldPos();
+    ctx.save();
+
+    // 1. 洞内实时几何投影射线（精准切过当前靠近中央的器具顶端与底座，直抵壁影对应点）
+    let focalArt = null;
+    let bestDist = 99;
+    for (const a of arts) {
+      const d = Math.abs(a.z - 0.5);
+      if (d < bestDist && a.z > 0.22 && a.z < 0.78) {
+        bestDist = d;
+        focalArt = a;
+      }
+    }
+
+    if (focalArt) {
+      const proj = projectShadowOnWall(focalArt, flickerX, flickerY);
+      const artTop = projectCave(focalArt.x, focalArt.y + focalArt.h, focalArt.z);
+      const artBot = projectCave(focalArt.x, focalArt.y, focalArt.z);
+      const shTop = projectCave(0, clamp(proj.ywTop, 0, WALL_H), clamp(proj.zw, 0, 1));
+      const shBot = projectCave(0, clamp(proj.ywBase, 0, WALL_H), clamp(proj.zw, 0, 1));
+
+      // 柔和光学体积锥
+      const coneGrad = ctx.createLinearGradient(fp.x, fp.y, shTop.x, shTop.y);
+      coneGrad.addColorStop(0, 'rgba(255, 198, 108, 0.16)');
+      coneGrad.addColorStop(1, 'rgba(255, 174, 86, 0.03)');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(fp.x, fp.y - 6);
+      ctx.lineTo(shTop.x, shTop.y);
+      ctx.lineTo(shBot.x, shBot.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // 几何边界射线
+      ctx.strokeStyle = 'rgba(255, 206, 122, 0.44)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(fp.x, fp.y - 6);
+      ctx.lineTo(artTop.x, artTop.y);
+      ctx.lineTo(shTop.x, shTop.y);
+      ctx.moveTo(fp.x, fp.y - 6);
+      ctx.lineTo(artBot.x, artBot.y);
+      ctx.lineTo(shBot.x, shBot.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 实时放大倍率浮标
+      const midX = (artTop.x + shTop.x) * 0.5;
+      const midY = (artTop.y + shTop.y) * 0.5 - 8;
+      ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(255, 218, 148, 0.85)';
+      ctx.textAlign = 'center';
+      ctx.fillText(`放大 ${proj.t.toFixed(1)}×`, midX, midY);
+    }
+
+    // 2. 洞外日光与水影反射几何射线
+    ctx.strokeStyle = `rgba(255, 232, 168, ${0.18 + 0.18 * skyLight})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(sunX - 18, sunY + 20);
+    ctx.lineTo(1386, 336);
+    ctx.lineTo(1335, 384);
+    ctx.moveTo(1386, 344);
+    ctx.lineTo(1232, 404);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 3. 四重存在与认知层级溯源弧线（太阳 → 实物 → 器具 → 岩壁投影）
+    ctx.strokeStyle = 'rgba(232, 198, 134, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath();
+    ctx.moveTo(1410, 175);
+    ctx.quadraticCurveTo(1432, 240, 1408, 305);
+    ctx.moveTo(1360, 324);
+    ctx.quadraticCurveTo(920, 152, 492, 438);
+    ctx.moveTo(468, 456);
+    ctx.quadraticCurveTo(310, 388, 165, 452);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 极简溯源弧标签
+    ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = 'rgba(232, 204, 150, 0.58)';
+    ctx.textAlign = 'center';
+    ctx.fillText('摹本溯源：实物 → 雕刻器具', 910, 236);
+
+    ctx.restore();
+  }
+
+  function drawDustAndWorldLabels(soul, skyLight) {
+    // 飘散微尘
+    ctx.save();
+    for (const d of dustMotes) {
+      const px = ((d.x + state.time * d.vx) % 1540 + 1540) % 1540 + 40;
+      const py = d.y + Math.sin(state.time * 0.9 + d.phase) * 14;
+      const inLight = px > 940 || Math.hypot(px - getFireWorldPos().x, py - getFireWorldPos().y) < 320;
+      if (!inLight) continue;
+      ctx.fillStyle = px > 940
+        ? `rgba(255, 236, 186, ${0.22 * (0.3 + 0.7 * skyLight)})`
+        : `rgba(255, 194, 120, ${0.18 * state.fireLum})`;
+      ctx.beginPath();
+      ctx.arc(px, py, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 克制的世界空间铭牌（随所处阶段轻柔提亮）
+    const labels = [
+      { x: 146, y: 318, text: '投影岩壁', sub: '影像 · εἰκασία', active: state.stageIdx === 0 || state.stageIdx === 5 },
+      { x: 350, y: 742, text: '受缚者', sub: '', active: state.stageIdx === 0 || state.stageIdx === 5 },
+      { x: 472, y: 492, text: '矮墙与器物', sub: '信念 · πίστις', active: state.stageIdx === 1 },
+      { x: getFireWorldPos().x, y: getFireWorldPos().y - 68, text: '篝火 · πῦρ', sub: '', active: state.stageIdx === 1 },
+      { x: 882, y: 520, text: '陡峭坡道', sub: '', active: state.stageIdx === 2 },
+      { x: 1205, y: 454, text: '水中倒影', sub: '推论 · διάνοια', active: state.stageIdx === 3 },
+      { x: 1442, y: 400, text: '自然实物', sub: '', active: state.stageIdx === 3 || state.stageIdx === 4 },
+      { x: 1435, y: 92, text: '太阳 · 善的理念', sub: '理性 · νόησις', active: state.stageIdx === 4 }
+    ];
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    for (const lb of labels) {
+      const alpha = lb.active ? 0.94 : 0.44;
+      ctx.font = `${lb.active ? '500 ' : ''}12px -apple-system, "PingFang SC", sans-serif`;
+      ctx.fillStyle = lb.active ? `rgba(250, 224, 166, ${alpha})` : `rgba(218, 212, 200, ${alpha})`;
+      ctx.fillText(lb.text, lb.x, lb.y);
+      if (lb.sub) {
+        ctx.font = '10px "Songti SC", "Noto Serif SC", Georgia, serif';
+        ctx.fillStyle = lb.active ? 'rgba(235, 198, 128, 0.85)' : 'rgba(168, 162, 152, 0.44)';
+        ctx.fillText(lb.sub, lb.x, lb.y + 14);
+      }
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 渲染：亲历者第一人称光学视角（First-Person Soul Vision）
+  // =========================================================================
+  function renderFirstPerson(soul, flickerX, flickerY, flickerLum) {
+    const W = vw;
+    const H = vh;
+    const u = state.u;
+    const arts = getActiveArtifacts();
+    const blindDelta = state.targetLum - state.eyeAdapt;
+
+    // 自由度随是否解缚变化：第1幕受锁链限制仅允许极微晃动，并伴随铁链拉扯反馈
+    const locked = state.stageIdx === 0;
+    const panLimit = locked ? 12 : 68;
+    const panX = -state.mouseNormX * panLimit;
+    const panY = -state.mouseNormY * (locked ? 7 : 38);
+
+    if (locked && Math.abs(state.mouseNormX) > 0.55) {
+      state.chainTension = Math.min(1, state.chainTension + 0.08);
+    } else {
+      state.chainTension = Math.max(0, state.chainTension - 0.05);
+    }
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 按当前演进阶段渲染完全实时驱动的第一人称光学实景
+    if (u < 0.165 || u >= 0.875) {
+      // 第一幕（洞底受缚）或 第六幕（重返洞穴暗盲）—— 正视岩壁投影
+      const isReturn = u >= 0.875;
+      renderFPCaveWall(W, H, panX, panY, arts, flickerX, flickerY, flickerLum, isReturn, blindDelta);
+    } else if (u < 0.34) {
+      // 第二幕：解缚转身，直面矮墙、木石器具与刺目篝火
+      const turnProgress = smoothstep(0.165, 0.24, u);
+      renderFPTurnToFire(W, H, panX, panY, arts, flickerX, flickerY, flickerLum, turnProgress);
+    } else if (u < 0.525) {
+      // 第三幕：陡峭坡道攀升，迎面洞口倾泻强光
+      const climbT = (u - 0.34) / (0.525 - 0.34);
+      renderFPAscentTunnel(W, H, panX, panY, climbT);
+    } else if (u < 0.71) {
+      // 第四幕：水影、真实草木生灵与澄澈夜空星月
+      const adaptT = (u - 0.525) / (0.71 - 0.525);
+      renderFPWaterAndStars(W, H, panX, panY, adaptT);
+    } else {
+      // 第五幕：仰望太阳本身（善的理念）
+      const sunT = (u - 0.71) / (0.875 - 0.71);
+      renderFPSunVision(W, H, panX, panY, sunT);
+    }
+
+    // =======================================================================
+    // 真实双盲生理光学滤波层（光眩致盲 vs 骤暗昏盲）
+    // =======================================================================
+    if (blindDelta > 0.05) {
+      // 强光致盲（μαρμαρυγαί / αὐγή）：炽白金色漫射眩光 + 视觉微颤
+      const glare = clamp((blindDelta - 0.05) * 1.38, 0, 0.94);
+      const pulse = 1 + 0.06 * Math.sin(state.time * 7.2);
+      const gRad = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.78);
+      gRad.addColorStop(0, `rgba(255, 252, 236, ${clamp(glare * 1.12 * pulse, 0, 0.97)})`);
+      gRad.addColorStop(0.55, `rgba(255, 232, 178, ${glare * 0.82})`);
+      gRad.addColorStop(1, `rgba(248, 206, 134, ${glare * 0.52})`);
+      ctx.fillStyle = gRad;
+      ctx.fillRect(0, 0, W, H);
+    } else if (blindDelta < -0.05) {
+      // 骤暗昏盲（σκότους ἀνάπλεως）：高适应度瞳孔落入暗室，画面沉入厚重暗昧
+      const darkVeil = clamp((-blindDelta - 0.05) * 1.28, 0, 0.90);
+      ctx.fillStyle = `rgba(4, 5, 10, ${darkVeil})`;
+      ctx.fillRect(0, 0, W, H);
+
+      // 残留日光后像（轻微紫金残影）
+      const after = ctx.createRadialGradient(W * 0.5, H * 0.42, 8, W * 0.5, H * 0.42, Math.min(W, H) * 0.24);
+      after.addColorStop(0, `rgba(92, 74, 128, ${darkVeil * 0.24})`);
+      after.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = after;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 轻柔生理视野暗角
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.26, W * 0.5, H * 0.48, Math.max(W, H) * 0.74);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(3, 4, 8, 0.74)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.restore();
+  }
+
+  function renderFPCaveWall(W, H, panX, panY, arts, flickerX, flickerY, flickerLum, isReturn, blindDelta) {
+    // 岩壁受光基底（与火源距位、高度、明度完全联动！）
+    const distNorm = clamp((state.fireX - 420) / 240, 0, 1);
+    const bright = flickerLum * lerp(1.16, 0.68, distNorm);
+    const lightCX = W * 0.5 + panX + flickerX * 1.4;
+    const lightCY = H * (0.58 - (state.fireY - 175) * 0.0022) + panY + flickerY * 1.1;
+
+    const wallBg = ctx.createRadialGradient(lightCX, lightCY, 40, lightCX, lightCY, Math.max(W, H) * 0.72);
+    wallBg.addColorStop(0, `rgb(${Math.round(112 * bright)}, ${Math.round(74 * bright)}, ${Math.round(45 * bright)})`);
+    wallBg.addColorStop(0.55, `rgb(${Math.round(48 * bright)}, ${Math.round(33 * bright)}, ${Math.round(25 * bright)})`);
+    wallBg.addColorStop(1, '#09090e');
+    ctx.fillStyle = wallBg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 石壁粗糙肌理
+    for (const sp of wallSpeckles) {
+      const sx = sp.z * W * 1.1 - W * 0.05 + panX * 0.8;
+      const sy = (1 - sp.y / WALL_H) * H * 0.92 + panY * 0.8;
+      ctx.fillStyle = sp.light
+        ? `rgba(255, 208, 154, ${sp.alpha * bright * 0.9})`
+        : `rgba(5, 5, 10, ${sp.alpha * 1.5})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sp.r * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 矮墙边缘的水平底层暗影
+    const tParapet = state.fireX / Math.max(40, state.fireX - PARAPET_X);
+    const yParapetShadow = state.fireY + tParapet * (124 - state.fireY);
+    const parapetLineY = H * (0.95 - (yParapetShadow / WALL_H) * 0.84) + panY;
+    ctx.fillStyle = 'rgba(6, 6, 11, 0.84)';
+    ctx.fillRect(0, parapetLineY, W, H - parapetLineY + 60);
+
+    // 实时三维投射到整面岩壁的巨幅晃动剪影
+    const wallScale = Math.min(W, H) / 410;
+    const isDimBlur = isReturn && blindDelta < -0.1;
+
+    for (const art of arts) {
+      const proj = projectShadowOnWall(art, flickerX, flickerY);
+      if (proj.zw < -0.35 || proj.zw > 1.35) continue;
+
+      const sx = W * (0.04 + proj.zw * 0.92) + panX;
+      const sy = H * (0.95 - (proj.ywBase / WALL_H) * 0.84) + panY;
+      const s = proj.t * wallScale;
+
+      // 外围半影（暗盲时更加发虚模糊）
+      const penumbraExpand = isDimBlur ? 1.18 : 1.055;
+      ctx.save();
+      ctx.translate(sx + flickerX * 0.5, sy + 4);
+      ctx.scale(s * penumbraExpand, s * penumbraExpand);
+      ctx.fillStyle = isDimBlur ? 'rgba(8, 8, 14, 0.25)' : 'rgba(10, 7, 12, 0.34)';
+      ctx.strokeStyle = ctx.fillStyle;
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+
+      // 本影
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(s, s);
+      ctx.fillStyle = isDimBlur ? 'rgba(6, 7, 12, 0.56)' : 'rgba(5, 6, 11, 0.90)';
+      ctx.strokeStyle = ctx.fillStyle;
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+    }
+
+    // 岩壁回声波纹（仿佛声音自影子本身传出）
+    if (state.showEcho) {
+      for (const ec of state.echoes) {
+        const age = state.time - ec.bornAt;
+        if (age < 0.45 || age > 2.6) continue;
+        const k = (age - 0.45) / 2.15;
+        const art = arts[ec.artIndex];
+        if (!art) continue;
+        const proj = projectShadowOnWall(art, 0, 0);
+        const cx = W * (0.04 + proj.zw * 0.92) + panX;
+        const cy = H * (0.95 - ((proj.ywBase + proj.ywTop) * 0.52 / WALL_H) * 0.84) + panY;
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const rk = clamp(k - rIdx * 0.16, 0, 1);
+          if (rk <= 0 || rk >= 1) continue;
+          ctx.strokeStyle = `rgba(255, 202, 128, ${(1 - rk) * 0.55})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22 + rk * 185, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 前景左右两旁同囚同伴的暗影肩头轮廓
+    ctx.fillStyle = '#06070c';
+    ctx.beginPath();
+    ctx.ellipse(W * 0.09 + panX * 1.4, H * 0.98, W * 0.11, H * 0.18, 0.1, 0, Math.PI * 2);
+    ctx.ellipse(W * 0.91 + panX * 1.4, H * 0.98, W * 0.11, H * 0.18, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 第1幕尝试大幅转头时的颈枷拉扯提示
+    if (!isReturn && state.chainTension > 0.05) {
+      ctx.strokeStyle = `rgba(220, 186, 140, ${state.chainTension * 0.35})`;
+      ctx.lineWidth = 2;
+      const sideX = state.mouseNormX > 0 ? W - 24 : 24;
+      ctx.beginPath();
+      ctx.moveTo(sideX, H * 0.32);
+      ctx.lineTo(sideX, H * 0.68);
+      ctx.stroke();
+
+      ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = `rgba(235, 202, 152, ${state.chainTension * 0.78})`;
+      ctx.textAlign = 'center';
+      ctx.fillText('颈受枷锁所缚，无从转首', W * 0.5, H * 0.14);
+    }
+
+    // 第6幕重返时，耳畔同伴的零星轻蔑低语（极简 4–6 字）
+    if (isReturn) {
+      const whispers = [
+        { x: W * 0.22, y: H * 0.74, text: '“他出洞毁了双目”' },
+        { x: W * 0.78, y: H * 0.72, text: '“此影必先至”' },
+        { x: W * 0.52, y: H * 0.16, text: '“攀升实属徒劳”' }
+      ];
+      ctx.font = '13px "Songti SC", "Noto Serif SC", serif';
+      ctx.textAlign = 'center';
+      whispers.forEach((w, i) => {
+        const pulse = 0.35 + 0.45 * Math.max(0, Math.sin(state.time * 0.9 + i * 2.1));
+        ctx.fillStyle = `rgba(218, 198, 172, ${pulse * 0.7})`;
+        ctx.fillText(w.text, w.x + panX * 0.4, w.y + Math.sin(state.time + i) * 4);
+      });
+    }
+  }
+
+  function renderFPTurnToFire(W, H, panX, panY, arts, flickerX, flickerY, flickerLum, turnT) {
+    // 背景洞窟深处与高处燃烧的篝火（受火源距位、高度、明度直接控制）
+    ctx.fillStyle = '#09090f';
+    ctx.fillRect(0, 0, W, H);
+
+    const distScale = lerp(1.38, 0.78, (state.fireX - 435) / 210);
+    const fx = W * 0.5 + panX * 0.7 + flickerX * 1.2;
+    const fy = H * (0.46 - (state.fireY - 175) * 0.0022) + panY * 0.7;
+
+    // 炽烈火光放射晕
+    const fireGlow = ctx.createRadialGradient(fx, fy, 10, fx, fy, Math.max(W, H) * 0.65 * distScale);
+    fireGlow.addColorStop(0, `rgba(255, 246, 206, ${clamp(0.95 * flickerLum, 0, 1)})`);
+    fireGlow.addColorStop(0.18, `rgba(255, 174, 68, ${0.65 * flickerLum})`);
+    fireGlow.addColorStop(0.48, `rgba(182, 78, 26, ${0.24 * flickerLum})`);
+    fireGlow.addColorStop(1, 'rgba(9, 9, 15, 0)');
+    ctx.fillStyle = fireGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // 洞穴上方拱顶暗岩轮廓
+    ctx.fillStyle = '#07080d';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, H * 0.24);
+    ctx.quadraticCurveTo(W * 0.5 + panX * 0.3, H * 0.07 + panY * 0.3, 0, H * 0.26);
+    ctx.closePath();
+    ctx.fill();
+
+    // 篝火火舌与石坛
+    const flameH = (115 + 70 * flickerLum) * distScale;
+    const sway = Math.sin(state.time * 7.4) * 14;
+    ctx.fillStyle = 'rgba(240, 102, 26, 0.86)';
+    ctx.beginPath();
+    ctx.moveTo(fx - 52 * distScale, fy + 48 * distScale);
+    ctx.bezierCurveTo(fx - 64 * distScale, fy - flameH * 0.4, fx - 12 + sway, fy - flameH * 0.9, fx + sway, fy - flameH);
+    ctx.bezierCurveTo(fx + 32 * distScale + sway, fy - flameH * 0.65, fx + 62 * distScale, fy - flameH * 0.3, fx + 52 * distScale, fy + 48 * distScale);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fff6d4';
+    ctx.beginPath();
+    ctx.ellipse(fx + sway * 0.3, fy + 8 * distScale, 24 * distScale, flameH * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 前景行进中的真实木石雕刻器具（背光剪影 + 灼热火光镶边）
+    const parapetY = H * 0.69 + panY * 1.1;
+    const artScale = Math.min(W, H) / 280;
+    for (const art of arts) {
+      if (art.z < -0.1 || art.z > 1.1) continue;
+      const ax = W * (0.04 + art.z * 0.92) + panX * 1.15;
+      // 持器者举杆
+      ctx.strokeStyle = 'rgba(42, 34, 30, 0.92)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ax, parapetY + 35);
+      ctx.lineTo(ax, parapetY - 8);
+      ctx.stroke();
+
+      // 发光背光镶边
+      ctx.save();
+      ctx.translate(ax, parapetY - 6);
+      ctx.scale(artScale * 1.03, artScale * 1.03);
+      ctx.fillStyle = `rgba(255, 198, 114, ${0.42 * flickerLum})`;
+      ctx.strokeStyle = ctx.fillStyle;
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+
+      // 雕刻器物实体（暗石木质感）
+      ctx.save();
+      ctx.translate(ax, parapetY - 4);
+      ctx.scale(artScale, artScale);
+      ctx.fillStyle = '#141218';
+      ctx.strokeStyle = '#141218';
+      drawArtifactSilhouette(ctx, art.id, art.h);
+      ctx.restore();
+    }
+
+    // 前景矮墙（τειχίον）遮住持器者
+    const wallG = ctx.createLinearGradient(0, parapetY, 0, H);
+    wallG.addColorStop(0, '#1e191c');
+    wallG.addColorStop(1, '#0b0a10');
+    ctx.fillStyle = wallG;
+    ctx.fillRect(0, parapetY, W, H - parapetY + 40);
+    ctx.strokeStyle = `rgba(255, 186, 102, ${0.52 * flickerLum})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, parapetY);
+    ctx.lineTo(W, parapetY);
+    ctx.stroke();
+  }
+
+  function renderFPAscentTunnel(W, H, panX, panY, climbT) {
+    // 仰望陡峭岩道与尽头倾泻而下的洞口日光
+    ctx.fillStyle = '#07080e';
+    ctx.fillRect(0, 0, W, H);
+
+    const bob = state.playing ? Math.sin(state.time * 6.5) * 6 : 0;
+    const cx = W * 0.5 + panX * 0.8;
+    const cy = H * lerp(0.42, 0.46, climbT) + panY * 0.8 + bob;
+    const mouthR = Math.min(W, H) * lerp(0.18, 0.52, smoothstep(0, 1, climbT));
+
+    // 洞口强烈日光
+    const sunBurst = ctx.createRadialGradient(cx, cy, mouthR * 0.1, cx, cy, mouthR * 2.1);
+    sunBurst.addColorStop(0, '#fffff2');
+    sunBurst.addColorStop(0.42, 'rgba(255, 238, 192, 0.92)');
+    sunBurst.addColorStop(0.75, 'rgba(220, 184, 128, 0.35)');
+    sunBurst.addColorStop(1, 'rgba(7, 8, 14, 0)');
+    ctx.fillStyle = sunBurst;
+    ctx.fillRect(0, 0, W, H);
+
+    // 放射体积天光柱
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + Math.sin(state.time * 0.3 + i) * 0.04;
+      const g = ctx.createLinearGradient(0, 0, Math.cos(a) * W * 0.7, Math.sin(a) * H * 0.7);
+      g.addColorStop(0, 'rgba(255, 246, 214, 0.24)');
+      g.addColorStop(1, 'rgba(255, 246, 214, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a - 0.07) * W, Math.sin(a - 0.07) * H);
+      ctx.lineTo(Math.cos(a + 0.07) * W, Math.sin(a + 0.07) * H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 崎岖岩道隧道环框（随攀升不断后退放大）
+    for (let ring = 0; ring < 4; ring++) {
+      const rr = mouthR * (1.02 + ring * 0.38);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      // 逆时针挖出不规则洞口轮廓
+      const steps = 28;
+      for (let i = steps; i >= 0; i--) {
+        const ang = (i / steps) * Math.PI * 2;
+        const jag = 1 + 0.11 * Math.sin(ang * 5 + ring * 1.9) + 0.06 * Math.cos(ang * 9 - ring);
+        const rx = cx + Math.cos(ang) * rr * 1.18 * jag;
+        const ry = cy + Math.sin(ang) * rr * 0.88 * jag;
+        if (i === steps) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      ctx.closePath();
+      ctx.fillStyle = `rgba(9, 10, 16, ${0.44 + ring * 0.14})`;
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
+    // 崎岖陡坡前景岩石台阶
+    ctx.fillStyle = '#0d0e16';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(W * 0.24, H * 0.78 + bob);
+    ctx.lineTo(W * 0.44, H * 0.82 + bob);
+    ctx.lineTo(W * 0.62, H * 0.76 + bob);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function renderFPWaterAndStars(W, H, panX, panY, adaptT) {
+    // 第四幕：先观水面倒影与地上阴影，再望自然万物与夜空星月（διάνοια）
+    const horizon = H * 0.54 + panY * 0.9;
+    const dawnWarm = smoothstep(0.66, 1.0, adaptT);
+
+    // 深邃夜空渐向破晓微明
+    const skyG = ctx.createLinearGradient(0, 0, 0, horizon);
+    skyG.addColorStop(0, `rgb(${Math.round(lerp(8, 22, dawnWarm))}, ${Math.round(lerp(15, 34, dawnWarm))}, ${Math.round(lerp(34, 58, dawnWarm))})`);
+    skyG.addColorStop(1, `rgb(${Math.round(lerp(22, 74, dawnWarm))}, ${Math.round(lerp(38, 66, dawnWarm))}, ${Math.round(lerp(68, 78, dawnWarm))})`);
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, W, horizon + 4);
+
+    // 澄澈星辰与银月
+    const starVis = 1 - dawnWarm * 0.68;
+    for (const st of stars) {
+      const sx = ((st.x - 840) / 820) * W + panX * 0.35;
+      const sy = (st.y / 360) * horizon * 0.88 + panY * 0.25;
+      const tw = 0.55 + 0.45 * Math.sin(state.time * st.speed + st.phase);
+      ctx.fillStyle = st.tint;
+      ctx.globalAlpha = starVis * tw * 0.9;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 高悬银色新月
+    const mx = W * 0.36 + panX * 0.45;
+    const my = H * 0.22 + panY * 0.4;
+    const mGlow = ctx.createRadialGradient(mx, my, 4, mx, my, 95);
+    mGlow.addColorStop(0, `rgba(220, 238, 255, ${0.42 * starVis})`);
+    mGlow.addColorStop(1, 'rgba(220, 238, 255, 0)');
+    ctx.fillStyle = mGlow;
+    ctx.beginPath();
+    ctx.arc(mx, my, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(235, 244, 255, ${0.95 * starVis + 0.05})`;
+    ctx.beginPath();
+    ctx.arc(mx, my, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgb(${Math.round(lerp(14, 34, dawnWarm))}, ${Math.round(lerp(24, 46, dawnWarm))}, ${Math.round(lerp(48, 66, dawnWarm))})`;
+    ctx.beginPath();
+    ctx.arc(mx + 10, my - 5, 21.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 远岸与真实橄榄树、真实生灵剪影
+    ctx.fillStyle = '#0e1420';
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.quadraticCurveTo(W * 0.28 + panX * 0.5, horizon - 46, W * 0.58 + panX * 0.5, horizon - 18);
+    ctx.quadraticCurveTo(W * 0.82 + panX * 0.5, horizon - 54, W, horizon - 8);
+    ctx.lineTo(W, horizon + 6);
+    ctx.lineTo(0, horizon + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    const treeX = W * 0.72 + panX * 0.85;
+    const stagX = W * 0.57 + panX * 0.8;
+    ctx.save();
+    ctx.translate(treeX, horizon - 14);
+    ctx.scale(1.65, 1.65);
+    drawRealOliveTree(ctx, 0, 0, state.time, true, 0.35 + dawnWarm * 0.5);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(stagX, horizon - 12);
+    ctx.scale(-1.45, 1.45);
+    ctx.fillStyle = '#121824';
+    ctx.strokeStyle = '#121824';
+    drawArtifactSilhouette(ctx, 'stag', 62);
+    ctx.restore();
+
+    // 下半视野：镜面水池倒影（εἴδωλα ἐν τοῖς ὕδασι）
+    const waterG = ctx.createLinearGradient(0, horizon, 0, H);
+    waterG.addColorStop(0, `rgb(${Math.round(lerp(18, 46, dawnWarm))}, ${Math.round(lerp(30, 48, dawnWarm))}, ${Math.round(lerp(56, 66, dawnWarm))})`);
+    waterG.addColorStop(1, '#060a13');
+    ctx.fillStyle = waterG;
+    ctx.fillRect(0, horizon, W, H - horizon + 20);
+
+    const wave = Math.sin(state.time * 2.0) * 5;
+    // 月亮水影
+    const mRef = ctx.createRadialGradient(mx + wave, horizon + (horizon - my) * 0.75, 4, mx, horizon + (horizon - my) * 0.75, 78);
+    mRef.addColorStop(0, `rgba(220, 238, 255, ${0.46 * starVis})`);
+    mRef.addColorStop(1, 'rgba(220, 238, 255, 0)');
+    ctx.fillStyle = mRef;
+    ctx.fillRect(mx - 90, horizon, 180, H - horizon);
+
+    // 橄榄树与鹿的倒影
+    ctx.save();
+    ctx.globalAlpha = 0.52;
+    ctx.translate(treeX + wave * 0.5, horizon + 12);
+    ctx.scale(1.65, -1.22);
+    drawRealOliveTree(ctx, 0, 0, state.time, false, 0.2);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.48;
+    ctx.translate(stagX - wave * 0.4, horizon + 10);
+    ctx.scale(-1.45, -1.12);
+    ctx.fillStyle = '#070b14';
+    ctx.strokeStyle = '#070b14';
+    drawArtifactSilhouette(ctx, 'stag', 62);
+    ctx.restore();
+
+    // 动态横向水波纹光带
+    ctx.strokeStyle = 'rgba(202, 224, 255, 0.16)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 24; i++) {
+      const y = horizon + 12 + Math.pow(i / 24, 1.5) * (H - horizon - 28);
+      const x = ((i * 197 + state.time * 22 * (i % 2 === 0 ? 1 : -0.7)) % (W + 180) + (W + 180)) % (W + 180) - 90;
+      const len = 36 + (i % 5) * 26;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + len, y);
+      ctx.stroke();
+    }
+  }
+
+  function renderFPSunVision(W, H, panX, panY, sunT) {
+    // 第五幕：双目完全澄明，仰望太阳本身于其本位（αὐτὸν καθ’ αὑτὸν ἐν τῇ αὑτοῦ χώρᾳ）
+    const sx = W * 0.5 + panX * 0.55;
+    const sy = H * 0.36 + panY * 0.55;
+
+    const sky = ctx.createRadialGradient(sx, sy, 30, sx, sy, Math.max(W, H) * 0.85);
+    sky.addColorStop(0, '#fff7dc');
+    sky.addColorStop(0.18, '#e8b96a');
+    sky.addColorStop(0.45, '#3b506b');
+    sky.addColorStop(0.82, '#141e32');
+    sky.addColorStop(1, '#090d18');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 庄严的谐和秩序光环（喻示善的理念作为秩序与真理之源）
+    ctx.save();
+    ctx.translate(sx, sy);
+    const clarity = clamp(1 - Math.abs(state.targetLum - state.eyeAdapt) * 1.4, 0.2, 1);
+
+    ctx.strokeStyle = `rgba(255, 240, 198, ${0.32 * clarity})`;
+    ctx.lineWidth = 1.2;
+    for (const r of [98, 156, 224]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.rotate(state.time * 0.035);
+    for (let i = 0; i < 24; i++) {
+      const ang = (i / 24) * Math.PI * 2;
+      const len = (i % 3 === 0 ? 310 : 190) + Math.sin(state.time * 1.2 + i) * 16;
+      ctx.strokeStyle = `rgba(255, 238, 190, ${(i % 3 === 0 ? 0.32 : 0.14) * clarity})`;
+      ctx.lineWidth = i % 3 === 0 ? 1.5 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * 68, Math.sin(ang) * 68);
+      ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 太阳本体圆盘（清晰边缘而非刺目混沌）
+    const disc = ctx.createRadialGradient(sx, sy, 6, sx, sy, 68);
+    disc.addColorStop(0, '#ffffff');
+    disc.addColorStop(0.75, '#fff4cf');
+    disc.addColorStop(0.95, 'rgba(255, 214, 128, 0.92)');
+    disc.addColorStop(1, 'rgba(255, 200, 100, 0)');
+    ctx.fillStyle = disc;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 68, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 底部沐浴日光的大地与远山剪影（见证太阳作为一切可见万物与四季之因 αἴτιος）
+    const baseY = H * 0.80 + panY * 1.1;
+    ctx.fillStyle = '#0d111a';
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, baseY);
+    ctx.quadraticCurveTo(W * 0.25, baseY - 38, W * 0.5, baseY - 12);
+    ctx.quadraticCurveTo(W * 0.78, baseY - 46, W, baseY - 6);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 224, 152, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, baseY);
+    ctx.quadraticCurveTo(W * 0.25, baseY - 38, W * 0.5, baseY - 12);
+    ctx.quadraticCurveTo(W * 0.78, baseY - 46, W, baseY - 6);
+    ctx.stroke();
+
+    // 极简希腊铭文浮现（高雅克制）
+    ctx.font = '13px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.fillStyle = `rgba(255, 240, 206, ${0.58 * clarity})`;
+    ctx.textAlign = 'center';
+    ctx.fillText('太阳本身 · 善的理念（ἡ τοῦ ἀγαθοῦ ἰδέα）', sx, sy + 126);
+  }
+
+  // =========================================================================
+  // 瞳孔/双目适应仪 UI 实时更新
+  // =========================================================================
+  function updateEyeIndicator() {
+    const delta = state.targetLum - state.eyeAdapt;
+    const pupilR = lerp(4.3, 1.65, state.eyeAdapt);
+    dom.eyePupil.setAttribute('r', pupilR.toFixed(2));
+    dom.eyeBarAdapt.style.width = `${(state.eyeAdapt * 100).toFixed(1)}%`;
+    dom.eyeBarTarget.style.left = `${(state.targetLum * 100).toFixed(1)}%`;
+
+    let label = '暗视稳态';
+    let color = '#e7b96b';
+    if (delta > 0.26) {
+      label = '强光致盲';
+      color = '#fff4cc';
+    } else if (delta > 0.09) {
+      label = state.stageIdx === 1 ? '火光眩目' : '渐次适应';
+      color = '#f8cf86';
+    } else if (delta < -0.24) {
+      label = '骤暗昏盲';
+      color = '#9eb4dc';
+    } else if (delta < -0.09) {
+      label = '缓复微光';
+      color = '#b2c4e2';
+    } else if (state.eyeAdapt > 0.82) {
+      label = '澄明直视';
+      color = '#ffe8a8';
+    } else if (state.eyeAdapt > 0.42) {
+      label = '视觉调适';
+      color = '#bcd6f5';
+    }
+
+    dom.eyeStateText.textContent = label;
+    dom.eyeStateText.style.color = color;
+  }
+
+  // =========================================================================
+  // 主动画循环
+  // =========================================================================
+  let lastTime = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    state.time += dt;
+
+    // 器具队伍沿矮墙连续行进
+    state.paradePhase = (state.paradePhase + dt * 0.068 * state.paradeSpeed) % 1;
+
+    // 自动演进模式
+    if (state.playing) {
+      state.u += dt * 0.036;
+      if (state.u >= 1.0) {
+        state.u = 1.0;
+        setPlaying(false);
+      }
+      syncStageUI();
+    }
+
+    // 计算灵魂空间位置与所在处真实环境光强
+    const soul = getSoulPose(state.u);
+    state.targetLum = soul.targetLum;
+
+    // 真实视觉适应滞后（暗适应慢于明适应，呼应 517a）
+    const adaptSpeed = state.targetLum > state.eyeAdapt ? 0.36 : 0.26;
+    state.eyeAdapt += (state.targetLum - state.eyeAdapt) * (1 - Math.exp(-adaptSpeed * dt));
+
+    // 自动周期触发发声持器者的回声波
+    if (state.showEcho && state.paradeSpeed > 0.05) {
+      state.nextEchoTimer -= dt;
+      if (state.nextEchoTimer <= 0) {
+        const speakingArts = getActiveArtifacts().filter(a => a.speaking && a.z > 0.24 && a.z < 0.78);
+        if (speakingArts.length) {
+          speakingArts.sort((a, b) => Math.abs(a.z - 0.5) - Math.abs(b.z - 0.5));
+          triggerEcho(speakingArts[0]);
+        }
+        state.nextEchoTimer = 2.9;
+      }
+    }
+    // 清理过期回声波
+    state.echoes = state.echoes.filter(e => state.time - e.bornAt < 2.8);
+
+    // 视角平滑过渡混合
+    const targetBlend = state.viewMode === 'first' ? 1 : 0;
+    state.viewBlend += (targetBlend - state.viewBlend) * (1 - Math.exp(-9 * dt));
+
+    // 篝火自然跳动
+    const flickerX = Math.sin(state.time * 7.3) * 2.2 + Math.sin(state.time * 13.7) * 1.1;
+    const flickerY = Math.cos(state.time * 9.1) * 1.8 + Math.sin(state.time * 17.3) * 0.9;
+    const flickerLum = state.fireLum * (0.94 + 0.06 * Math.sin(state.time * 11.4) + 0.035 * Math.cos(state.time * 19.2));
+
+    // 渲染主画面
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+
+    if (state.viewBlend < 0.995) {
+      ctx.save();
+      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offsetX * dpr, offsetY * dpr);
+      renderCrossSection(soul, flickerX, flickerY, flickerLum);
+      ctx.restore();
+    }
+
+    if (state.viewBlend > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = state.viewBlend;
+      renderFirstPerson(soul, flickerX, flickerY, flickerLum);
+      ctx.restore();
+    }
+
+    updateEyeIndicator();
+    requestAnimationFrame(tick);
+  }
+
+  // 初始化同步并启动
+  syncOpticsReadouts();
+  syncStageUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
