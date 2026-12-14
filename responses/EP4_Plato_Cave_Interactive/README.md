@@ -1,6 +1,6 @@
 # EP4 交互盲测全集｜柏拉图《理想国》洞穴喻（514a–517c）
 
-> **发布窗口**：`2026-12-15` ｜ **主投账号**：B 站 `绫宁Official`（联合 `绫音Official` 共同制作）  
+> **发布日期**：`2026-12-15` ｜ **B 站正片**：[BV1ZhUwzzETa](https://www.bilibili.com/video/BV1ZhUwzzETa/)（大号 `绫宁Official` 主投，联合 `绫音Official` 共同制作）  
 > **在线零下载直玩**：[**打开 EP4 互动大厅（单盲正赛 ＋ 7 款彩蛋含 DS 1214）**](https://lingning0806.github.io/Konstellation-Bench/)  
 > **离线双包直下**：[正赛 6 家单盲体验包 (ZIP)](../../docs/downloads/EP4_plato_cave_blind_arena.zip) ｜ [7 款番外彩蛋包·含 DS 1214 (ZIP)](../../docs/downloads/EP4_plato_cave_7_eggs_with_ds1214.zip)
 
